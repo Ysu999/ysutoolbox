@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EverQuest Tools — Ysu Toolbox</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --bg:#14161c; --panel:rgba(29,33,43,.88); --panel2:#242938; --border:#333a4d;
+    --text:#dfe4ee; --dim:#8b93a7; --accent:#e8a33d; --glow:#7fd4f5;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100vh;font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--text);
+    background:var(--bg) url('pok.png') no-repeat center top;
+    background-size:cover;
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .veil{
+    min-height:100vh;width:100%;display:flex;flex-direction:column;align-items:center;
+    background:linear-gradient(180deg, rgba(20,22,28,.25) 0%, rgba(20,22,28,.45) 45%, rgba(20,22,28,.92) 100%);
+    padding:0 20px 40px;
+  }
+  header{text-align:center;margin-top:9vh}
+  h1{
+    font-size:clamp(28px,5vw,46px);margin:0;letter-spacing:.12em;text-transform:uppercase;
+    color:#f2e7c9;text-shadow:0 2px 18px rgba(0,0,0,.8), 0 0 42px rgba(127,212,245,.35);
+    font-weight:600;
+  }
+  .tag{color:#c9d4ea;text-shadow:0 1px 8px rgba(0,0,0,.9);margin-top:8px;font-size:15px;letter-spacing:.04em}
+  .rule{width:180px;height:1px;background:linear-gradient(90deg,transparent,#f2e7c9,transparent);margin:18px auto 0;opacity:.7}
+
+  /* Featured banner - sits above the tool grid */
+  .featured{
+    width:100%;max-width:980px;margin-top:6vh;
+  }
+  a.featured-card{
+    display:flex;align-items:center;gap:22px;text-decoration:none;color:var(--text);
+    background:linear-gradient(135deg, rgba(232,163,61,.16), var(--panel) 55%);
+    border:1px solid var(--accent);border-radius:12px;padding:20px 24px;
+    backdrop-filter:blur(3px);transition:transform .12s ease, box-shadow .12s ease;
+  }
+  a.featured-card:hover{
+    transform:translateY(-3px);
+    box-shadow:0 8px 30px rgba(0,0,0,.55), 0 0 26px rgba(232,163,61,.25);
+  }
+  .featured-icon{
+    flex:0 0 auto;width:52px;height:52px;border-radius:10px;
+    background:var(--panel2);border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;font-size:26px;
+  }
+  .featured-text h2{margin:0 0 4px;font-size:19px;color:var(--accent);letter-spacing:.02em}
+  .featured-text p{margin:0;color:var(--dim);font-size:13.5px}
+
+  .cards{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;
+    width:100%;max-width:980px;margin-top:26px;padding-top:9vh;
+  }
+  a.card{
+    display:block;background:var(--panel);border:1px solid var(--border);border-radius:10px;
+    padding:18px;text-decoration:none;color:var(--text);
+    backdrop-filter:blur(3px);transition:transform .12s ease, border-color .12s ease, box-shadow .12s ease;
+  }
+  a.card:hover{
+    transform:translateY(-3px);border-color:var(--accent);
+    box-shadow:0 6px 24px rgba(0,0,0,.5), 0 0 18px rgba(232,163,61,.15);
+  }
+  .card h2{margin:0 0 6px;font-size:17px;color:var(--accent)}
+  .card p{margin:0;color:var(--dim);font-size:13.5px}
+  footer{margin-top:26px;color:#6a7288;font-size:12px;text-shadow:0 1px 6px rgba(0,0,0,.9)}
+  .back{
+    align-self:flex-start;margin-top:18px;color:#c9d4ea;text-decoration:none;font-size:13px;
+    letter-spacing:.03em;text-shadow:0 1px 8px rgba(0,0,0,.9);
+  }
+  .back:hover{color:var(--glow)}
+</style>
+</head>
+<body>
+<div class="veil">
+  <a class="back" href="index.html">&larr; Back to Ysu Toolbox</a>
+  <header>
+    <h1>EverQuest Tools</h1>
+    <div class="rule"></div>
+    <div class="tag">Utilities for the 24-box crew</div>
+  </header>
+
+  <!-- Featured banner - always shown above the tool grid -->
+  <div class="featured">
+    <a class="featured-card" href="tools/my-boxing-setup.html" target="_blank" rel="noopener">
+      <span class="featured-icon">🖥️</span>
+      <span class="featured-text">
+        <h2>My Boxing Setup</h2>
+        <p>A look at the desk, the mini PC fleet, and the switch panel behind the 24-box crew.</p>
+      </span>
+    </a>
+  </div>
+
+  <!-- To add a new tool later: copy one <a class="card"> block, point href at the new
+       file in tools/, and set the title + description. Keep the
+       target="_blank" rel="noopener" so it opens in its own tab/window. -->
+  <nav class="cards">
+    <a class="card" href="tools/spell-tracker.html" target="_blank" rel="noopener">
+      <h2>Spell Tracker</h2>
+      <p>Import your /exportfile missingspells to see what spells you are missing.</p>
+    </a>
+    <a class="card" href="tools/raid-builder.html" target="_blank" rel="noopener">
+      <h2>Raid Builder</h2>
+      <p>Import your Raid and Guild Dump to help build a raid. Keeps boxes with mains!
+         Select your EQ folder and it will pull your most recent dump.</p>
+    </a>
+    <a class="card" href="tools/buff-watch.html" target="_blank" rel="noopener">
+      <h2>Buff Watch</h2>
+      <p>Work in progress. Use /inspectbuffs to track buffs.</p>
+    </a>
+    <a class="card" href="tools/respawn-tracker.html" target="_blank" rel="noopener">
+      <h2>Respawn Tracker</h2>
+      <p>Track recently killed spawns through your log file.</p>
+    </a>
+    <a class="card" href="tools/box-follower.html" target="_blank" rel="noopener">
+      <h2>Box Follow Tracker</h2>
+      <p>Visual and audio notification if a box stops following.</p>
+    </a>
+    <a class="card" href="tools/tracking-radar.html" target="_blank" rel="noopener">
+      <h2>Track Radar</h2>
+      <p>Tracking Radar popout for when you track.</p>
+    </a>
+    <a class="card" href="tools/inventory.html" target="_blank" rel="noopener">
+      <h2>Inventory Tracker</h2>
+      <p>Upload /outputfile inventory to track inventory across multiple characters easily.</p>
+    </a>
+    <a class="card" href="tools/eq-link-watcher.html" target="_blank" rel="noopener">
+      <h2>EQ Link Watcher</h2>
+      <p>Creates clickable links from chat. Use your log file.</p>
+    </a>
+    <a class="card" href="tools/eq-random-checker.html" target="_blank" rel="noopener">
+      <h2>/random 1000 Audit</h2>
+      <p>Watches for /random rolls in your log and tells you who won when you cut it off.</p>
+    </a>
+    <a class="card" href="https://discord.com/invite/gjUuv23xXC" target="_blank" rel="noopener">
+      <h2>Ysu Vaniki Claims</h2>
+      <p>Food/Water/Mount/Magus/WW Port - 1Kr for 6 people!</p>
+    </a>
+    <a class="card" href="tools/pin-the-cloak-on-gnome.html" target="_blank" rel="noopener">
+      <h2>Pin the Cloak on the Gnome</h2>
+      <p>Blindfold up and try to land a Peggy cloak on a spinning gnome. Five throws, then share your score.</p>
+    </a>
+  </nav>
+
+  <footer>Not affiliated with Daybreak Games</footer>
+</div>
+</body>
+</html>

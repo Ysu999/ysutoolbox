@@ -9,138 +9,177 @@
     --bg:#14161c; --panel:rgba(29,33,43,.88); --panel2:#242938; --border:#333a4d;
     --text:#dfe4ee; --dim:#8b93a7; --accent:#e8a33d; --glow:#7fd4f5;
   }
-  *{box-sizing:border-box}
+  *{box-sizing:border-box;min-width:0}
+  html{background:var(--bg)}
   body{
     margin:0;min-height:100vh;font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--text);
-    background:var(--bg) url('pok.png') no-repeat center top;
-    background-size:cover;
-    display:flex;flex-direction:column;align-items:center;
+    overflow-x:clip;
   }
+  /* Background scene: drawn here, no image file needed */
+  .scene{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block}
   .veil{
     min-height:100vh;width:100%;display:flex;flex-direction:column;align-items:center;
-    background:linear-gradient(180deg, rgba(20,22,28,.25) 0%, rgba(20,22,28,.45) 45%, rgba(20,22,28,.92) 100%);
-    padding:0 20px 40px;
+    background:linear-gradient(180deg, rgba(20,22,28,0) 0%, rgba(20,22,28,.3) 45%, rgba(20,22,28,.9) 100%);
+    padding:0 20px 28px;
   }
   header{text-align:center;margin-top:9vh}
   h1{
     font-size:clamp(28px,5vw,46px);margin:0;letter-spacing:.12em;text-transform:uppercase;
-    color:#f2e7c9;text-shadow:0 2px 18px rgba(0,0,0,.8), 0 0 42px rgba(127,212,245,.35);
+    color:#f2e7c9;text-shadow:0 2px 18px rgba(0,0,0,.8), 0 0 42px rgba(232,163,61,.35);
     font-weight:600;
   }
   .tag{color:#c9d4ea;text-shadow:0 1px 8px rgba(0,0,0,.9);margin-top:8px;font-size:15px;letter-spacing:.04em}
   .rule{width:180px;height:1px;background:linear-gradient(90deg,transparent,#f2e7c9,transparent);margin:18px auto 0;opacity:.7}
 
-  /* Featured banner - sits above the tool grid */
-  .featured{
-    width:100%;max-width:980px;margin-top:6vh;
-  }
-  a.featured-card{
-    display:flex;align-items:center;gap:22px;text-decoration:none;color:var(--text);
-    background:linear-gradient(135deg, rgba(232,163,61,.16), var(--panel) 55%);
-    border:1px solid var(--accent);border-radius:12px;padding:20px 24px;
-    backdrop-filter:blur(3px);transition:transform .12s ease, box-shadow .12s ease;
-  }
-  a.featured-card:hover{
-    transform:translateY(-3px);
-    box-shadow:0 8px 30px rgba(0,0,0,.55), 0 0 26px rgba(232,163,61,.25);
-  }
-  .featured-icon{
-    flex:0 0 auto;width:52px;height:52px;border-radius:10px;
-    background:var(--panel2);border:1px solid var(--border);
-    display:flex;align-items:center;justify-content:center;font-size:26px;
-  }
-  .featured-text h2{margin:0 0 4px;font-size:19px;color:var(--accent);letter-spacing:.02em}
-  .featured-text p{margin:0;color:var(--dim);font-size:13.5px}
-
   .cards{
-    display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;
-    width:100%;max-width:980px;margin-top:26px;padding-top:9vh;
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px;
+    width:100%;max-width:980px;margin-top:9vh;
   }
   a.card{
     display:block;background:var(--panel);border:1px solid var(--border);border-radius:10px;
     padding:18px;text-decoration:none;color:var(--text);
     backdrop-filter:blur(3px);transition:transform .12s ease, border-color .12s ease, box-shadow .12s ease;
   }
-  a.card:hover{
-    transform:translateY(-3px);border-color:var(--accent);
+  a.card:hover,a.card:focus-visible{
+    transform:translateY(-3px);border-color:var(--accent);outline:none;
     box-shadow:0 6px 24px rgba(0,0,0,.5), 0 0 18px rgba(232,163,61,.15);
   }
   .card h2{margin:0 0 6px;font-size:17px;color:var(--accent)}
   .card p{margin:0;color:var(--dim);font-size:13.5px}
-  footer{margin-top:26px;color:#6a7288;font-size:12px;text-shadow:0 1px 6px rgba(0,0,0,.9)}
+
+  /* First (main) button: full row, icon on the left */
+  a.card.main{
+    grid-column:1/-1;display:flex;align-items:center;gap:20px;padding:20px 24px;
+    background:linear-gradient(135deg, rgba(232,163,61,.18), var(--panel) 55%);
+    border-color:var(--accent);
+  }
+  .main .icon{
+    flex:0 0 auto;width:64px;height:64px;border-radius:12px;
+    background:var(--panel2);border:1px solid var(--border);display:grid;place-items:center;
+  }
+  .main .txt{flex:1}
+  .main h2{font-size:20px;margin-bottom:4px}
+  .main p{font-size:14px;max-width:60ch}
+  .main .go{flex:0 0 auto;color:var(--accent);font-weight:600;font-size:14px;white-space:nowrap}
+  .pill{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;font-size:11.5px;
+    font-weight:600;color:#1a1410;background:var(--accent);vertical-align:3px}
+  @media(max-width:560px){
+    a.card.main{flex-wrap:wrap;gap:14px;padding:18px}
+    .main .go{width:100%}
+  }
+
+  .bottom{margin-top:auto;padding-top:9vh;text-align:center}
+  a.eq{
+    display:inline-block;color:#f2e7c9;font-size:17px;font-weight:600;text-decoration:none;
+    border-bottom:1px solid rgba(232,163,61,.6);padding:4px 2px;text-shadow:0 1px 8px rgba(0,0,0,.9);
+  }
+  a.eq:hover,a.eq:focus-visible{color:var(--accent);border-color:var(--accent);outline:none}
+  .eq-sub{color:var(--dim);font-size:13px;margin-top:6px;text-shadow:0 1px 6px rgba(0,0,0,.9)}
+  footer{margin-top:18px;color:#6a7288;font-size:12px;text-shadow:0 1px 6px rgba(0,0,0,.9)}
+  .ember{transform-box:fill-box;transform-origin:50% 100%;animation:fl 1.5s ease-in-out infinite alternate}
+  @keyframes fl{0%{transform:scale(1,1)}50%{transform:scale(.93,1.08)}100%{transform:scale(1.05,.95)}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+
+<svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d1325"/>
+      <stop offset=".45" stop-color="#1d2444"/>
+      <stop offset=".7" stop-color="#43375a"/>
+      <stop offset=".86" stop-color="#7a4b4a"/>
+    </linearGradient>
+    <radialGradient id="moonGlow"><stop offset="0" stop-color="#f2e7c9" stop-opacity=".35"/><stop offset="1" stop-color="#f2e7c9" stop-opacity="0"/></radialGradient>
+    <radialGradient id="fireGlow"><stop offset="0" stop-color="#ff9a4a" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a4a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="flame" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#d9431e"/><stop offset=".55" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ffd56a"/></linearGradient>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3e62"/><stop offset="1" stop-color="#2a2c47"/></linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <g id="stars"></g>
+  <circle cx="1180" cy="190" r="170" fill="url(#moonGlow)"/>
+  <circle cx="1180" cy="190" r="54" fill="#efe3c4"/>
+  <circle cx="1162" cy="176" r="11" fill="#d9cba8" opacity=".6"/><circle cx="1198" cy="206" r="7" fill="#d9cba8" opacity=".5"/>
+  <path d="M0 560 L120 470 L210 520 L330 400 L430 480 L520 430 L640 520 L760 380 L860 470 L960 420 L1080 500 L1190 410 L1300 490 L1420 430 L1520 500 L1600 460 V900 H0Z" fill="url(#far)"/>
+  <path d="M760 380 L800 418 L770 410 L740 420 Z M330 400 L362 430 L335 425 L305 436 Z M1190 410 L1222 440 L1195 436 L1165 446 Z" fill="#6f6f92" opacity=".55"/>
+  <path d="M0 640 L160 560 L300 620 L420 570 L560 640 L700 580 L840 650 L1000 590 L1140 650 L1280 600 L1440 660 L1600 610 V900 H0Z" fill="#1f2337"/>
+  <g id="pinesBack" fill="#181c2b"></g>
+  <path d="M0 760 C200 720 380 740 560 770 S920 800 1100 760 S1440 730 1600 750 V900 H0Z" fill="#11141e"/>
+  <g id="pinesFront" fill="#0d1018"></g>
+  <ellipse cx="1040" cy="772" rx="150" ry="70" fill="url(#fireGlow)"/>
+  <g transform="translate(1040 778)">
+    <rect x="-22" y="-4" width="44" height="7" rx="3" fill="#5a3a24" transform="rotate(-12)"/>
+    <rect x="-22" y="-4" width="44" height="7" rx="3" fill="#6b4226" transform="rotate(12)"/>
+    <path class="ember" d="M-14 0C-17 -12 -8 -18 -6 -30C-1 -21 4 -26 3 -40C12 -27 17 -16 15 0Z" fill="url(#flame)"/>
+  </g>
+</svg>
+
 <div class="veil">
   <header>
     <h1>Ysu Toolbox</h1>
     <div class="rule"></div>
-    <div class="tag">Utilities for the box crew</div>
+    <div class="tag">World of Warcraft: Forever tools for the box crew</div>
   </header>
 
-  <!-- Featured banner - always shown above the tool grid -->
-  <div class="featured">
-    <a class="featured-card" href="tools/my-boxing-setup.html" target="_blank" rel="noopener">
-      <span class="featured-icon">🖥️</span>
-      <span class="featured-text">
-        <h2>My Boxing Setup</h2>
-        <p>A look at the desk, the mini PC fleet, and the switch panel behind the 24-box crew.</p>
-      </span>
-    </a>
-  </div>
-
-  <!-- To add a new tool later: copy one <a class="card"> block, point href at the new
-       file in tools/, and set the title + description. Keep the
-       target="_blank" rel="noopener" so it opens in its own tab/window. -->
+  <!-- To add a new WoW tool: copy the plain <a class="card"> block at the bottom of this list,
+       point href at the new file in tools/, and set the title + description. Keep
+       target="_blank" rel="noopener" so it opens in its own tab/window.
+       The first card (class="card main") stays full width as the headline tool. -->
   <nav class="cards">
-    <a class="card" href="tools/spell-tracker.html" target="_blank" rel="noopener">
-      <h2>Spell Tracker</h2>
-      <p>Import your /exportfile missingspells to see what spells you are missing.</p>
-    </a>
-    <a class="card" href="tools/raid-builder.html" target="_blank" rel="noopener">
-      <h2>Raid Builder</h2>
-      <p>Import your Raid and Guild Dump to help build a raid. Keeps boxes with mains!
-         Select your EQ folder and it will pull your most recent dump.</p>
-    </a>
-    <a class="card" href="tools/buff-watch.html" target="_blank" rel="noopener">
-      <h2>Buff Watch</h2>
-      <p>Work in progress. Use /inspectbuffs to track buffs.</p>
-    </a>
-    <a class="card" href="tools/respawn-tracker.html" target="_blank" rel="noopener">
-      <h2>Respawn Tracker</h2>
-      <p>Track recently killed spawns through your log file.</p>
-    </a>
-    <a class="card" href="tools/box-follower.html" target="_blank" rel="noopener">
-      <h2>Box Follow Tracker</h2>
-      <p>Visual and audio notification if a box stops following.</p>
-    </a>
-    <a class="card" href="tools/tracking-radar.html" target="_blank" rel="noopener">
-      <h2>Track Radar</h2>
-      <p>Tracking Radar popout for when you track.</p>
-    </a>
-    <a class="card" href="tools/inventory.html" target="_blank" rel="noopener">
-      <h2>Inventory Tracker</h2>
-      <p>Upload /outputfile inventory to track inventory across multiple characters easily.</p>
-    </a>
-    <a class="card" href="tools/eq-link-watcher.html" target="_blank" rel="noopener">
-      <h2>EQ Link Watcher</h2>
-      <p>Creates clickable links from chat. Use your log file.</p>
-    </a>
-    <a class="card" href="tools/eq-random-checker.html" target="_blank" rel="noopener">
-      <h2>/random 1000 Audit</h2>
-      <p>Watches for /random rolls in your log and tells you who won when you cut it off.</p>
-    </a>
-    <a class="card" href="https://discord.com/invite/gjUuv23xXC" target="_blank" rel="noopener">
-      <h2>Ysu Vaniki Claims</h2>
-      <p>Food/Water/Mount/Magus/WW Port - 1Kr for 6 people!</p>
-    </a>
-    <a class="card" href="tools/pin-the-cloak-on-gnome.html" target="_blank" rel="noopener">
-      <h2>Pin the Cloak on the Gnome</h2>
-      <p>Blindfold up and try to land a Peggy cloak on a spinning gnome. Five throws, then share your score.</p>
+    <a class="card main" href="tools/wow-campfire-buffs.html" target="_blank" rel="noopener">
+      <span class="icon">
+        <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+          <rect x="6" y="29" width="28" height="5" rx="2.5" fill="#6b4226" transform="rotate(-10 20 31)"/>
+          <rect x="6" y="29" width="28" height="5" rx="2.5" fill="#7d4f2e" transform="rotate(10 20 31)"/>
+          <path d="M11 30C9 22 15 18 16 9C20 15 23 12 23 4C29 12 32 20 29 30Z" fill="url(#flame)"/>
+          <path d="M16 30C15 25 19 23 20 17C23 22 25 25 24 30Z" fill="#ffe08a"/>
+        </svg>
+      </span>
+      <span class="txt">
+        <h2>Campfire Buffs <span class="pill">New</span></h2>
+        <p>Plan a camp: pick a 3, 5 or 10-slot fire, add profession objects and see every buff, stat range and skill requirement. Flags the ones your group's class buffs already cover.</p>
+      </span>
+      <span class="go">Open &rarr;</span>
     </a>
   </nav>
 
-  <footer>Not affiliated with Daybreak Games</footer>
+  <div class="bottom">
+    <a class="eq" href="everquest.html">EverQuest tools &rarr;</a>
+    <div class="eq-sub">Raid Builder, Spell Tracker, Box Follow Tracker and the rest of the 24-box kit</div>
+    <footer>Not affiliated with Blizzard Entertainment or Daybreak Games</footer>
+  </div>
 </div>
+
+<script>
+{
+  let s = 11;
+  const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const NS = 'http://www.w3.org/2000/svg';
+  const stars = document.getElementById('stars');
+  for (let i = 0; i < 90; i++) {
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('cx', (r() * 1600).toFixed(1));
+    c.setAttribute('cy', (r() * 430).toFixed(1));
+    c.setAttribute('r', (r() * 1.4 + 0.4).toFixed(2));
+    c.setAttribute('fill', '#f2e7c9');
+    c.setAttribute('opacity', (r() * 0.6 + 0.25).toFixed(2));
+    stars.appendChild(c);
+  }
+  const pine = (x, base, h) => {
+    const w = h * 0.4;
+    return `<path d="M${x} ${base - h}L${x + w * 0.5} ${base - h * 0.5}H${x + w * 0.3}L${x + w * 0.62} ${base}H${x - w * 0.62}L${x - w * 0.3} ${base - h * 0.5}H${x - w * 0.5}Z"/>`;
+  };
+  let back = '', front = '';
+  for (let i = 0; i < 26; i++) back += pine(i / 25 * 1600 + (r() - 0.5) * 50, 660 + r() * 20, 70 + r() * 60);
+  for (let i = 0; i < 16; i++) {
+    const x = i / 15 * 1600 + (r() - 0.5) * 60;
+    if (Math.abs(x - 1040) < 120) continue; // keep the campfire clear
+    front += pine(x, 790 + r() * 20, 120 + r() * 90);
+  }
+  document.getElementById('pinesBack').innerHTML = back;
+  document.getElementById('pinesFront').innerHTML = front;
+}
+</script>
 </body>
 </html>
