@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campfire Buffs — Ysu Toolbox</title>
+<style>
+/* VOICE everyday game reference, warm and practical
+   IDEA a campsite at night: the fire in the middle, profession objects set in sockets around it
+   PICTURE live SVG camp, socket count follows the kit, each placed object a coloured token
+   COLOUR spruce-night ground, parchment ink, ember fire; role colours ember / moonlight / gold / sage
+   TYPE Palatino-style book face for display, system sans for text (no external loads)
+   LAYOUT camp left, kit + active buffs right; stacks to title, camp, kit, list on phones */
+:root{color-scheme:dark;--bg:#0f1b19;--panel:#162622;--line:#2c4039;--ink:#f2e8d5;--mute:#b9b09d;--fire:#ff8a3d;--phys:#f0874a;--cast:#8fb6ff;--all:#f2c94c;--util:#a6c98f;--bad:#ff6b5e}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Palatino Linotype","Book Antiqua",Palatino,"URW Palladio L",Georgia,serif;font-weight:700;letter-spacing:-.01em;line-height:1.08;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+a{color:var(--all)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--all);outline-offset:2px}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.back{display:inline-block;margin-bottom:14px;color:var(--mute);text-decoration:none;font-size:14px;min-height:24px}
+.back:hover{color:var(--all)}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;margin-bottom:20px}
+.top h1{font-size:clamp(32px,5vw,50px);text-wrap:balance}
+.top p{margin:0;max-width:44ch;color:var(--mute)}
+.camp{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.fig{position:relative;min-height:400px;border-radius:14px;overflow:hidden;background:#0b1513;border:1px solid var(--line)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:fl 1.6s ease-in-out infinite alternate}
+.flame.b{animation-duration:1.1s;animation-delay:-.4s}
+@keyframes fl{0%{transform:scale(1,1)}50%{transform:scale(.94,1.08)}100%{transform:scale(1.04,.95)}}
+.side{display:flex;flex-direction:column;gap:14px}
+.kits{display:grid;gap:8px}
+.kit{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:44px}
+.kit[aria-pressed=true]{border-color:var(--fire);background:#2a2018}
+.kit b{grid-row:span 2;font:700 30px/1 "Palatino Linotype",Palatino,Georgia,serif;color:var(--fire);align-self:center;min-width:1.4em;text-align:center}
+.kit span{font-weight:600}
+.kit small{color:var(--mute);font-size:13px;line-height:1.35}
+.list{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;flex:1}
+.list h3{font-size:20px;margin-bottom:6px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.list h3 small{font:600 14px system-ui,sans-serif;color:var(--mute)}
+.list ul{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.list li:first-child{border-top:0}
+.dot{width:12px;height:12px;border-radius:50%}
+.list .v{font-weight:650;white-space:nowrap;text-align:right}
+.list li.empty{color:var(--mute)}
+.list li.red .v{color:var(--bad);font-weight:500;white-space:normal;font-size:13px}
+.x{background:none;border:0;color:var(--mute);padding:0 4px;min-height:32px}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.msg{min-height:1.4em;font-size:14px;color:var(--bad);margin:6px 0 0}
+.clear{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px;min-height:36px}
+@media(max-width:760px){.camp{grid-template-columns:minmax(0,1fr)}.fig{min-height:330px}}
+</style>
+<section class="band" style="background:linear-gradient(#0b1513,var(--bg))">
+ <div class="wrap">
+  <a class="back" href="../index.html">&larr; Back to Ysu Toolbox</a>
+  <div class="top">
+   <h1>Campfire buffs in WoW Forever</h1>
+   <p>Pick a fire, set profession objects around it, and see what everyone who sits there for a minute walks away with.</p>
+  </div>
+  <div class="camp">
+   <div class="fig" id="fig" role="img" aria-label="Campsite with sockets around the fire"><svg id="scene"></svg></div>
+   <div class="side">
+    <div class="kits" id="kits"></div>
+    <div class="list">
+     <h3><span>At this camp</span><small id="count"></small></h3>
+     <ul id="active"></ul>
+     <p class="msg" id="msg" aria-live="polite"></p>
+     <button class="clear" id="clear">Clear camp</button>
+     <p class="note">Values are max rank. You get the rank closest to your level. Example camp loaded on first visit.</p>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 30px;align-items:end;margin-bottom:16px}
+.hd h2{font-size:clamp(26px,3.4vw,36px)}
+.hd p{margin:6px 0 0;color:var(--mute);max-width:62ch}
+.have{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;align-items:center}
+.have>span{font-weight:600;margin-right:4px}
+.chip{background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;min-height:36px}
+.chip[aria-pressed=true]{background:var(--ink);color:#1a1410;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card.in{border-color:var(--fire)}
+.card.red{opacity:.55}
+.ch{display:flex;align-items:center;gap:12px}
+.tok{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#1a1410}
+.ch h3{font-size:22px}
+.role{font-size:13px;color:var(--mute)}
+.stat{font:700 21px/1.2 "Palatino Linotype",Palatino,Georgia,serif}
+.ex{font-size:14px;color:var(--mute);margin-top:-4px}
+.ex.on{color:var(--bad)}
+.tiers{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tiers li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start}
+.sk{font-size:13px;font-weight:700;text-align:center;border:1px solid var(--line);border-radius:6px;padding:2px 0;font-variant-numeric:tabular-nums}
+.tiers b{font-weight:650}
+.tiers small{display:block;font-size:13px;color:var(--mute);line-height:1.35}
+.add{margin-top:auto;border:1px solid var(--line);background:transparent;border-radius:10px;padding:9px;min-height:44px;font-weight:600}
+.add[aria-pressed=true]{background:var(--fire);border-color:var(--fire);color:#1a1410}
+.add:disabled{cursor:default;opacity:.7}
+</style>
+<section class="band">
+ <div class="wrap">
+  <div class="hd">
+   <div>
+    <h2>What each profession puts in camp</h2>
+    <p>Tier 1 unlocks at skill 20 from the trainer or a Camping 101 quest. Tiers 2 and 3 need skill 140 and 300 plus a Blueprint from a dungeon boss, and keep the Tier 1 buff.</p>
+   </div>
+  </div>
+  <div class="have" id="have"><span>Group already has:</span></div>
+  <div class="grid" id="cards"></div>
+ </div>
+</section>
+
+<style>
+.how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.how h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:10px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start}
+.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--fire);color:#1a1410;font-weight:700;display:grid;place-items:center}
+.fine{margin:0;padding-left:18px;display:grid;gap:6px}
+.fine li::marker{color:var(--fire)}
+.src{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;font-size:14px;color:var(--mute)}
+.src a{margin-right:14px;display:inline-block}
+@media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="background:#0b1513">
+ <div class="wrap">
+  <div class="how">
+   <div>
+    <h2>Getting the buffs</h2>
+    <ol class="steps">
+     <li><span>Finish <b>The Great Outdoors</b>, the early quest in every starting zone.</span></li>
+     <li><span>Learn Cooking in the nearest town. The trainer teaches the Basic Campfire Kit.</span></li>
+     <li><span>Light a fire. Other players each add one profession object around it.</span></li>
+     <li><span>When <b>Campfire Nearby</b> shows on your buff bar, walk over and <b>/sit</b> (or craft) for 1 minute.</span></li>
+     <li><span>You get every object's buff at once, for 1 hour. No party needed.</span></li>
+    </ol>
+   </div>
+   <div>
+    <h2>Rules worth knowing</h2>
+    <ul class="fine">
+     <li>All camp objects share one <b>1-hour cooldown</b>, and each player places one object per camp.</li>
+     <li>A higher-tier object can go over your lower-tier one at the same camp, ignoring the cooldown.</li>
+     <li>Each buff is exclusive with its class version, so a Paladin's Kings makes the Fish Bowl redundant.</li>
+     <li>Buffs scale: you receive the rank closest to your character level.</li>
+     <li>Faction Banner only buffs your own faction.</li>
+     <li>Camp Tent does nothing if you already have that much rested XP, and leaves a 1-hour Boosted Rest debuff.</li>
+     <li>A lit fire lasts roughly 10 to 15 minutes; guides differ.</li>
+     <li>The Legacy perk Field Guide cuts the camp-object cooldown by 8 / 16 / 24%.</li>
+     <li>On PvP realms the other faction can find and attack your camp.</li>
+    </ul>
+   </div>
+  </div>
+  <div class="src">
+   Numbers come from Blizzard's preview and beta-era guides and may shift with patches. Lodestone's low rank (12 AP) comes from addon data; Expert Campfire is 220 in most guides, 200 in one.<br>
+   <a href="https://www.wowhead.com/forever/news/what-camping-buffs-can-you-get-in-wow-forever-383027">Wowhead</a><a href="https://news.blizzard.com/en-us/article/24301516">Blizzard</a><a href="https://www.warcrafttavern.com/forever/guides/camping-objects-buffs/">Warcraft Tavern</a><a href="https://www.icy-veins.com/wow-forever/news/the-wow-forever-campfire-hands-out-buffs-youd-normally-need-a-class-for/">Icy Veins</a><a href="https://mobalytics.gg/wow-forever/guides/mining-profession-guide">Mobalytics</a><a href="https://www.curseforge.com/wow/addons/smore-skills">S'more Skills addon</a>
+   <br><br>Not affiliated with Blizzard Entertainment
+  </div>
+ </div>
+</section>
+
+<script>
+{
+const ROLE={phys:["Melee","var(--phys)","#f0874a"],cast:["Caster","var(--cast)","#8fb6ff"],all:["Everyone","var(--all)","#f2c94c"],util:["Utility","var(--util)","#a6c98f"]};
+const S=[20,140,300];
+const P=[
+ {id:"fish",prof:"Fishing",role:"all",tok:"8%",stat:"+8% all stats",max:"+8% stats",ex:"Blessing of Kings",t:[
+  ["Fish Bowl","The stat buff","Raw Brilliant Smallfish, Empty Vial"],
+  ["Fishing Rack","+ uncommon fish for 1 hr, lures","Blueprint: Gelihast, Blackfathom Deeps (or fishing pools)"],
+  ["Fishing Hut","+ rare fish for 1 hr, lures","Blueprint: Jammal'an the Prophet, Sunken Temple"]]},
+ {id:"ench",prof:"Enchanting",role:"all",tok:"Arm",stat:"+28–260 Armor, +0–13 all stats, +0–22 resistances",max:"+260 armor, +13 stats, +22 res",ex:"Mark of the Wild",t:[
+  ["Enchanted Lute","The armor, stats and resist buff","Simple Wood, Strange Dust"],
+  ["Arcane Salvager","+ more efficient disenchanting","Blueprint: Rath'mael, Charlga Razorflank or Shade of the Archmage"],
+  ["Arcane Forge","+ Arcane Forge formulas","Blueprint: Nanaya, Shaper's Terrace"]]},
+ {id:"fa",prof:"First Aid",role:"all",tok:"Sta",stat:"+3–56 Stamina",max:"+56 Stamina",ex:"Power Word: Fortitude",t:[
+  ["First Aid Kit","The Stamina buff","3 Linen Bandage, Refreshing Spring Water"],
+  ["Toxin Study","+ healing potions and antivenom","Blueprint: Commander Springvale, Shadowfang Keep"],
+  ["Plague Doctor's Laboratory","+ healing potions and poultices","Blueprint: Doctor Theolen Krastinov, Scholomance"]]},
+ {id:"skin",prof:"Skinning",role:"all",tok:"Crit",stat:"+2% crit with spells and attacks",max:"+2% crit",ex:"Moonkin Aura",t:[
+  ["Camp Chair","The crit buff (and a seat)","3 Light Leather, 2 Simple Wood"],
+  ["Field Guide","+ Track Beasts","Blueprint: Lady Anacondra, Wailing Caverns"],
+  ["Trapper's Workbench","+ holds 1 trap","Blueprint: The Beast (UBRS) or Houndmaster Loksey (SM)"]]},
+ {id:"mine",prof:"Mining",role:"phys",tok:"AP",stat:"+12–90 melee Attack Power",max:"+90 melee AP",ex:"Blessing of Might",t:[
+  ["Lodestone","The Attack Power buff","Rough Stone, Copper Bar"],
+  ["Rock Garden","+ spawns a common ore node over time","Blueprint: Relic Guardian, Excavation Site: Wetlands"],
+  ["Molten Foundry","+ Foundry smelting recipes","Blueprint: Ambassador Flamelash, Blackrock Depths"]]},
+ {id:"bs",prof:"Blacksmithing",role:"phys",tok:"Str",stat:"+6–34 Strength",max:"+34 Strength",ex:"Strength of Earth Totem",t:[
+  ["Sharpening Wheel","The Strength buff","Rough Stone, Copper Bar"],
+  ["Anvil","+ a working anvil at camp","Blueprint: Gilnid, The Deadmines"],
+  ["Master Forge","+ Master Forge plans","Blueprint: Golem Lord Argelmach, Blackrock Depths"]]},
+ {id:"alc",prof:"Alchemy",role:"cast",tok:"Mp5",stat:"+10–29 mana every 5 sec",max:"+29 mp5",ex:"Blessing of Wisdom",t:[
+  ["Mana Well","The mana regen buff","Peacebloom, Empty Vial"],
+  ["Fermenter","+ makes certain reagents","Blueprint: Rath'mael, Ruins of Lordaeron"],
+  ["Alchemy Laboratory","+ Alchemy Lab recipes","Blueprint: Ras Frostwhisper, Scholomance"]]},
+ {id:"herb",prof:"Herbalism",role:"cast",tok:"Int",stat:"+2–25 Intellect",max:"+25 Intellect",ex:"Arcane Intellect",t:[
+  ["Incense Candle","The Intellect buff","Peacebloom, Silverleaf"],
+  ["Greenhouse","+ grows herbs from planted seeds","Blueprint: Shadetooth, Excavation Site: Wetlands"],
+  ["Seed Hybridizer","+ multiplies seeds or upgrades them","Blueprint: Tendris Warpwood, Dire Maul West"]]},
+ {id:"tail",prof:"Tailoring",role:"cast",tok:"Spi",stat:"+14–32 Spirit, your faction only",max:"+32 Spirit",ex:"Divine Spirit",t:[
+  ["Faction Banner","The Spirit buff","Bolt of Linen Cloth, Coarse Thread"],
+  ["Spinning Wheel","+ makes certain reagents","Blueprint: Unstable Sentinel, City of Dalaran"],
+  ["Loom","+ Loom patterns","Blueprint: Baroness Anastari, Stratholme"]]},
+ {id:"lw",prof:"Leatherworking",role:"util",tok:"XP",stat:"Rested XP worth 5% of a level",max:"+5% level rested",ex:null,t:[
+  ["Camp Tent","The rested XP","5 Light Leather"],
+  ["Tanning Rack","+ certain materials, more tent rest","Blueprint: Razorclaw the Butcher, Shadowfang Keep"],
+  ["Sewing Machine","+ patterns, more tent rest","Blueprint: Vectus, Scholomance"]]},
+ {id:"eng",prof:"Engineering",role:"util",tok:"Bot",stat:"No buff: a reagent vendor at camp",max:"Reagent vendor",ex:null,t:[
+  ["Reagent Bot","Buy reagents, sell junk","Handful of Copper Bolts, Copper Tube"],
+  ["Repair Bot","+ repairs","Blueprint: Sneed, The Deadmines"],
+  ["Anarchist's Workbench","+ Workbench schematics","Blueprint: Ezra Grimm, Stratholme"]]}
+];
+const COOK={prof:"Cooking",stat:"The fire itself: 3, 5 or 10 slots",t:[
+ [1,"Basic Campfire Kit","3 slots, cooking fire","Simple Wood, Flint and Tinder · trainer"],
+ [90,"Journeyman Campfire Kit","5 slots","Star Wood · Blueprint: Lord Serpentis, Wailing Caverns"],
+ [140,"Cookie's Feast","Stamina food","Blueprint: Cookie, The Deadmines"],
+ [220,"Expert Campfire Kit","10 slots","Thick Logs · Blueprint: Slavecrusher Grox, Krol'Dok Stronghold"],
+ [300,"Iron Oven","Oven recipes","Blueprint: Quartermaster Zigris, Lower Blackrock Spire"]]};
+const KITS=[
+ {n:3,name:"Basic Campfire Kit",req:"Cooking 1 · trainer · Simple Wood + Flint and Tinder"},
+ {n:5,name:"Journeyman Campfire Kit",req:"Cooking 90 · Blueprint from Wailing Caverns · Star Wood"},
+ {n:10,name:"Expert Campfire Kit",req:"Cooking 220 · Blueprint from Krol'Dok Stronghold · Thick Logs"}];
+const CB=P.filter(p=>p.ex).map(p=>p.ex);
+const byId=Object.fromEntries(P.map(p=>[p.id,p]));
+let st={kit:3,picks:["fish","ench","fa"],have:[]};
+try{const s=JSON.parse(localStorage.getItem("cf-camp")||"null");if(s&&s.picks)st={kit:s.kit||3,picks:s.picks.filter(i=>byId[i]),have:(s.have||[]).filter(h=>CB.includes(h))}}catch(e){}
+const save=()=>{try{localStorage.setItem("cf-camp",JSON.stringify(st))}catch(e){}};
+const red=p=>p.ex&&st.have.includes(p.ex);
+const $=id=>document.getElementById(id);
+const msg=t=>{$("msg").textContent=t||""};
+
+$("kits").innerHTML=KITS.map(k=>`<button class="kit" data-k="${k.n}"><b>${k.n}</b><span>${k.name}</span><small>${k.req}</small></button>`).join("");
+$("have").insertAdjacentHTML("beforeend",CB.map(c=>`<button class="chip" data-h="${c}">${c}</button>`).join(""));
+
+const tier=(sk,n,e,r)=>`<li><span class="sk">${sk}</span><div><b>${n}</b> <span>${e}</span><small>${r}</small></div></li>`;
+const cards=()=>{
+ $("cards").innerHTML=P.map(p=>{const r=ROLE[p.role],on=st.picks.includes(p.id),rd=red(p);
+  return `<article class="card${on?" in":""}${rd?" red":""}"><div class="ch"><span class="tok" style="background:${r[1]}">${p.tok}</span><div><h3>${p.prof}</h3><span class="role">${r[0]}</span></div></div>
+  <div class="stat">${p.stat}</div>
+  <div class="ex${rd?" on":""}">${p.ex?(rd?"Redundant: your group has ":"Doesn't stack with ")+p.ex:"No class equivalent"}</div>
+  <ul class="tiers">${p.t.map((t,i)=>tier(S[i],t[0],t[1],t[2])).join("")}</ul>
+  <button class="add" data-p="${p.id}" aria-pressed="${on}">${on?"In camp ✓":"Add to camp"}</button></article>`}).join("")+
+ `<article class="card"><div class="ch"><span class="tok" style="background:var(--fire)">Fire</span><div><h3>${COOK.prof}</h3><span class="role">Hosts the camp</span></div></div>
+  <div class="stat">${COOK.stat}</div><div class="ex">Not a slot: every camp starts with the cook's fire</div>
+  <ul class="tiers">${COOK.t.map(t=>tier(t[0],t[1],t[2],t[3])).join("")}</ul>
+  <button class="add" disabled>Set by the kit above</button></article>`;
+};
+
+const list=()=>{
+ const rows=[];
+ for(let i=0;i<st.kit;i++){const p=byId[st.picks[i]];
+  if(!p){rows.push(`<li class="empty"><span class="dot" style="border:1px dashed var(--mute)"></span><span>Open slot</span><span></span></li>`);continue}
+  const rd=red(p);
+  rows.push(`<li class="${rd?"red":""}"><span class="dot" style="background:${ROLE[p.role][1]}"></span><span>${p.t[0][0]} <span class="mute">· ${p.prof}</span></span><span class="v">${rd?"wasted, you have "+p.ex:p.max} <button class="x" data-rm="${p.id}" aria-label="Remove ${p.t[0][0]}">✕</button></span></li>`)}
+ $("active").innerHTML=rows.join("");
+ const useful=st.picks.filter(i=>!red(byId[i])&&byId[i].ex).length;
+ $("count").textContent=`${st.picks.length} of ${st.kit} slots · ${useful} stat buff${useful===1?"":"s"}`;
+};
+
+const fig=$("fig"),s=$("scene");
+const draw=()=>{
+ const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;
+ let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ const cx=W/2,cy=H*0.6,rx=Math.min(W*0.4,250),ry=Math.min(rx*0.52,H*0.3),k=rx/250;
+ let o=`<defs><radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff9a4a" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a4a" stop-opacity="0"/></radialGradient>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1322"/><stop offset="1" stop-color="#10201c"/></linearGradient>
+ <linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#d9431e"/><stop offset=".55" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ffd56a"/></linearGradient></defs>
+ <rect width="${W}" height="${H}" fill="url(#sky)"/>`;
+ for(let i=0;i<40;i++)o+=`<circle cx="${rnd()*W}" cy="${rnd()*H*0.35}" r="${rnd()*1.3+.3}" fill="#f2e8d5" opacity="${rnd()*.6+.2}"/>`;
+ const tree=(x,b,h,c)=>{const w=h*0.42;return `<path d="M${x} ${b-h}L${x+w/2} ${b-h*0.45}H${x+w*0.32}L${x+w*0.62} ${b}H${x-w*0.62}L${x-w*0.32} ${b-h*0.45}H${x-w/2}Z" fill="${c}"/>`};
+ for(let i=0;i<14;i++){const x=i/13*W+(rnd()-.5)*40;o+=tree(x,H*0.5,H*(0.22+rnd()*0.14),"#14281f")}
+ for(let i=0;i<9;i++){const x=i/8*W+(rnd()-.5)*50;o+=tree(x,H*0.56,H*(0.25+rnd()*0.12),"#0f1f19")}
+ o+=`<rect y="${H*0.52}" width="${W}" height="${H*0.48}" fill="#13241c"/>
+ <ellipse cx="${cx}" cy="${cy}" rx="${rx*1.3}" ry="${ry*1.35}" fill="url(#glow)"/>
+ <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="#3a5045" stroke-dasharray="3 7"/>`;
+ const n=st.kit,R=Math.max(17,Math.min(26,rx*(n>5?0.12:0.14))),pts=[];
+ for(let i=0;i<n;i++){const a=-Math.PI/2+(i+0.5)*2*Math.PI/n;pts.push([cx+Math.cos(a)*rx,cy+Math.sin(a)*ry])}
+ const tok=(i)=>{const [x,y]=pts[i],p=byId[st.picks[i]];
+  if(!p)return `<circle cx="${x}" cy="${y}" r="${R}" fill="#0f1b19" stroke="#b9b09d" stroke-dasharray="4 4" opacity=".7"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="16" fill="#b9b09d">+</text>`;
+  const rd=red(p);
+  return `<ellipse cx="${x}" cy="${y+R*0.9}" rx="${R*0.9}" ry="${R*0.28}" fill="#000" opacity=".35"/><circle cx="${x}" cy="${y}" r="${R}" fill="${ROLE[p.role][2]}" opacity="${rd?.35:1}" stroke="${rd?"#ff6b5e":"#1a1410"}" stroke-width="2"/><circle cx="${x-R*0.3}" cy="${y-R*0.35}" r="${R*0.35}" fill="#fff" opacity=".18"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1410">${p.tok}</text>`};
+ const back=[],front=[];pts.forEach((p,i)=>(p[1]<cy?back:front).push(i));
+ o+=back.map(tok).join("");
+ const f=Math.max(.55,k);
+ o+=`<g transform="translate(${cx} ${cy}) scale(${f})">
+ <ellipse cx="0" cy="14" rx="48" ry="12" fill="#000" opacity=".4"/>
+ ${[0,1,2,3,4,5,6,7].map(i=>{const a=i/8*Math.PI*2;return `<ellipse cx="${Math.cos(a)*40}" cy="${Math.sin(a)*10+8}" rx="9" ry="6" fill="#5b6660"/>`}).join("")}
+ <rect x="-38" y="0" width="76" height="11" rx="5" fill="#6b4226" transform="rotate(-14)"/><rect x="-38" y="0" width="76" height="11" rx="5" fill="#7d4f2e" transform="rotate(14)"/>
+ <path class="flame" d="M-26 6C-30 -18 -14 -30 -10 -52C-2 -36 6 -44 4 -70C20 -48 30 -28 26 6Z" fill="url(#fl)"/>
+ <path class="flame b" d="M-12 6C-14 -10 -4 -16 0 -34C8 -22 14 -12 12 6Z" fill="#ffe08a"/></g>`;
+ o+=front.map(tok).join("");
+ s.innerHTML=o;
+};
+const ro=new ResizeObserver(draw);ro.observe(fig);
+
+const render=()=>{
+ document.querySelectorAll(".kit").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.k===st.kit));
+ document.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",st.have.includes(b.dataset.h)));
+ cards();list();draw();save();
+};
+
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.k){st.kit=+t.dataset.k;if(st.picks.length>st.kit){msg(`Smaller fire: dropped ${st.picks.slice(st.kit).map(i=>byId[i].t[0][0]).join(", ")}.`);st.picks=st.picks.slice(0,st.kit)}else msg("");render()}
+ else if(t.dataset.h){const h=t.dataset.h;st.have=st.have.includes(h)?st.have.filter(x=>x!==h):[...st.have,h];render()}
+ else if(t.dataset.p){const id=t.dataset.p;
+  if(st.picks.includes(id)){st.picks=st.picks.filter(x=>x!==id);msg("")}
+  else if(st.picks.length>=st.kit){msg(st.kit<10?"Fire is full. Pick a bigger kit or remove an object.":"All 10 slots are taken.");return}
+  else{st.picks=[...st.picks,id];msg("")}
+  render()}
+ else if(t.dataset.rm){st.picks=st.picks.filter(x=>x!==t.dataset.rm);msg("");render()}
+ else if(t.id==="clear"){st.picks=[];msg("");render()}
+});
+render();
+}
+</script>
+</body>
+</html>
