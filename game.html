@@ -265,7 +265,7 @@ const DEFAULTS={
   autoArc:180, // he must be inside this many degrees in front of you for any shot to fire
  
   // enrage phase
-  finalRun:32, enrageCast:50, strikeEvery:7, enrageWait:2, chargeMin:11, chargeMax:15, enrageKick:8, buffCount:3, buffTime:7, buffCast:1
+  finalRun:32, enrageCastTime:3, strikeEvery:7, enrageWait:2, chargeMin:11, chargeMax:15, enrageKick:8, buffCount:3, buffTime:7, buffCast:1
 };
 // percent health left when he does each strike
 const SWEEP_AT=[80,60,40], OVERHEAD_AT=[90,70,50];
@@ -274,7 +274,7 @@ const BUFF_REACH=2.5, LEAP_TIME=1.1, LEAP_HEIGHT=9, RISE_TIME=.9, STOMP_TIME=2.1
 const PILLAR_COUNT=36, PILLAR_WIDTH=3, LANE_WIDTH=4, STUMP=2, FALL_TIME=.7;
 const ARENA=48, GRAVITY=19, JUMP=7.9, TURN=3.1, ARROW=45;
 const PLATFORMS=[[24,0],[-24,0],[0,24],[0,-24]].map(([x,z])=>({x,z,r:4,h:1.2}));
-const FIELDS=[['slowPercent','Slow strength %',0,95],['slowDuration','Slow lasts (s)',1,60],['slowCooldown','Slow cooldown (s)',0,60],['bossSpeedBonus','Boss speed bonus %',0,300],['openingCast','Opening cast (s)',0,30],['bossHealth','Boss health',100,1e6],['autoDamage','Auto Shot damage',1,1e5],['autoInterval','Auto Shot every (s)',.2,20],['sweepCast','Sweep cast (s)',.5,20],['sweepDamage','Sweep damage',0,1000],['meleeDamage','Melee damage',0,1000],['aimedDamage','Aimed Shot damage',1,1e5],['aimedCast','Aimed Shot cast (s)',.1,30],['aimedCooldown','Aimed Shot cooldown (s)',0,120],['interruptCooldown','Counter Shot cooldown (s)',0,120],['energyTime','Energy fills in (s)',1,600],['chargeCast','Charge cast (s)',.5,30],['chargeDamage','Charge damage',0,1000],['stun','Charge stun (s)',0,10],['overheadCast','Overhead cast (s)',.5,20],['overheadDamage','Overhead damage',0,1000],['crouchSpeed','Crouch speed %',0,100],['pillarsFirst','Pillars, 1st of each strike',0,36],['pillarsSecond','Pillars, 2nd of each strike',0,36],['pillarsThird','Pillars, 3rd (36 = all left)',0,36],['pillarDelay','Pillars fall after (s)',.7,30],['pillarDamage','Pillar damage',0,1000],['pillarBossDamage','Pillar damage to him',0,1e5],['pillarBossStun','Pillar stuns him (s)',0,20],['autoArc','Facing arc for shots (degrees)',10,360],['bossPillarReach','Pillar hitbox on him, extra yards',0,10],['finalRun','Enrage: run to the middle (yards per s)',3,80],['enrageCast','Enrage: his cast time %',10,200],['strikeEvery','Enrage: rest after a strike (s)',.5,30],['enrageWait','Enrage: rest after pillars rise (s)',0,30],['chargeMin','Enrage: shortest time between charges (s)',3,60],['chargeMax','Enrage: longest time between charges (s)',3,60],['enrageKick','Enrage: Counter Shot cooldown (s)',0,120],['buffCount','Powerful Shots dropped per strike',0,12],['buffTime','Buff lasts on the floor (s)',1,60],['buffCast','Powerful Shot: Aimed cast (s)',.1,30]];
+const FIELDS=[['slowPercent','Slow strength %',0,95],['slowDuration','Slow lasts (s)',1,60],['slowCooldown','Slow cooldown (s)',0,60],['bossSpeedBonus','Boss speed bonus %',0,300],['openingCast','Opening cast (s)',0,30],['bossHealth','Boss health',100,1e6],['autoDamage','Auto Shot damage',1,1e5],['autoInterval','Auto Shot every (s)',.2,20],['sweepCast','Sweep cast (s)',.5,20],['sweepDamage','Sweep damage',0,1000],['meleeDamage','Melee damage',0,1000],['aimedDamage','Aimed Shot damage',1,1e5],['aimedCast','Aimed Shot cast (s)',.1,30],['aimedCooldown','Aimed Shot cooldown (s)',0,120],['interruptCooldown','Counter Shot cooldown (s)',0,120],['energyTime','Energy fills in (s)',1,600],['chargeCast','Charge cast (s)',.5,30],['chargeDamage','Charge damage',0,1000],['stun','Charge stun (s)',0,10],['overheadCast','Overhead cast (s)',.5,20],['overheadDamage','Overhead damage',0,1000],['crouchSpeed','Crouch speed %',0,100],['pillarsFirst','Pillars, 1st of each strike',0,36],['pillarsSecond','Pillars, 2nd of each strike',0,36],['pillarsThird','Pillars, 3rd (36 = all left)',0,36],['pillarDelay','Pillars fall after (s)',.7,30],['pillarDamage','Pillar damage',0,1000],['pillarBossDamage','Pillar damage to him',0,1e5],['pillarBossStun','Pillar stuns him (s)',0,20],['autoArc','Facing arc for shots (degrees)',10,360],['bossPillarReach','Pillar hitbox on him, extra yards',0,10],['finalRun','Enrage: run to the middle (yards per s)',3,80],['enrageCastTime','Enrage: all his casts (s)',.5,30],['strikeEvery','Enrage: rest after a strike (s)',.5,30],['enrageWait','Enrage: rest after pillars rise (s)',0,30],['chargeMin','Enrage: shortest time between charges (s)',3,60],['chargeMax','Enrage: longest time between charges (s)',3,60],['enrageKick','Enrage: Counter Shot cooldown (s)',0,120],['buffCount','Powerful Shots dropped per strike',0,12],['buffTime','Buff lasts on the floor (s)',1,60],['buffCast','Powerful Shot: Aimed cast (s)',.1,30]];
 const cfg={...DEFAULTS};
 try{const s=JSON.parse(localStorage.getItem('chaser-cfg')||'{}');
   if(!s.v){if(s.bossHealth===6000)delete s.bossHealth;if(s.sweepDamage===50)delete s.sweepDamage} // old defaults
@@ -382,6 +382,25 @@ const far=[],farMat=(c,o={})=>{const m=mat(c,{fog:false,...o});far.push([m,m.col
   part(cyl(9.4,4.2,2.2,28),white,0,49.6,0);part(cyl(10.6,10.6,.55,28),white,0,51,0);part(cyl(7.6,8.4,2.2,28),glass,0,52.3,0);part(cyl(8.8,9.4,.6,28),white,0,53.6,0);part(cyl(3,8.6,2.2,28),roof,0,55,0);part(cyl(1.5,2.6,2,12),white,0,57,0);part(cyl(.12,.6,13,6),white,0,64,0);
 }
 for(const p of PLATFORMS){mesh(cyl(p.r,p.r+.3,p.h,10),stone,p.x,p.h/2,p.z);const t=mesh(cyl(p.r-.4,p.r-.4,.06,10),teal,p.x,p.h+.01,p.z);t.castShadow=false}
+
+// A Pacific Northwest forest on misty hills around the outside. It stays out of the view from the arena to the mountain.
+{
+  const IN=80,OUT=215,rnd=(i,k)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5453;return v-Math.floor(v)};
+  // yards outside the view of the mountain: negative means a tree here would stand in front of it
+  const clear=(x,z)=>{if(z<-40)return 99;const t=(z+40)/730;return Math.abs(x-70*t)-(52+390*t)};
+  const land=(x,z)=>{const r=Math.hypot(x,z),a=Math.atan2(x,z),k=Math.min(1,Math.max(0,(r-IN+6)/22)),e=Math.min(1,Math.max(0,(clear(x,z)+4)/16));return -13+k*e*(9+(r-IN)*.14+Math.sin(a*5+r*.04)*3+Math.sin(a*11)*2)};
+  const g=new THREE.RingGeometry(IN-8,OUT,120,14),v=g.attributes.position;
+  for(let i=0;i<v.count;i++){const x=v.getX(i),z=v.getY(i);v.setXYZ(i,x,land(x,z),z)}
+  g.computeVertexNormals();const hills=mesh(g,mat('#3f6b45',{side:THREE.DoubleSide}));hills.castShadow=hills.receiveShadow=false;
+  // one fir: a trunk and four skirts of branches, 1 unit tall
+  const pos=[],col=[],add=(geo,y,c)=>{const q=geo.toNonIndexed().attributes.position;for(let i=0;i<q.count;i++){pos.push(q.getX(i),q.getY(i)+y,q.getZ(i));col.push(...c)}};
+  add(cyl(.012,.022,.2,5),.08,[.42,.3,.24]);[[.19,.36,.28,.72],[.155,.34,.46,.84],[.115,.32,.64,.94],[.07,.28,.84,1.05]].forEach(([r,h,y,c])=>add(new THREE.ConeGeometry(r,h,7),y,[c,c,c]));
+  const fir=new THREE.BufferGeometry();fir.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));fir.setAttribute('color',new THREE.Float32BufferAttribute(col,3));fir.computeVertexNormals();
+  const spots=[];for(let i=0;i<2600&&spots.length<1000;i++){const a=rnd(i,1)*Math.PI*2,r=IN+2+Math.pow(rnd(i,2),1.25)*(OUT-IN-10),x=Math.sin(a)*r,z=Math.cos(a)*r;if(clear(x,z)>9)spots.push([x,z,i])}
+  const woods=new THREE.InstancedMesh(fir,mat('#ffffff',{vertexColors:true}),spots.length),o=new THREE.Object3D(),c=new THREE.Color(),greens=['#1f4d38','#28593c','#2f6645','#1b4540','#3a6f48'];
+  spots.forEach(([x,z,i],n)=>{const h=17+rnd(i,3)*21;o.position.set(x,land(x,z)-.6,z);o.rotation.set((rnd(i,4)-.5)*.06,rnd(i,5)*6.3,(rnd(i,6)-.5)*.06);o.scale.set(h*(.85+rnd(i,7)*.4),h,h*(.85+rnd(i,7)*.4));o.updateMatrix();woods.setMatrixAt(n,o.matrix);woods.setColorAt(n,c.set(greens[i%5]))});
+  woods.frustumCulled=false;scene.add(woods);
+}
 
 // hunter
 const hero=new THREE.Group();scene.add(hero);
@@ -516,8 +535,8 @@ function showCheat(){
     ['i-crouch','#7a35c9','Overhead Strike',`At ${list(OVERHEAD_AT)}`,`The floor and platforms fill with purple over ${cfg.overheadCast} seconds, then hit for ${cfg.overheadDamage}. Platforms don't help. His purple sword comes out, and it cuts the tops off pillars.`,`Crouch ${K('crouch')} before it lands.`],
     ['b-pillar','#2e3f8f','Falling pillars','After every strike',`Each kind of strike takes ${pil[0]} pillars, then ${pil[1]}, then all it can. Blue lanes show where they land ${cfg.pillarDelay} seconds later, for ${cfg.pillarDamage} damage. Cut tops land further in, and the bottoms stay up until a sweep.`,`One always aims at you, so leave the lane. Lure him into one for ${cfg.pillarBossDamage} damage and a ${cfg.pillarBossStun} second stun.`],
     ['i-kick','#f0b92e','Devastating Charge','When his energy fills',`A ${cfg.chargeCast} second cast. If it finishes, he runs you down for ${cfg.chargeDamage}, stuns you, then leaps and brings every pillar back.`,`Counter Shot ${K('kick')} during the cast. Don't waste it early: the cooldown is ${cfg.interruptCooldown} seconds.`,'#2b1228'],
-    ['b-rage','#d8331a','Enraged',`From ${FINAL_AT}% to the end`,`He runs to the middle, stomps every pillar back up and stays there. Pillars can't hurt him now, and all his casts take ${cfg.enrageCast}% of the time. He alternates Overhead and Sweeping Strikes: each takes half the pillars the first time and the rest the second time, then he stomps and starts again.`,`Crouch, then jump, then repeat, and get out of the blue lanes in between.`],
-    ['i-kick','#f0b92e','Enraged charges',`Never more than ${cfg.chargeMax} seconds apart`,`Devastating Charge comes at random times, as a ${+(cfg.chargeCast*cfg.enrageCast/100).toFixed(1)} second cast. Counter Shot resets when he enrages, and its cooldown drops to ${cfg.enrageKick} seconds.`,`Save Counter Shot ${K('kick')} for it, and stay within ${cfg.shotRange} yards of him.`,'#2b1228'],
+    ['b-rage','#d8331a','Enraged',`From ${FINAL_AT}% to the end`,`He runs to the middle, stomps every pillar back up and stays there. Pillars can't hurt him now, and every cast takes ${cfg.enrageCastTime} seconds. He alternates Overhead and Sweeping Strikes: each takes half the pillars the first time and the rest the second time, then he stomps and starts again.`,`Crouch, then jump, then repeat, and get out of the blue lanes in between.`],
+    ['i-kick','#f0b92e','Enraged charges',`Never more than ${cfg.chargeMax} seconds apart`,`Devastating Charge comes at random times, as a ${cfg.enrageCastTime} second cast. Counter Shot resets when he enrages, and its cooldown drops to ${cfg.enrageKick} seconds.`,`Save Counter Shot ${K('kick')} for it, and stay within ${cfg.shotRange} yards of him.`,'#2b1228'],
     ['b-gem','#ffd24a','Powerful Shot','When pillars fall while he is enraged',`${cfg.buffCount} gold buffs appear around the arena for ${cfg.buffTime} seconds. Each one you grab adds a stack, and each Aimed Shot uses one stack to cast in ${cfg.buffCast} second${cfg.buffCast===1?'':'s'}. The number on the Aimed Shot button shows how many you have.`,`Grab what you can while you dodge. Stacks don't run out, so save them for when Aimed Shot ${K('aimed')} is ready.`,'#2b1228']
   ].map(([i,c,name,when,what,todo,t])=>`<section style="--c:${c};${t?`--t:${t}`:''}"><header>${icon(i)}<div><h2>${name}</h2><small>${when}</small></div></header><div><p>${what}</p><p>${todo}</p></div></section>`).join('');
   $('chgo').hidden=paused;$('cheat').hidden=false;$('cheat').scrollTop=0;$('chback').focus();
@@ -741,7 +760,7 @@ function stepBuff(dt){
   }
   buffs=buffs.filter(b=>b.t>0);
 }
-const quick=s=>s*cfg.enrageCast/100, nextCharge=()=>{const a=Math.min(cfg.chargeMin,cfg.chargeMax);return a+Math.random()*(cfg.chargeMax-a)};
+const nextCharge=()=>{const a=Math.min(cfg.chargeMin,cfg.chargeMax);return a+Math.random()*(cfg.chargeMax-a)};
 function enrage(){B.final=true;B.step=4;B.wait=0;B.energy=0;B.slow=0;B.chargeIn=6+Math.random()*(Math.max(6,cfg.chargeMax)-6);kickCd=0;say('The Pillar Master is enraged!')}
 // Dash to the middle and stomp every pillar up. Then Overhead, Sweeping, Overhead, Sweeping, and stomp again.
 // Charges run on their own clock. One that would come due during the next cast goes first, so the gap never passes chargeMax.
@@ -749,8 +768,8 @@ function stepFinal(dt){
   const r=Math.hypot(B.x,B.z);
   if(r>.01){B.state='run';const m=Math.min(cfg.finalRun*dt,r);B.x-=B.x/r*m;B.z-=B.z/r*m;B.walk+=dt*24;B.y+=(ground(B.x,B.z)-B.y)*Math.min(1,dt*20);return}
   B.y=0;B.state='hold';
-  const due=B.wait<=0,stomp=B.step>=4,high=B.step%2===0,len=stomp?STOMP_TIME:quick(high?cfg.overheadCast:cfg.sweepCast);
-  if(B.chargeIn<=(due?len+.05:0)){B.chargeIn=nextCharge();return beginCast('devastating',quick(cfg.chargeCast))}
+  const due=B.wait<=0,stomp=B.step>=4,high=B.step%2===0,len=stomp?STOMP_TIME:cfg.enrageCastTime;
+  if(B.chargeIn<=(due?len+.05:0)){B.chargeIn=nextCharge();return beginCast('devastating',cfg.enrageCastTime)}
   if(!due)return;
   if(stomp){B.state='stomp';B.leap=0;return}
   B.step++;beginCast(high?'overhead':'sweep',len);
