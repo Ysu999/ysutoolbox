@@ -110,6 +110,7 @@ body.menu #card section{background:none;padding:0;width:min(600px,100%)}
 body.menu #card h1{font-size:clamp(46px,8vw,76px);color:#ffe08a;text-shadow:0 4px 0 #6b1f14}
 body.menu #cp{font-size:20px;margin:8px 0 18px}
 #keys h2{font-size:22px;margin:0 0 8px}
+#card .fac{margin:-4px 0 8px}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .tiles>div{display:grid;grid-template-columns:54px minmax(0,1fr);gap:11px;align-items:center;background:#180a17b3;border-radius:9px;padding:7px 9px;line-height:1.25;font-size:15px}
 .tiles svg{width:54px;height:54px;border-radius:7px;display:block;box-shadow:0 0 0 2px #180a17,inset 0 0 0 2px #fff3}.tiles .rnd{border-radius:50%}
@@ -119,8 +120,10 @@ kbd.k{display:inline-block;font:800 14px "Alegreya Sans",sans-serif;background:v
 .moves{display:flex;flex-wrap:wrap;gap:7px 18px;margin:0 0 20px;padding:0;list-style:none;font-size:15px}
 #card .go{display:flex;flex-wrap:wrap;gap:10px}
 body.menu #go{font-size:20px;min-height:54px;padding:0 30px;background:#ffd24a}
-body.menu .go button{min-height:54px}
+body.menu .go button{min-height:62px}#go small{display:block;font-size:15px;font-weight:700;line-height:1.1}
 @media(max-width:760px){body.menu #card{background:#2b1228e0}}
+@media(max-height:740px) and (min-width:481px){body.menu #card{padding-block:12px}body.menu #card h1{font-size:50px}body.menu #cp{font-size:18px;margin:2px 0 8px}#keys h2{font-size:20px;margin-bottom:5px}#card .fac{margin:-3px 0 5px}
+.tiles{gap:6px;margin-bottom:9px}.tiles>div{grid-template-columns:44px minmax(0,1fr);padding:5px 8px;line-height:1.2}.tiles svg{width:44px;height:44px}.moves{margin-bottom:10px;gap:5px 16px}body.menu .go button{min-height:54px}body.menu #cnote{margin:8px 0 0}}
 @media(max-width:480px){.tiles{grid-template-columns:minmax(0,1fr)}}
 dt{font-weight:800;color:var(--teal)}dd{margin:0}
 </style>
@@ -131,7 +134,7 @@ dt{font-weight:800;color:var(--teal)}dd{margin:0}
   <h1 id="ct">Chaser trial</h1>
   <p id="cp">You have a bow. He is faster than you.</p>
   <div id="keys"></div><dl id="cstats" class="sheet" hidden></dl>
-  <div class="go"><button id="go">Blind run</button><button id="ccheat">Boss cheat sheet</button><button id="cbinds" class="quiet">Keybinds</button><button id="cbadges" class="quiet">Badges</button></div>
+  <div class="go"><button id="go">Blind run<small>(Start Encounter)</small></button><button id="ccheat">Boss cheat sheet</button><button id="cbinds" class="quiet">Keybinds</button><button id="cbadges" class="quiet">Badges</button></div>
   <p id="cnote">The cheat sheet spoils every attack. Skip it if you want to work the fight out yourself.</p>
 </section></div>
 
@@ -252,7 +255,7 @@ const DEFAULTS={
   overheadCast:3, overheadDamage:33, crouchSpeed:50,
   pillarsFirst:5, pillarsSecond:6, pillarsThird:24, // 24 is every pillar, so the third strike takes all that are left
   pillarDelay:5, pillarDamage:33, pillarBossDamage:500, pillarBossStun:1.5,
-  autoArc:180, // he must be inside this many degrees in front of you for Auto Shot to fire
+  autoArc:180, // he must be inside this many degrees in front of you for any shot to fire
  
   finalCast:5, finalGap:2, finalGrab:2, finalDamage:99, finalRun:32, buffTime:7, buffCast:3, buffSpeed:10
 };
@@ -263,7 +266,7 @@ const BUFF_REACH=2.5, LEAP_TIME=1.1, LEAP_HEIGHT=9, RISE_TIME=.9;
 const PILLAR_WIDTH=3, LANE_WIDTH=4, STUMP=2, FALL_TIME=.7;
 const ARENA=48, GRAVITY=19, JUMP=7.9, TURN=3.1, ARROW=45;
 const PLATFORMS=[[24,0],[-24,0],[0,24],[0,-24]].map(([x,z])=>({x,z,r:4,h:1.2}));
-const FIELDS=[['slowPercent','Slow strength %',0,95],['slowDuration','Slow lasts (s)',1,60],['slowCooldown','Slow cooldown (s)',0,60],['bossSpeedBonus','Chaser speed bonus %',0,300],['openingCast','Opening cast (s)',0,30],['bossHealth','Chaser health',100,1e6],['autoDamage','Auto Shot damage',1,1e5],['autoInterval','Auto Shot every (s)',.2,20],['sweepCast','Sweep cast (s)',.5,20],['sweepDamage','Sweep damage',0,1000],['meleeDamage','Melee damage',0,1000],['aimedDamage','Aimed Shot damage',1,1e5],['aimedCast','Aimed Shot cast (s)',.1,30],['aimedCooldown','Aimed Shot cooldown (s)',0,120],['interruptCooldown','Counter Shot cooldown (s)',0,120],['energyTime','Energy fills in (s)',1,600],['chargeCast','Charge cast (s)',.5,30],['chargeDamage','Charge damage',0,1000],['stun','Charge stun (s)',0,10],['overheadCast','Overhead cast (s)',.5,20],['overheadDamage','Overhead damage',0,1000],['crouchSpeed','Crouch speed %',0,100],['pillarsFirst','Pillars at 80%',0,24],['pillarsSecond','Pillars at 60%',0,24],['pillarsThird','Pillars at 40% (24 = all)',0,24],['pillarDelay','Pillars fall after (s)',.7,30],['pillarDamage','Pillar damage',0,1000],['pillarBossDamage','Pillar damage to him',0,1e5],['pillarBossStun','Pillar stuns him (s)',0,20],['autoArc','Auto Shot facing arc (degrees)',10,360],['finalCast','Final Blow cast (s)',.5,30],['finalGap','Pause between Final Blows (s)',.1,60],['finalGrab','Sword grab (s)',.1,30],['finalRun','Run to the middle (yards per s)',3,80],['finalDamage','Final Blow damage',0,1000],['buffTime','Buff lasts on the floor (s)',1,60],['buffCast','Powerful Shots: Aimed cast (s)',.1,30],['buffSpeed','Powerful Shots: speed bonus %',0,200]];
+const FIELDS=[['slowPercent','Slow strength %',0,95],['slowDuration','Slow lasts (s)',1,60],['slowCooldown','Slow cooldown (s)',0,60],['bossSpeedBonus','Chaser speed bonus %',0,300],['openingCast','Opening cast (s)',0,30],['bossHealth','Chaser health',100,1e6],['autoDamage','Auto Shot damage',1,1e5],['autoInterval','Auto Shot every (s)',.2,20],['sweepCast','Sweep cast (s)',.5,20],['sweepDamage','Sweep damage',0,1000],['meleeDamage','Melee damage',0,1000],['aimedDamage','Aimed Shot damage',1,1e5],['aimedCast','Aimed Shot cast (s)',.1,30],['aimedCooldown','Aimed Shot cooldown (s)',0,120],['interruptCooldown','Counter Shot cooldown (s)',0,120],['energyTime','Energy fills in (s)',1,600],['chargeCast','Charge cast (s)',.5,30],['chargeDamage','Charge damage',0,1000],['stun','Charge stun (s)',0,10],['overheadCast','Overhead cast (s)',.5,20],['overheadDamage','Overhead damage',0,1000],['crouchSpeed','Crouch speed %',0,100],['pillarsFirst','Pillars at 80%',0,24],['pillarsSecond','Pillars at 60%',0,24],['pillarsThird','Pillars at 40% (24 = all)',0,24],['pillarDelay','Pillars fall after (s)',.7,30],['pillarDamage','Pillar damage',0,1000],['pillarBossDamage','Pillar damage to him',0,1e5],['pillarBossStun','Pillar stuns him (s)',0,20],['autoArc','Facing arc for shots (degrees)',10,360],['finalCast','Final Blow cast (s)',.5,30],['finalGap','Pause between Final Blows (s)',.1,60],['finalGrab','Sword grab (s)',.1,30],['finalRun','Run to the middle (yards per s)',3,80],['finalDamage','Final Blow damage',0,1000],['buffTime','Buff lasts on the floor (s)',1,60],['buffCast','Powerful Shots: Aimed cast (s)',.1,30],['buffSpeed','Powerful Shots: speed bonus %',0,200]];
 const cfg={...DEFAULTS};
 try{const s=JSON.parse(localStorage.getItem('chaser-cfg')||'{}');
   if(!s.v){if(s.bossHealth===6000)delete s.bossHealth;if(s.sweepDamage===50)delete s.sweepDamage} // old defaults
@@ -287,13 +290,13 @@ const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const icon=(id,cls='')=>`<svg class="${cls}" viewBox="0 0 64 64" aria-hidden="true"><use href="#${id}"/></svg>`, kb=t=>`<kbd class="k">${esc(t)}</kbd>`;
 function showBinds(){
   const tile=(ic,name,id,text,cls)=>`<div>${icon(ic,cls)}<div><b>${name}${kb(label(id))}</b>${text}</div></div>`;
-  $('keys').innerHTML=`<h2>Your abilities</h2><div class="tiles">`+
-    tile('i-auto','Auto Shot','auto','Fires by itself while you face him')+
+  $('keys').innerHTML=`<h2>Your abilities</h2><p class="fac">Your shots only work while you face him.</p><div class="tiles">`+
+    tile('i-auto','Auto Shot','auto','Fires by itself')+
     tile('i-slow','Slow Shot','slow',`Slows him ${cfg.slowPercent}% for ${cfg.slowDuration} seconds`)+
     tile('i-aimed','Aimed Shot','aimed',`${cfg.aimedDamage} damage, stand still for ${cfg.aimedCast} seconds`)+
     tile('i-kick','Counter Shot','kick','Interrupts a cast')+
-    tile('i-jump','Jump','jump','Gets you off the ground','rnd')+
-    tile('i-crouch','Crouch','crouch','Turns on and off, slows you down','rnd')+
+    tile('i-jump','Jump','jump','Some attacks swing low. Leap over them','rnd')+
+    tile('i-crouch','Crouch','crouch','Some attacks swing high. Duck under them','rnd')+
     `</div><h2>Getting around</h2><ul class="moves">`+[[['forward','back'],'move'],[['strafeL','strafeR'],'strafe'],[['turnL','turnR'],'turn'],[['target'],'target him'],[['restart'],'restart']].map(([ids,t])=>`<li>${ids.map(i=>kb(label(i))).join(' ')} ${t}</li>`).join('')+`<li>${kb('Right-drag')} turn</li><li>${kb('Left-drag')} look around</li><li>${kb('Esc')} pause</li></ul>`;
   ['auto','slow','aimed','kick'].forEach((id,i)=>$('k'+(i+1)).textContent=binds[id][0]||binds[id][1]?label(id).replace('Shift + ','S-'):'');
   $('kj').textContent=label('jump');$('kc').textContent=label('crouch');
@@ -445,7 +448,7 @@ function showCheat(){
   $('tl').style.setProperty('--f',100-FINAL_AT+'%');
   $('tl').innerHTML=[...SWEEP_AT.map(h=>[h,'i-jump']),...OVERHEAD_AT.map(h=>[h,'i-crouch']),[FINAL_AT,'b-slice']].map(([h,i])=>`<span style="left:${100-h}%">${icon(i)}<b>${h}%</b></span>`).join('')+'<em>Final phase</em>';
   $('cards').innerHTML=[
-    ['i-slow','#1c7396','The chase',`Until ${FINAL_AT}%`,`He runs ${cfg.bossSpeedBonus}% faster than you and hits for ${cfg.meleeDamage} up close. Shooting him wakes him up, and you get ${cfg.openingCast} seconds before he comes.`,`Keep Slow Shot ${K('slow')} on him the whole time.`],
+    ['i-slow','#1c7396','The chase',`Until ${FINAL_AT}%`,`He runs ${cfg.bossSpeedBonus}% faster than you and hits for ${cfg.meleeDamage} up close. Shooting him wakes him up, and you get ${cfg.openingCast} seconds before he comes.`,`Keep Slow Shot ${K('slow')} on him the whole time. Your shots only work while you face him, so strafe, or jump and spin to shoot.`],
     ['i-jump','#c93a45','Sweeping Strike',`At ${list(SWEEP_AT)}`,`The floor fills with red from the middle out over ${cfg.sweepCast} seconds, then hits for ${cfg.sweepDamage}.`,`Jump ${K('jump')} as the red reaches the edge, or stand on a platform.`],
     ['i-crouch','#7a35c9','Overhead Strike',`At ${list(OVERHEAD_AT)}`,`The floor and platforms fill with purple over ${cfg.overheadCast} seconds, then hit for ${cfg.overheadDamage}. Platforms don't help.`,`Crouch ${K('crouch')} before it lands.`],
     ['b-pillar','#2e3f8f','Falling pillars','After every Overhead Strike',`He cuts down ${pil[0]} pillars, then ${pil[1]}, then all the rest. Blue lanes show where they fall ${cfg.pillarDelay} seconds later, for ${cfg.pillarDamage} damage. One always aims at you.`,`Leave the lane. Lure him into one for ${cfg.pillarBossDamage} damage and a ${cfg.pillarBossStun} second stun.`],
@@ -542,7 +545,7 @@ function autoShot(){if(!running||B.state==='dead')return;if(!target)target=true;
 function slowShot(){
   if(!running||B.state==='dead'||P.stun>0)return;
   if(slowCd>0)return say('Not ready yet');
-  target=true;if(dist()>cfg.shotRange)return say('Out of range');
+  target=true;if(dist()>cfg.shotRange)return say('Out of range');if(!facing())return say('You need to face him');
   slowCd=cfg.slowCooldown;stopAim();shoot('slow');auto=true;
 }
 function stopAim(why){if(P.aiming){P.aiming=false;if(why)say(why)}}
@@ -551,14 +554,14 @@ function aimedShot(){
   if(!running||B.state==='dead'||P.stun>0||P.aiming)return;
   if(aimCd>0)return say('Not ready yet');
   if(P.moving||P.air)return say("Can't aim while moving");
-  target=true;if(dist()>cfg.shotRange)return say('Out of range');
+  target=true;if(dist()>cfg.shotRange)return say('Out of range');if(!facing())return say('You need to face him');
   P.aiming=true;P.aim=0;
 }
 // Counter Shot goes on cooldown even if there was nothing to interrupt, so mashing it is punished
 function kick(){
   if(!running||B.state==='dead'||P.stun>0)return;
   if(kickCd>0)return say('Not ready yet');
-  target=true;if(dist()>cfg.shotRange)return say('Out of range');
+  target=true;if(dist()>cfg.shotRange)return say('Out of range');if(!facing())return say('You need to face him');
   kickCd=cfg.interruptCooldown;stopAim();P.shot=.3;
   if(B.state==='devastating'){B.state='chase';stats.kicked++;fct('Interrupted',B.x,B.y+5,B.z,'#5fd6c8')}else{stats.wasted++;say('Nothing to interrupt')}
 }
@@ -675,7 +678,8 @@ function stepPlayer(dt){
   kickCd=Math.max(0,kickCd-dt);aimCd=Math.max(0,aimCd-dt);
   if(P.aiming){
     if(P.moving||P.air)stopAim('Aimed Shot cancelled');
-    else if((P.aim+=dt)>=aimCast()){P.aiming=false;aimCd=P.free?0:cfg.aimedCooldown;shoot('aimed');auto=true;autoT=Math.max(autoT,.5)}
+    else if((P.aim+=dt)>=aimCast()&&!facing())stopAim('You need to face him');
+    else if(P.aim>=aimCast()){P.aiming=false;aimCd=P.free?0:cfg.aimedCooldown;shoot('aimed');auto=true;autoT=Math.max(autoT,.5)}
   }
   if(auto&&target&&autoT<=0&&!P.aiming&&P.stun<=0&&facing()){if(dist()<=cfg.shotRange){autoT=cfg.autoInterval;shoot('auto')}else if(msgT<=0)say('Out of range')}
 }
@@ -870,7 +874,7 @@ function draw(dt){
   $('mj').classList.toggle('on',P.air);$('mc').classList.toggle('on',P.duck);
   $('pcast').hidden=!P.aiming||!running;if(P.aiming){$('pcb').style.transform=`scaleX(${Math.min(1,P.aim/aimCast())})`;set('pct','Aimed Shot '+Math.max(0,aimCast()-P.aim).toFixed(1)+'s')}
   $('a3').classList.toggle('on',P.aiming);$('a3').classList.toggle('free',P.free);$('pbuff').hidden=!P.free;clock('adi',cfg.aimedCooldown?aimCd/cfg.aimedCooldown:0);set('adt',aimCd>0?String(Math.ceil(aimCd)):'');clock('kdi',cfg.interruptCooldown?kickCd/cfg.interruptCooldown:0);set('kdt',kickCd>0?String(Math.ceil(kickCd)):'');
-  $('a1').classList.toggle('on',auto);$('a1').classList.toggle('away',auto&&!facing());clock('cdi',cfg.slowCooldown?slowCd/cfg.slowCooldown:0);set('cdt',slowCd>0?String(Math.ceil(slowCd)):'');
+  $('a1').classList.toggle('on',auto);{const away=!facing();$('a1').classList.toggle('away',auto&&away);for(const i of ['a2','a3','a4'])$(i).classList.toggle('away',away)}clock('cdi',cfg.slowCooldown?slowCd/cfg.slowCooldown:0);set('cdt',slowCd>0?String(Math.ceil(slowCd)):'');
 }
 function step(dt){stepPlayer(dt);if(running)stepArrows(dt);if(running)stepBoss(dt);if(running)stepPillars(dt);if(running)stepBuff(dt)}
 let last=performance.now();
