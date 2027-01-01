@@ -203,7 +203,7 @@ dt{font-weight:800;color:var(--teal)}dd{margin:0}
   <div id="wgrid"><section id="wstats"><h2>Stats</h2><dl class="sheet" id="ws"></dl></section><section><h2 id="wbt"></h2><div id="wb"></div></section></div>
   <div class="row"><button id="wgo"></button><button id="wcopy">Copy image for Discord</button><button id="wback" class="quiet">Back</button><p id="wnote" role="status"></p></div>
 </div></div>
-<div id="shot" hidden role="dialog" aria-label="Victory picture"><div><p>Your browser blocked the automatic copy. Right-click the picture, choose <b>Copy image</b>, then paste it into Discord.</p><img id="shotimg" alt="Your victory time, stats and badges"><button id="shotx">Close</button></div></div>
+<div id="shot" hidden role="dialog" aria-label="Victory picture"><div><p>Your browser blocked the automatic copy. Right-click the picture, choose <b>Copy image</b>, then paste it into Discord.</p><img id="shotimg" alt="Your Pillarfall picture"><button id="shotx">Close</button></div></div>
 <style>
 #cheat{z-index:3;position:fixed;inset:0;overflow:auto;padding:24px 16px;background:#2b1228}
 #cheat[hidden]{display:none}#cheat>div{max-width:1080px;margin:auto}
@@ -514,42 +514,56 @@ function showVictory(){
   $('wp').innerHTML=`Time <b>${clockText(stats.t)}</b>, health left <b>${P.hp} of ${cfg.playerHealth}</b>. `+(stats.custom?'Tuned numbers were used, so this run earns no badges.':best?'New best time!':`Best time <b>${clockText(record.best)}</b>.`);
   $('wbt').textContent=stats.custom?'Badges':`Badges: ${now.length} this run, ${record.badges.length} of ${BADGES.length} collected`;
   $('ws').innerHTML=sheet();$('wstats').hidden=false;$('wgrid').className='';$('wback').hidden=true;$('wgo').hidden=false;$('wgo').textContent=`Play again (${label('restart')})`;
-  drawBadges(now,fresh);$('wcopy').hidden=$('wnote').hidden=false;copyNote();shot=drawVictory(now,best);shot.catch(()=>{});$('win').hidden=false;$('win').scrollTop=0;confetti();
+  drawBadges(now,fresh);offerCopy(drawVictory(now,best),'time, stats and badges');$('win').hidden=false;$('win').scrollTop=0;confetti();
 }
 /* ===== Victory picture: drawn on a canvas, copied to the clipboard, never uploaded ===== */
 const loadIcon=id=>new Promise((ok,no)=>{
   const m=new Image();m.onload=()=>ok(m);m.onerror=no;
   m.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">${document.getElementById(id).innerHTML}</svg>`);
 });
+const PW=1200,PH=675,PBODY='"Alegreya Sans",system-ui,sans-serif',PHEAD='Almendra,Georgia,serif';
+// a blank poster with the backdrop, title and footer, plus the tools both pictures draw with
+async function poster(list,sub,big,small){
+  const c=document.createElement('canvas'),x=c.getContext('2d');c.width=PW;c.height=PH;
+  await document.fonts?.ready;const pics=Object.fromEntries(await Promise.all([...new Set(list.map(b=>b[3]))].map(async i=>[i,await loadIcon(i)])));
+  const text=(t,px,py,font,color,align='left',max)=>{x.font=font;x.fillStyle=color;x.textAlign=align;x.fillText(t,px,py,max)};
+  const panel=(a,b,w,h,r=14)=>{x.fillStyle='#2b1228f0';x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();x.fill()};
+  const hex=(px,py,z)=>{x.beginPath();[[.5,0],[1,.25],[1,.75],[.5,1],[0,.75],[0,.25]].forEach(([u,v],i)=>x[i?'lineTo':'moveTo'](px+u*z*.93,py+v*z));x.closePath()};
+  const badge=([id,name,desc,ic,color,num],px,py,s,f,max,have=true)=>{
+    x.globalAlpha=have?1:.38;x.fillStyle=have?color:'#8d7387';hex(px,py,s);x.fill();x.save();hex(px+3,py+3,s-6);x.clip();x.fillStyle='#21101f';x.fillRect(px,py,s,s);if(!have)x.globalAlpha=.16;x.drawImage(pics[ic],px,py+s*.035,s*.93,s*.93);x.restore();
+    if(num){x.font=`800 ${s*.27}px ${PBODY}`;x.textAlign='center';x.lineWidth=4;x.lineJoin='round';x.strokeStyle='#000';x.strokeText(num,px+s*.465,py+s*.82);x.fillStyle='#fff';x.fillText(num,px+s*.465,py+s*.82)}
+    text(name,px+s+8,py+s/2+f*.34,`800 ${f}px ${PBODY}`,'#fff4e2','left',max);x.globalAlpha=1;
+  };
+  const g=x.createRadialGradient(PW/2,-40,20,PW/2,-40,900);g.addColorStop(0,'#b0441f');g.addColorStop(.7,'#3a1230');g.addColorStop(1,'#2b1228');x.fillStyle=g;x.fillRect(0,0,PW,PH);
+  for(let i=0;i<16;i++){x.fillStyle=i%2?'#00000020':'#0000002e';x.fillRect(i*78-6,0,30,150+i*37%40)}
+  text('Pillarfall',40,72,`700 54px ${PHEAD}`,'#ffe08a');text(sub,42,110,`700 26px ${PBODY}`,'#fff4e2');
+  text(big,PW-40,84,`700 76px ${PHEAD}`,'#ffe08a','right');text(small,PW-40,116,`700 22px ${PBODY}`,'#fff4e2','right');
+  text('ysutoolbox.com/game',PW/2,654,`700 21px ${PBODY}`,'#ffe08a','center');
+  return {x,text,panel,badge,done:()=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('no picture')),'image/png'))};
+}
+async function drawCollection(){
+  const n=record.badges.length,p=await poster(BADGES,'My badges',`${n} of ${BADGES.length}`,record.best?`best time ${clockText(record.best)}`:'');
+  const cols=4,rows=Math.ceil(BADGES.length/cols),rh=Math.min(92,456/rows),cw=(PW-80-36)/cols,s=Math.min(72,rh-8);
+  p.panel(40,142,PW-80,478);
+  BADGES.forEach((b,i)=>p.badge(b,62+i%cols*cw,154+Math.floor(i/cols)*rh,s,21,cw-s-20,record.badges.includes(b[0])));
+  return p.done();
+}
 async function drawVictory(ids,best){
-  const W=1200,H=675,c=document.createElement('canvas'),x=c.getContext('2d'),body='"Alegreya Sans",system-ui,sans-serif',head='Almendra,Georgia,serif';
   const won=BADGES.filter(b=>ids.includes(b[0])),time=clockText(stats.t),hp=`${P.hp} of ${cfg.playerHealth} health left`,tuned=stats.custom;
   const lines=[['Damage taken',stats.taken],['Interrupts',`${stats.kicked} hit, ${missed()} missed`],['Aimed Shots',stats.aimed],['Auto Shots',stats.auto],['Slow Shots',stats.slow],['Jumps',stats.jumps],['Time crouching',clockText(stats.crouch)],['Time slowed',Math.round(slowedPct())+'%'],['Pillars on him',stats.crushed]];
-  await document.fonts?.ready;const pics=Object.fromEntries(await Promise.all([...new Set(won.map(b=>b[3]))].map(async i=>[i,await loadIcon(i)])));
-  c.width=W;c.height=H;
-  const text=(t,px,py,font,color,align='left',max)=>{x.font=font;x.fillStyle=color;x.textAlign=align;x.fillText(t,px,py,max)},round=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
-  const g=x.createRadialGradient(W/2,-40,20,W/2,-40,900);g.addColorStop(0,'#b0441f');g.addColorStop(.7,'#3a1230');g.addColorStop(1,'#2b1228');x.fillStyle=g;x.fillRect(0,0,W,H);
-  for(let i=0;i<16;i++){x.fillStyle=i%2?'#00000020':'#0000002e';x.fillRect(i*78-6,0,30,150+i*37%40)}
-  text('Pillarfall',40,72,`700 54px ${head}`,'#ffe08a');text('The Chaser is down',42,110,`700 26px ${body}`,'#fff4e2');
-  text(time,W-40,84,`700 76px ${head}`,'#ffe08a','right');text(hp+(best?', new best time':''),W-40,116,`700 22px ${body}`,'#fff4e2','right');
-  x.fillStyle='#2b1228f0';round(40,142,350,478,14);x.fill();round(406,142,W-446,478,14);x.fill();
-  text('Stats',62,184,`700 30px ${head}`,'#fff4e2');
-  lines.forEach(([a,b],i)=>{const y=226+i*44;x.fillStyle='#ffffff1f';x.fillRect(62,y-29,306,1);text(a,62,y,`500 21px ${body}`,'#fff4e2');text(String(b),368,y,`800 21px ${body}`,'#fff4e2','right')});
-  text(tuned?'Tuned fight, no badges':`${won.length} badge${won.length===1?'':'s'} this run`,428,184,`700 30px ${head}`,'#fff4e2');
-  const cols=won.length>8?3:2,rows=Math.max(1,Math.ceil(won.length/cols)),cw=(W-446-44)/cols,rh=Math.min(92,420/rows),s=Math.min(72,rh-6);
-  const hex=(px,py,z)=>{x.beginPath();[[.5,0],[1,.25],[1,.75],[.5,1],[0,.75],[0,.25]].forEach(([u,v],i)=>x[i?'lineTo':'moveTo'](px+u*z*.93,py+v*z));x.closePath()};
-  won.forEach(([id,name,desc,ic,color,num],i)=>{
-    const px=428+i%cols*cw,py=198+Math.floor(i/cols)*rh;
-    x.fillStyle=color;hex(px,py,s);x.fill();x.save();hex(px+3,py+3,s-6);x.clip();x.drawImage(pics[ic],px,py+s*.035,s*.93,s*.93);x.restore();
-    if(num){x.font=`800 ${s*.27}px ${body}`;x.textAlign='center';x.lineWidth=4;x.lineJoin='round';x.strokeStyle='#000';x.strokeText(num,px+s*.465,py+s*.82);x.fillStyle='#fff';x.fillText(num,px+s*.465,py+s*.82)}
-    const f=rh>70?24:rh>56?20:18;text(name,px+s+8,py+s/2+f*.34,`800 ${f}px ${body}`,'#fff4e2','left',cw-s-18);
-  });
-  text('ysutoolbox.com/game',W/2,654,`700 21px ${body}`,'#ffe08a','center');
-  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('no picture')),'image/png'));
+  const p=await poster(won,'The Chaser is down',time,hp+(best?', new best time':''));
+  p.panel(40,142,350,478);p.panel(406,142,PW-446,478);
+  p.text('Stats',62,184,`700 30px ${PHEAD}`,'#fff4e2');
+  lines.forEach(([a,b],i)=>{const y=226+i*44;p.x.fillStyle='#ffffff1f';p.x.fillRect(62,y-29,306,1);p.text(a,62,y,`500 21px ${PBODY}`,'#fff4e2');p.text(String(b),368,y,`800 21px ${PBODY}`,'#fff4e2','right')});
+  p.text(tuned?'Tuned fight, no badges':`${won.length} badge${won.length===1?'':'s'} this run`,428,184,`700 30px ${PHEAD}`,'#fff4e2');
+  const cols=won.length>8?3:2,rows=Math.max(1,Math.ceil(won.length/cols)),cw=(PW-446-44)/cols,rh=Math.min(92,420/rows),s=Math.min(72,rh-6);
+  won.forEach((b,i)=>p.badge(b,428+i%cols*cw,198+Math.floor(i/cols)*rh,s,rh>70?24:rh>56?20:18,cw-s-18));
+  return p.done();
 }
 const PASTE=/Mac|iP/.test(navigator.platform)?'Cmd + V':'Ctrl + V';
-const copyNote=t=>$('wnote').textContent=t||`Copies a picture of your time, stats and badges. Then press ${PASTE} in Discord to share it.`;
-let shot=null,shotUrl='';
+const copyNote=t=>$('wnote').textContent=t||`Copies a picture of your ${shotOf}. Then press ${PASTE} in Discord to share it.`;
+let shot=null,shotUrl='',shotOf='time, stats and badges';
+function offerCopy(picture,what){shot=picture;shot.catch(()=>{});shotOf=what;$('wcopy').hidden=$('wnote').hidden=false;copyNote()}
 async function copyVictory(){
   const mine=shot;copyNote('Making your picture...');
   // the clipboard is given the unfinished picture, because browsers only allow a copy right at the click
@@ -562,7 +576,7 @@ async function copyVictory(){
 const closeShot=()=>{$('shot').hidden=true};
 function showCollection(){
   $('wt').textContent='Your badges';$('wp').innerHTML=`<b>${record.badges.length} of ${BADGES.length}</b> collected`+(record.best?`, best time <b>${clockText(record.best)}</b>`:'');
-  $('wbt').textContent='Beat the Chaser to earn these';$('wstats').hidden=true;$('wgrid').className='solo';$('wgo').hidden=$('wcopy').hidden=$('wnote').hidden=true;$('wback').hidden=false;$('conf').textContent='';
+  $('wbt').textContent='Beat the Chaser to earn these';$('wstats').hidden=true;$('wgrid').className='solo';$('wgo').hidden=true;$('wback').hidden=false;offerCopy(drawCollection(),'badge collection');$('conf').textContent='';
   drawBadges([],[]);$('win').hidden=false;$('win').scrollTop=0;$('wback').focus();
 }
 function finish(win){
