@@ -137,7 +137,7 @@ dt{font-weight:800;color:var(--teal)}dd{margin:0}
   <h1 id="ct">Pillarfall</h1>
   <p id="cp">You have a bow. He is faster than you.</p>
   <div id="keys"></div><dl id="cstats" class="sheet" hidden></dl>
-  <div class="go"><button id="go">Blind run<small>(Start Encounter)</small></button><button id="ccheat">Boss cheat sheet</button><button id="cbinds" class="quiet">Keybinds</button><button id="cbadges" class="quiet">Badges</button></div>
+  <div class="go"><button id="go">Blind run<small>(Start Encounter)</small></button><button id="ccheat">Boss cheat sheet</button><button id="cbinds" class="quiet">Keybinds</button><button id="cbadges" class="quiet">Badges</button><button id="csnd" class="quiet">Sounds</button></div>
   <p id="cnote">The cheat sheet spoils every attack. Skip it if you want to work the fight out yourself.</p>
 </section></div>
 
@@ -215,6 +215,7 @@ dt{font-weight:800;color:var(--teal)}dd{margin:0}
 #tl span{position:absolute;top:-8px;bottom:-8px;width:4px;margin-left:-2px;background:#fff4e2;border-radius:2px}
 #tl svg{position:absolute;width:34px;height:34px;left:-15px;top:-18px;border-radius:50%;box-shadow:0 0 0 3px #2b1228}
 #tl b{position:absolute;top:100%;left:50%;translate:-50%;font-size:15px;margin-top:3px;white-space:nowrap}
+#tl .rage svg{left:22px}#tl .rage b{left:40px}
 #tl em{position:absolute;right:12px;top:0;line-height:44px;font-style:normal;font-weight:800}
 #cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
 #cards>section{border-radius:11px;overflow:hidden;background:#180a17;display:grid;grid-template-rows:auto 1fr}
@@ -229,8 +230,25 @@ dt{font-weight:800;color:var(--teal)}dd{margin:0}
   <div id="tl"></div><div id="cards"></div>
   <div class="row"><button id="chgo">Enter the arena</button><button id="chback" class="quiet">Back</button></div>
 </div></div>
+<style>
+#snd{position:fixed;inset:0;z-index:3;overflow:auto;padding:22px 16px;background:#2b1228}#snd[hidden]{display:none}
+#snd>div{max-width:1080px;margin:auto}#snd>div>p{margin:6px 0 12px}
+#svol{display:flex;gap:12px;align-items:center;font-weight:700;margin-bottom:6px;min-height:44px}#svol input{width:min(260px,45vw);accent-color:#ffd24a;height:30px}
+#snd h2{font-size:25px;margin:16px 0 8px;color:#ffe08a}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px}
+.sgrid button{display:grid;grid-template-columns:34px minmax(0,1fr) 20px;gap:10px;align-items:center;text-align:left;padding:9px 12px;color:var(--ink);background:#180a17;font-weight:500;line-height:1.25;font-size:15px}
+.sgrid button:hover{background:#3d1a37}.sgrid b{display:block;font-size:17px}.sgrid i{font:800 20px "Alegreya Sans",sans-serif;color:#ffd24a;text-align:center}
+.sgrid svg{width:18px;height:18px;fill:#5fd6c8}.sgrid button.on{background:#5a2a4c;box-shadow:inset 0 0 0 2px #ffd24a}
+#snd .row{justify-content:center;position:sticky;bottom:0;padding:8px 0}#snd .row button{box-shadow:0 4px 18px #000a}
+</style>
+<div id="snd" hidden role="dialog" aria-label="Sounds"><div>
+  <h1>Sounds</h1><p>Spoilers: these give away his attacks. Click one to hear it, and click it again to stop.</p>
+  <label id="svol">Volume <input id="svr" type="range" min="0" max="100" step="5"><span id="svt"></span></label>
+  <div id="slist"></div>
+  <div class="row"><button id="sback">Back</button></div>
+</div></div>
 <div id="pause" hidden>
-  <section id="pmain" role="dialog" aria-label="Paused"><h2>Paused</h2><button id="presume">Resume</button><button id="pcheat" class="quiet">Boss cheat sheet</button><button id="pbinds" class="quiet">Keybinds</button><button id="prestart" class="quiet">Restart the attempt</button></section>
+  <section id="pmain" role="dialog" aria-label="Paused"><h2>Paused</h2><button id="presume">Resume</button><button id="pcheat" class="quiet">Boss cheat sheet</button><button id="pbinds" class="quiet">Keybinds</button><button id="psnd" class="quiet">Sounds</button><button id="prestart" class="quiet">Restart the attempt</button></section>
   <section id="pkeys" role="dialog" aria-label="Keybinds" hidden><h2>Keybinds</h2><p id="bmsg" role="status"></p><div id="blist"></div><div class="row"><button id="bback">Done</button><button id="breset" class="quiet">Reset to defaults</button></div></section>
 </div>
 
@@ -269,7 +287,8 @@ const DEFAULTS={
 };
 // percent health left when he does each strike
 const SWEEP_AT=[80,60,40], OVERHEAD_AT=[90,70,50];
-const FINAL_AT=35; // enrage phase: he holds the middle, pillars can't hurt him, and strikes and charges come back to back
+const FINAL_AT=39; // just under the last Sweeping Strike, which always goes out first
+// enrage phase: he holds the middle, pillars can't hurt him, and strikes and charges come back to back
 const BUFF_REACH=2.5, LEAP_TIME=1.1, LEAP_HEIGHT=9, RISE_TIME=.9, STOMP_TIME=2.1, STOMPS=3;
 const PILLAR_COUNT=36, PILLAR_WIDTH=3, LANE_WIDTH=4, STUMP=2, FALL_TIME=.7;
 const ARENA=48, GRAVITY=19, JUMP=7.9, TURN=3.1, ARROW=45;
@@ -498,6 +517,7 @@ function cutPillars(n,tops,even){
     let best=null;for(let i=0;i<4;i++){const p=from[Math.floor(Math.random()*from.length)];if(!best||space(p)>space(best))best=p}
     near.push(best);left.splice(left.indexOf(best),1);
   }
+  if(near.length)sfx('crack');
   const volley={hit:false,buff:false,immune:false};
   near.forEach((p,i)=>{
     const falling=tops?[p.high]:[p.low,...(standing(p.high)?[p.high]:[])],end=falling[falling.length-1].d1,from=falling[0].d0,lean=leanFor(end);
@@ -510,25 +530,27 @@ function stepPillars(dt){
   for(const p of parts){
     if(p.state==='up'||p.state==='gone')continue;
     p.t+=dt;
+    if(p.state==='cut'&&p.t>=cfg.pillarDelay-FALL_TIME&&p.t-dt<cfg.pillarDelay-FALL_TIME)sfx('groan');
     if(p.state==='cut'&&p.t>=cfg.pillarDelay){
+      sfx('crash');
       p.state='down';p.t=0;dropLanes(p);shake=Math.max(shake,.3);
       if(running&&!p.volley.hit&&inLane(p)){p.volley.hit=true;stats.pillar++;hurt(cfg.pillarDamage,'Pillar')}
       if(running&&B.state!=='leap'&&B.state!=='dead'&&!p.fall.boss&&inLane(p,B,cfg.bossPillarReach)){
         p.fall.boss=true;
         if(!B.final)crushBoss();
-        else{immuneT=.7;if(!p.volley.immune){p.volley.immune=true;fct('Immune',B.x,B.y+6*BOSS_SIZE,B.z,'#ff9a5a')}}
+        else{immuneT=.7;if(!p.volley.immune){p.volley.immune=true;sfx('immune');fct('Immune',B.x,B.y+6*BOSS_SIZE,B.z,'#ff9a5a')}}
       }
       if(running&&B.final&&!p.volley.buff){p.volley.buff=true;dropBuffs()}
     }else if(p.state==='down'&&p.t>2.2){if(p.regrow)raisePillar(p);else p.state='gone'}
     else if(p.state==='rise'&&p.t>=RISE_TIME){p.state='up';p.top.scale.y=1}
   }
 }
-function start(){reset();running=true;paused=false;document.body.classList.remove('menu');cam.clearViewOffset();$('pause').hidden=$('win').hidden=$('cheat').hidden=$('shot').hidden=true;shot=null;$('conf').textContent='';for(const k in keys)keys[k]=false;$('card').hidden=true;document.activeElement?.blur()}
+function start(){hideSounds();wakeAudio();reset();running=true;paused=false;document.body.classList.remove('menu');cam.clearViewOffset();$('pause').hidden=$('win').hidden=$('cheat').hidden=$('shot').hidden=true;shot=null;$('conf').textContent='';for(const k in keys)keys[k]=false;$('card').hidden=true;document.activeElement?.blur()}
 /* ===== Boss cheat sheet: reads the live numbers, so it stays right after tuning ===== */
 function showCheat(){
   const list=a=>a.map(n=>n+'%').join(', '),K=id=>kb(label(id)),pil=[cfg.pillarsFirst,cfg.pillarsSecond];
   $('tl').style.setProperty('--f',100-FINAL_AT+'%');
-  $('tl').innerHTML=[...SWEEP_AT.map(h=>[h,'i-jump']),...OVERHEAD_AT.map(h=>[h,'i-crouch']),[FINAL_AT,'b-rage']].map(([h,i])=>`<span style="left:${100-h}%">${icon(i)}<b>${h}%</b></span>`).join('')+'<em>Enrage phase</em>';
+  $('tl').innerHTML=[...SWEEP_AT.map(h=>[h,'i-jump']),...OVERHEAD_AT.map(h=>[h,'i-crouch']),[FINAL_AT,'b-rage']].map(([h,i])=>`<span${i==='b-rage'?' class="rage"':''} style="left:${100-h}%">${icon(i)}<b>${h}%</b></span>`).join('')+'<em>Enrage phase</em>';
   $('cards').innerHTML=[
     ['i-slow','#1c7396','The chase',`Until ${FINAL_AT}%`,`He runs ${cfg.bossSpeedBonus}% faster than you and hits for ${cfg.meleeDamage} up close. Shooting him wakes him up, and you get ${cfg.openingCast} seconds before he comes.`,`Keep Slow Shot ${K('slow')} on him the whole time. Your shots only work while you face him, so strafe, or jump and spin to shoot.`],
     ['i-jump','#c93a45','Sweeping Strike',`At ${list(SWEEP_AT)}`,`The floor fills with red from the middle out over ${cfg.sweepCast} seconds, then hits for ${cfg.sweepDamage}. His red sword comes out, and it topples whole pillars.`,`Jump ${K('jump')} as the red reaches the edge, or stand on a platform.`],
@@ -660,7 +682,7 @@ function showCollection(){
   drawBadges([],[]);$('win').hidden=false;$('win').scrollTop=0;$('wback').focus();
 }
 function finish(win){
-  running=false;auto=false;
+  running=false;auto=false;sfx(win?'win':'lose');
   if(!win){
     $('ct').textContent='You died';$('cp').textContent=`He had ${Math.ceil(B.hp/B.max*100)}% health left after ${clockText(stats.t)}.`;
     $('keys').style.display=$('cnote').style.display='none';$('cstats').innerHTML=sheet();$('cstats').hidden=false;$('go').textContent=`Try again (${label('restart')})`;
@@ -676,9 +698,101 @@ function fct(text,x,y,z,color){
 }
 const dist=()=>Math.hypot(P.x-B.x,P.z-B.z);
 
+/* ===== Sound: everything is made in code with Web Audio, so there are no sound files =====
+   Short sounds are functions of (context, output, time). Wind-ups follow his cast bar through set(k), so they stay in step
+   with any cast time, hold while he is stunned, and stop the moment he is interrupted. */
+const NOISE=new WeakMap();
+const noiseBuf=c=>{let b=NOISE.get(c);if(!b){b=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;NOISE.set(c,b)}return b};
+const env=(c,o,t,g,a,d)=>{const v=c.createGain();v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(g,t+a);v.gain.exponentialRampToValueAtTime(.0001,t+Math.max(a+.01,d));v.connect(o);return v};
+// a tone that slides from f0 to f1
+const tone=(c,o,t,f0,f1,d,g,type='sine',a=.004)=>{const n=c.createOscillator();n.type=type;n.frequency.setValueAtTime(f0,t);n.frequency.exponentialRampToValueAtTime(Math.max(1,f1),t+d);n.connect(env(c,o,t,g,a,d));n.start(t);n.stop(t+d+.02)};
+// filtered noise whose filter slides from f0 to f1
+const hiss=(c,o,t,kind,f0,f1,d,g,a=.004,q=.8)=>{const n=c.createBufferSource(),f=c.createBiquadFilter();n.buffer=noiseBuf(c);n.loop=true;f.type=kind;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);n.connect(f);f.connect(env(c,o,t,g,a,d));n.start(t,Math.random());n.stop(t+d+.02)};
+// a held voice: parts are [type or 'noise', start pitch, end pitch, end loudness]; pulse adds a throb that speeds up
+const drone=(c,o,t,parts,pulse)=>{
+  const all=c.createGain(),trem=c.createGain(),src=[];all.gain.setValueAtTime(1,t);trem.connect(all);all.connect(o);let lfo=null;
+  if(pulse){lfo=c.createOscillator();lfo.type=pulse[2]||'sine';const d=c.createGain();d.gain.value=.5;trem.gain.value=.5;lfo.frequency.setValueAtTime(pulse[0],t);lfo.connect(d);d.connect(trem.gain);lfo.start(t);src.push(lfo)}
+  const ps=parts.map(([type,f0,f1,g,g0=.12])=>{const v=c.createGain();v.gain.setValueAtTime(.0001,t);v.connect(trem);let n,f;
+    if(type==='noise'){n=c.createBufferSource();n.buffer=noiseBuf(c);n.loop=true;const q=c.createBiquadFilter();q.type='bandpass';q.Q.value=1.4;n.connect(q);q.connect(v);f=q.frequency}else{n=c.createOscillator();n.type=type;n.connect(v);f=n.frequency}
+    f.setValueAtTime(f0,t);n.start(t);src.push(n);return {f,v,f0,f1,g,g0}});
+  return {set(k,t){for(const p of ps){p.f.setTargetAtTime(p.f0*Math.pow(p.f1/p.f0,k),t,.03);p.v.gain.setTargetAtTime(p.g*(p.g0+(1-p.g0)*k*k),t,.04)}if(lfo)lfo.frequency.setTargetAtTime(pulse[0]+(pulse[1]-pulse[0])*k,t,.05)},
+    stop(t){all.gain.cancelScheduledValues(t);all.gain.setTargetAtTime(0,t,.025);src.forEach(n=>n.stop(t+.2))}}};
+const boom=(c,o,t,g=1)=>{tone(c,o,t,95,34,.9,.85*g);hiss(c,o,t,'lowpass',1400,160,.8,.6*g)};
+const chime=(c,o,t,notes,gap,d,g)=>notes.forEach((f,i)=>{tone(c,o,t+i*gap,f,f,d,g);tone(c,o,t+i*gap,f*2.01,f*2.01,d*.6,g*.3)});
+// id: [group, name, when it plays, loudness, sound, seconds if it is a wind-up]
+const SOUNDS={
+  opening:['Warnings','Waking up','He wakes after your first shot',.8,(c,o,t)=>drone(c,o,t,[['sawtooth',76,124,.3],['noise',220,800,1.3],['sine',55,80,.45]],[3,11]),5],
+  sweepUp:['Warnings','Sweeping Strike wind-up','Red floor. Jump when it peaks',1.5,(c,o,t)=>drone(c,o,t,[['noise',350,3200,1.1],['triangle',330,990,.28],['sawtooth',165,495,.07]],[2.5,13]),3],
+  overUp:['Warnings','Overhead Strike wind-up','Purple floor. Crouch before it lands',1,(c,o,t)=>drone(c,o,t,[['sine',55,92,.6,.35],['sawtooth',110,184,.34,.25],['square',55,92,.12],['noise',180,520,1.5]]),3],
+  chargeUp:['Warnings','Devastating Charge alarm','He casts Devastating Charge. Use Counter Shot',1.1,(c,o,t)=>drone(c,o,t,[['square',392,466,.3,.5],['sawtooth',196,233,.3,.5]],[2.5,8,'square']),5],
+  crack:['Warnings','Pillars crack','A strike cuts pillars loose and the blue lanes appear',1.3,(c,o,t)=>{for(const [d,g] of [[0,1],[.07,.6],[.16,.8]]){hiss(c,o,t+d,'bandpass',2600,700,.09,g*1.3,.001,1.2);tone(c,o,t+d,210,80,.1,g*.5,'triangle',.001)}hiss(c,o,t+.18,'lowpass',500,150,.6,.5)}],
+  groan:['Warnings','Pillars topple','The last moment before pillars hit the floor',1.5,(c,o,t)=>{tone(c,o,t,70,150,.7,.35,'sawtooth',.25);hiss(c,o,t,'bandpass',260,1100,.72,1.1,.3,2)}],
+  sweepHit:['Impacts','Sweeping Strike lands','The red sword swings through',.9,(c,o,t)=>{hiss(c,o,t,'bandpass',500,4200,.16,1.4,.05,.9);hiss(c,o,t+.12,'bandpass',4200,350,.4,1.3,.02,.9);tone(c,o,t+.05,1250,900,.4,.1,'triangle')}],
+  overHit:['Impacts','Overhead Strike lands','The purple sword slams down',1,(c,o,t)=>{boom(c,o,t);hiss(c,o,t,'highpass',3000,1500,.14,.4,.001)}],
+  crash:['Impacts','Pillars hit the floor','A group of pillars lands',.9,(c,o,t)=>{boom(c,o,t,.95);for(let i=0;i<5;i++)hiss(c,o,t+.05+i*.085,'bandpass',900-i*110,300,.16,.5-i*.07,.002,1.5)}],
+  dizzy:['Impacts','Pillar lands on him','He takes 500 damage and is stunned',.9,(c,o,t)=>{tone(c,o,t,170,60,.35,.9);hiss(c,o,t,'lowpass',2000,300,.2,.8);[740,620,740,620,520].forEach((f,i)=>tone(c,o,t+.2+i*.15,f,f*1.16,.16,.22,'triangle'))}],
+  immune:['Impacts','Pillar bounces off him','He is enraged, so the pillar does nothing',.7,(c,o,t)=>{for(const f of [523,1187,1730,2410])tone(c,o,t,f,f*.985,.7,.2,'triangle',.001);hiss(c,o,t,'highpass',5000,3000,.06,.4,.001)}],
+  run:['Impacts','He charges you','Devastating Charge was not interrupted',.9,(c,o,t)=>{for(let i=0;i<6;i++)tone(c,o,t+i*.09,120,45,.1,.8);hiss(c,o,t,'bandpass',200,1500,.6,.9,.3)}],
+  chargeHit:['Impacts','The charge hits you','You take 50 damage and are stunned',1,(c,o,t)=>{boom(c,o,t,1);tone(c,o,t,320,70,.3,.4,'square');tone(c,o,t+.15,2100,2050,.9,.05)}],
+  enrage:['Enrage phase','Enrage roar','He reaches 39% health',1,(c,o,t)=>{for(const [f,g] of [[88,.4],[93,.35],[176,.15]]){tone(c,o,t,f*.7,f*1.5,.45,g,'sawtooth',.1);tone(c,o,t+.35,f*1.5,f*.55,1.3,g,'sawtooth',.08)}hiss(c,o,t,'bandpass',300,900,1.5,1.4,.25,1.2)}],
+  stomp:['Enrage phase','Stomp','Each landing when he stomps, or leaps after a charge',1,(c,o,t)=>{tone(c,o,t,80,30,.55,1);hiss(c,o,t,'lowpass',900,120,.4,.7)}],
+  rise:['Enrage phase','Pillars rise again','Every missing pillar comes back',.8,(c,o,t)=>{hiss(c,o,t,'bandpass',150,750,1,1.3,.5,1.5);tone(c,o,t,45,110,.95,.5,'triangle',.4)}],
+  buffs:['Enrage phase','Powerful Shots appear','Three gold buffs drop on the floor',.9,(c,o,t)=>chime(c,o,t,[1047,1319,1568],.09,.7,.3)],
+  grab:['Enrage phase','Grab a Powerful Shot','You pick up a gold buff',.6,(c,o,t)=>{chime(c,o,t,[659,988,1319],.06,.5,.35);hiss(c,o,t,'highpass',4000,9000,.3,.12,.1)}],
+  auto:['Your shots','Auto Shot','Each automatic arrow',.5,(c,o,t)=>{tone(c,o,t,340,150,.11,.7,'triangle',.001);hiss(c,o,t,'bandpass',2200,900,.09,.7,.002)}],
+  slow:['Your shots','Slow Shot','You fire Slow Shot',.6,(c,o,t)=>{tone(c,o,t,520,200,.16,.5,'triangle',.001);hiss(c,o,t,'highpass',6500,2500,.3,.35,.01);tone(c,o,t+.02,1700,900,.25,.14)}],
+  frozen:['Your shots','Slow Shot hits him','The slow lands',.5,(c,o,t)=>{[2093,2637,1760].forEach((f,i)=>tone(c,o,t+i*.035,f,f*.97,.4,.22,'triangle',.001));hiss(c,o,t,'highpass',7000,4000,.15,.4,.001)}],
+  aimUp:['Your shots','Aimed Shot draw','While you cast Aimed Shot',.35,(c,o,t)=>drone(c,o,t,[['triangle',130,262,.5],['noise',700,1900,.4]]),5],
+  aimed:['Your shots','Aimed Shot fires','The cast finishes',.85,(c,o,t)=>{tone(c,o,t,260,60,.3,.9,'triangle',.001);hiss(c,o,t,'bandpass',3500,500,.35,1.2,.002);tone(c,o,t,110,45,.3,.6)}],
+  kick:['Your shots','Counter Shot','You fire it with nothing to interrupt',.5,(c,o,t)=>{tone(c,o,t,620,240,.14,.6,'square',.001);hiss(c,o,t,'bandpass',3000,1200,.12,.6,.001)}],
+  interrupt:['Your shots','Interrupt lands','Counter Shot stops Devastating Charge',.8,(c,o,t)=>{tone(c,o,t,620,240,.12,.4,'square',.001);hiss(c,o,t+.03,'highpass',5000,2500,.35,.6,.001);chime(c,o,t+.05,[784,1175],.08,.5,.35)}],
+  jump:['You','Jump','You leave the ground',.35,(c,o,t)=>{tone(c,o,t,190,400,.16,.5);hiss(c,o,t,'bandpass',500,1400,.14,.4,.03)}],
+  crouch:['You','Crouch','You crouch or stand up',.3,(c,o,t)=>{hiss(c,o,t,'bandpass',900,350,.14,.8,.02);tone(c,o,t,170,110,.1,.4)}],
+  dodge:['You','Strike dodged','You jump the red or duck the purple',.7,(c,o,t)=>chime(c,o,t+.08,[880,1175],.07,.25,.35)],
+  hurt:['You','You get hit','Anything else that damages you',.8,(c,o,t)=>{tone(c,o,t,210,75,.22,.7,'square',.002);hiss(c,o,t,'lowpass',1800,300,.18,.9,.001)}],
+  win:['You','Victory','He falls',.7,(c,o,t)=>{tone(c,o,t+.1,90,32,1,.8);[294,370,440,587,740].forEach((f,i)=>chime(c,o,t+.5+i*.11,[f],0,1.6-i*.1,.24))}],
+  lose:['You','Defeat','You die',.7,(c,o,t)=>[294,277,233,147].forEach((f,i)=>{tone(c,o,t+i*.24,f,f*.97,i===3?1.4:.4,.35,'triangle',.02);tone(c,o,t+i*.24,f/2,f/2*.97,i===3?1.4:.4,.3,'sine',.02)})]
+};
+let AC=null,bus=null,vol=70;try{const v=JSON.parse(localStorage.getItem('chaser-volume'));if(Number.isFinite(v))vol=Math.min(100,Math.max(0,v))}catch(e){}
+const mixer=c=>{const g=c.createGain(),k=c.createDynamicsCompressor();k.threshold.value=-14;k.ratio.value=6;k.attack.value=.003;k.release.value=.18;g.connect(k);k.connect(c.destination);return g};
+// browsers only allow sound after a click or key press, so this runs from buttons
+function wakeAudio(){try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();bus=mixer(AC);bus.gain.value=(vol/100)**1.5}if(AC.state!=='running')AC.resume().catch(()=>{})}catch(e){AC=null}}
+const voice=(c,o,id,t)=>{const g=c.createGain();g.gain.value=SOUNDS[id][3];g.connect(o);return SOUNDS[id][4](c,g,t)};
+const lastPlayed={};
+function sfx(id){if(!AC||AC.state!=='running'||!vol)return;const t=AC.currentTime;if(t-(lastPlayed[id]??-9)<.06)return;lastPlayed[id]=t;voice(AC,bus,id,t+.005)}
+// one wind-up at a time for him and one for you, driven by the cast bars
+const WIND={opening:'opening',sweep:'sweepUp',overhead:'overUp',devastating:'chargeUp'},winds={};
+function wind(who,id,k){
+  const w=winds[who];if(!AC||AC.state!=='running')return;
+  if(w&&w.id!==id){w.v.stop(AC.currentTime);delete winds[who]}
+  if(id&&!winds[who]&&vol)winds[who]={id,v:voice(AC,bus,id,AC.currentTime)};
+  if(winds[who])winds[who].v.set(k,AC.currentTime);
+}
+function stepSound(){
+  if(paused||preview)return;
+  wind('boss',running?WIND[B.state]:null,B.cast/B.castMax);wind('you',running&&P.aiming?'aimUp':null,Math.min(1,P.aim/aimCast()));
+}
+/* The Sounds screen */
+let preview=null;
+function stopPreview(){if(!preview)return;clearInterval(preview.timer);clearTimeout(preview.end);preview.v?.stop?.(AC.currentTime);preview.b.classList.remove('on');preview=null}
+function playPreview(b){
+  const id=b.dataset.id,again=preview?.b===b;stopPreview();if(again)return;
+  wakeAudio();if(!AC)return;if(!vol)setVolume(70);
+  const len=SOUNDS[id][5],go=()=>{if(preview!==me)return;me.v=voice(AC,bus,id,AC.currentTime+.01);const t0=AC.currentTime;
+    if(len)me.timer=setInterval(()=>{const k=(AC.currentTime-t0)/len;if(k>=1)stopPreview();else me.v.set(k,AC.currentTime)},30);else me.end=setTimeout(()=>{if(preview===me)stopPreview()},900)};
+  const me=preview={b};b.classList.add('on');AC.resume().then(go,stopPreview);
+}
+function setVolume(v){vol=v;$('svr').value=v;$('svt').textContent=v?v+'%':'Off';if(bus)bus.gain.value=(v/100)**1.5;try{localStorage.setItem('chaser-volume',JSON.stringify(v))}catch(e){}}
+function showSounds(){
+  const ids=Object.keys(SOUNDS),groups=[...new Set(ids.map(i=>SOUNDS[i][0]))];
+  $('slist').innerHTML=groups.map(g=>`<h2>${g}</h2><div class="sgrid">${ids.map((id,n)=>SOUNDS[id][0]===g?`<button data-id="${id}"><i>${n+1}</i><span><b>${SOUNDS[id][1]}</b>${SOUNDS[id][2].replace('39%',FINAL_AT+'%')}</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 1L17 9L3 17Z"/></svg></button>`:'').join('')}</div>`).join('');
+  setVolume(vol);$('snd').hidden=false;$('snd').scrollTop=0;$('sback').focus();
+}
+function hideSounds(){stopPreview();$('snd').hidden=true;if(paused)AC?.suspend()}
+
 /* ===== Combat ===== */
 function shoot(kind){
-  stats[kind]++;
+  stats[kind]++;sfx(kind);
   const m=new THREE.Mesh(box(.1,.1,1.3),kind==='auto'?leather:new THREE.MeshBasicMaterial({color:kind==='slow'?'#5fd6c8':'#ffe08a'}));
   if(kind==='slow')m.scale.set(3,3,1.2);if(kind==='aimed')m.scale.set(3.5,3.5,2);
   m.position.set(P.x,P.y+1.5,P.z);scene.add(m);arrows.push({m,kind});P.shot=.3;
@@ -705,14 +819,14 @@ function kick(){
   if(kickCd>0)return say('Not ready yet');
   target=true;if(dist()>cfg.shotRange)return say('Out of range');if(!facing())return say('You need to face him');
   kickCd=kickMax=B.final?cfg.enrageKick:cfg.interruptCooldown;stopAim();P.shot=.3;
-  if(B.state==='devastating'){B.state='chase';stats.kicked++;fct('Interrupted',B.x,B.y+5*BOSS_SIZE,B.z,'#5fd6c8')}else{stats.wasted++;say('Nothing to interrupt')}
+  if(B.state==='devastating'){B.state='chase';stats.kicked++;sfx('interrupt');fct('Interrupted',B.x,B.y+5*BOSS_SIZE,B.z,'#5fd6c8')}else{stats.wasted++;sfx('kick');say('Nothing to interrupt')}
 }
-function duck(){if(running&&P.stun<=0&&(P.duck||!P.air))P.duck=!P.duck}
+function duck(){if(running&&P.stun<=0&&(P.duck||!P.air)){P.duck=!P.duck;sfx('crouch')}}
 function beginCast(state,s){B.state=state;B.cast=0;B.castMax=Math.max(.01,s)}
 function land(a){
   if(B.state==='dead')return;
   if(B.state==='idle')beginCast('opening',cfg.openingCast);
-  if(a.kind==='slow'){B.slow=cfg.slowDuration;fct('Slowed',B.x,B.y+5*BOSS_SIZE,B.z,'#5fd6c8');return}
+  if(a.kind==='slow'){B.slow=cfg.slowDuration;sfx('frozen');fct('Slowed',B.x,B.y+5*BOSS_SIZE,B.z,'#5fd6c8');return}
   const dmg=a.kind==='aimed'?cfg.aimedDamage:cfg.autoDamage;
   damageBoss(dmg,a.kind==='aimed'?'#ffc53d':'#fff2b0');
 }
@@ -723,26 +837,26 @@ function damageBoss(dmg,color){
   const after=(1-B.hp/B.max)*100+1e-6,due=[...SWEEP_AT.map(h=>[100-h,'sweep']),...OVERHEAD_AT.map(h=>[100-h,'overhead'])];
   B.queue.push(...due.filter(([p])=>p>before&&p<=after).sort((a,b)=>a[0]-b[0]).map(d=>d[1]));
 }
-function hurt(n,why){stats.taken+=Math.min(n,P.hp);P.hp=Math.max(0,P.hp-n);shake=.35;$('hurt').animate([{opacity:.9},{opacity:0}],450);fct('-'+n+' '+why,P.x,P.y+2.6,P.z,'#ff8b94');if(P.hp<=0&&running)finish(false)}
+function hurt(n,why){if(why!=='Charge')sfx('hurt');stats.taken+=Math.min(n,P.hp);P.hp=Math.max(0,P.hp-n);shake=.35;$('hurt').animate([{opacity:.9},{opacity:0}],450);fct('-'+n+' '+why,P.x,P.y+2.6,P.z,'#ff8b94');if(P.hp<=0&&running)finish(false)}
 function sweepLands(){
-  sweepFx=.35;fxHigh=false;cutPillars(strikeCount(B.sweeps++),false,B.final&&B.step<=2);B.wait=cfg.strikeEvery;
-  if(P.y>cfg.sweepHeight){stats.dodged++;fct('Dodged',P.x,P.y+2.6,P.z,'#5fd6c8')}
+  sfx('sweepHit');  sweepFx=.35;fxHigh=false;cutPillars(strikeCount(B.sweeps++),false,B.final&&B.step<=2);B.wait=cfg.strikeEvery;
+  if(P.y>cfg.sweepHeight){stats.dodged++;sfx('dodge');fct('Dodged',P.x,P.y+2.6,P.z,'#5fd6c8')}
   else{stats.hit++;hurt(cfg.sweepDamage,'Sweep')}
 }
 // A pillar lands on him. The stun cancels Devastating Charge; his other casts only pause, so no mechanic gets skipped.
 function crushBoss(){
-  stats.crushed++;B.stun=cfg.pillarBossStun;if(B.state==='devastating'||B.state==='charge')B.state='chase';
+  sfx('dizzy');stats.crushed++;B.stun=cfg.pillarBossStun;if(B.state==='devastating'||B.state==='charge')B.state='chase';
   fct('Dizzy!',B.x,B.y+6.5*BOSS_SIZE,B.z,'#ffd24a');damageBoss(cfg.pillarBossDamage,'#ff9a4a');
 }
 const pillarCount=i=>[cfg.pillarsFirst,cfg.pillarsSecond,cfg.pillarsThird][Math.min(2,i)];
 // enraged: the first strike of each kind takes half the pillars, the second takes what is left
 const strikeCount=i=>B.final?B.step<=2?PILLAR_COUNT/2:PILLAR_COUNT:pillarCount(i);
 function overheadLands(){
-  sweepFx=.35;fxHigh=true;cutPillars(strikeCount(stats.over),true);B.wait=cfg.strikeEvery;stats.over++;
-  if(P.duck&&!P.air){stats.ducked++;fct('Ducked',P.x,P.y+2.6,P.z,'#5fd6c8')}else hurt(cfg.overheadDamage,'Overhead');
+  sfx('overHit');  sweepFx=.35;fxHigh=true;cutPillars(strikeCount(stats.over),true);B.wait=cfg.strikeEvery;stats.over++;
+  if(P.duck&&!P.air){stats.ducked++;sfx('dodge');fct('Ducked',P.x,P.y+2.6,P.z,'#5fd6c8')}else hurt(cfg.overheadDamage,'Overhead');
 }
 function chargeLands(){
-  B.state='leap';B.leap=0;B.swing=cfg.meleeInterval;stats.charged++;P.stun=cfg.stun;stopAim();say('Stunned');hurt(cfg.chargeDamage,'Charge');
+  sfx('chargeHit');B.state='leap';B.leap=0;B.swing=cfg.meleeInterval;stats.charged++;P.stun=cfg.stun;stopAim();say('Stunned');hurt(cfg.chargeDamage,'Charge');
 }
 // buffs somewhere in reach: not on top of you, not across the arena, not beside a platform, and spread apart
 function dropBuffs(){
@@ -751,17 +865,17 @@ function dropBuffs(){
     let x=0,z=0;for(let i=0;i<80;i++){const a=Math.random()*Math.PI*2,r=10+Math.random()*26;x=Math.sin(a)*r;z=Math.cos(a)*r;const d=Math.hypot(x-P.x,z-P.z);if(d>8&&d<28&&PLATFORMS.every(p=>Math.hypot(x-p.x,z-p.z)>p.r+BUFF_REACH+.5)&&fresh.every(b=>Math.hypot(x-b.x,z-b.z)>11))break}
     fresh.push({x,z,t:cfg.buffTime});
   }
-  buffs=[...buffs,...fresh].slice(-pickups.length);
+  sfx('buffs');buffs=[...buffs,...fresh].slice(-pickups.length);
 }
 function stepBuff(dt){
   for(const b of buffs){
     b.t-=dt;
-    if(b.t>0&&Math.hypot(P.x-b.x,P.z-b.z)<BUFF_REACH){stats.buffs++;stats.buffLeft=Math.min(stats.buffLeft||99,b.t);b.t=0;P.stacks++;if(aimCd>cfg.buffCooldown)aimCd=aimMax=cfg.buffCooldown;fct('Powerful Shot!',P.x,P.y+2.8,P.z,'#ffd24a')}
+    if(b.t>0&&Math.hypot(P.x-b.x,P.z-b.z)<BUFF_REACH){stats.buffs++;sfx('grab');stats.buffLeft=Math.min(stats.buffLeft||99,b.t);b.t=0;P.stacks++;if(aimCd>cfg.buffCooldown)aimCd=aimMax=cfg.buffCooldown;fct('Powerful Shot!',P.x,P.y+2.8,P.z,'#ffd24a')}
   }
   buffs=buffs.filter(b=>b.t>0);
 }
 const nextCharge=()=>{const a=Math.min(cfg.chargeMin,cfg.chargeMax);return a+Math.random()*(cfg.chargeMax-a)};
-function enrage(){B.final=true;B.step=4;B.wait=0;B.energy=0;B.slow=0;B.chargeIn=6+Math.random()*(Math.max(6,cfg.chargeMax)-6);kickCd=0;say('The Pillar Master is enraged!')}
+function enrage(){sfx('enrage');B.final=true;B.step=4;B.wait=0;B.energy=0;B.slow=0;B.chargeIn=6+Math.random()*(Math.max(6,cfg.chargeMax)-6);kickCd=0;say('The Pillar Master is enraged!')}
 // Dash to the middle and stomp every pillar up. Then Overhead, Sweeping, Overhead, Sweeping, and stomp again.
 // Charges run on their own clock. One that would come due during the next cast goes first, so the gap never passes chargeMax.
 function stepFinal(dt){
@@ -775,7 +889,10 @@ function stepFinal(dt){
   B.step++;beginCast(high?'overhead':'sweep',len);
 }
 // every pillar comes back and the strikes start over
-function restack(){raisePillars();say('The pillars rise again');if(B.final){B.step=0;B.wait=cfg.enrageWait}}
+function restack(){sfx('rise');raisePillars();say('The pillars rise again');if(B.final){B.step=0;
+  // pillars still falling from the 40% sweep have to be back up before the first enraged strike lands
+  const late=Math.max(0,...parts.filter(p=>p.regrow).map(p=>(p.state==='cut'?cfg.pillarDelay-p.t+2.2:2.2-p.t)+RISE_TIME));
+  B.wait=Math.max(cfg.enrageWait,late+.1-cfg.enrageCastTime)}}
 const isCast=()=>['opening','sweep','overhead','devastating'].includes(B.state);
 function stepBoss(dt){
   if(B.state==='idle'||B.state==='dead')return;
@@ -785,7 +902,7 @@ function stepBoss(dt){
   const want=B.state==='run'?Math.atan2(-B.x,-B.z):Math.atan2(P.x-B.x,P.z-B.z);let d=want-B.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));B.yaw+=d*Math.min(1,dt*8);
   if(!B.final&&B.state!=='opening'&&B.state!=='devastating'&&B.state!=='charge'&&B.state!=='leap')B.energy=Math.min(100,B.energy+dt*100/cfg.energyTime);
   if(isCast()){
-    B.cast+=dt;if(B.cast>=B.castMax){const s=B.state;B.state=s==='devastating'?'charge':'chase';if(s==='sweep')sweepLands();if(s==='overhead')overheadLands();}
+    B.cast+=dt;if(B.cast>=B.castMax){const s=B.state;B.state=s==='devastating'?'charge':'chase';if(s==='devastating')sfx('run');if(s==='sweep')sweepLands();if(s==='overhead')overheadLands();}
     return;
   }
   if(B.state==='charge'){
@@ -795,12 +912,12 @@ function stepBoss(dt){
   }
   if(B.state==='leap'){
     B.leap+=dt;const q=Math.min(1,B.leap/LEAP_TIME);B.y=ground(B.x,B.z)+LEAP_HEIGHT*4*q*(1-q);
-    if(q>=1){B.y=ground(B.x,B.z);B.state='chase';shake=.5;shockT=.6;restack()}
+    if(q>=1){B.y=ground(B.x,B.z);B.state='chase';shake=.5;shockT=.6;sfx('stomp');restack()}
     return;
   }
   if(B.state==='stomp'){
     const was=Math.floor(B.leap/STOMP_TIME*STOMPS);B.leap+=dt;const q=Math.min(STOMPS,B.leap/STOMP_TIME*STOMPS),f=q%1;B.y=4*4*f*(1-f);
-    if(Math.floor(q)>was){shake=.4;shockT=.6}
+    if(Math.floor(q)>was){sfx('stomp');shake=.4;shockT=.6}
     if(q>=STOMPS){B.y=0;B.state='chase';restack()}
     return;
   }
@@ -826,7 +943,7 @@ function stepPlayer(dt){
   if(P.duck&&wantJump&&!P.air&&P.stun<=0)P.duck=false; // jumping stands you up
   const n=Math.hypot(f,s)||1,sp=(f<0?cfg.backSpeed:cfg.runSpeed)*(P.duck?cfg.crouchSpeed/100:1),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
   const ix=(sy*f-cy*s)/n*sp,iz=(cy*f+sy*s)/n*sp;
-  if(!P.air){P.vx=ix;P.vz=iz;if(wantJump&&P.stun<=0){P.vy=JUMP;P.air=true;stats.jumps++}}
+  if(!P.air){P.vx=ix;P.vz=iz;if(wantJump&&P.stun<=0){P.vy=JUMP;P.air=true;stats.jumps++;sfx('jump')}}
   else if(Math.hypot(P.vx,P.vz)<.1&&(f||s)){P.vx=ix*.5;P.vz=iz*.5}
   let x=P.x+P.vx*dt,z=P.z+P.vz*dt;
   for(const p of PLATFORMS){const d=Math.hypot(x-p.x,z-p.z);if(d<p.r&&P.y<p.h-.3){const k=(p.r+.001)/(d||1);x=p.x+(x-p.x)*k;z=p.z+(z-p.z)*k}}
@@ -877,12 +994,12 @@ addEventListener('auxclick',e=>{if(extra(e))e.preventDefault()});
 /* ===== Pause and keybind menu ===== */
 let capture=null;
 function setPaused(v){
-  paused=v&&running;release();$('pause').hidden=!paused;$('pmain').hidden=false;$('pkeys').hidden=true;
+  paused=v&&running;if(paused)AC?.suspend();else if(AC)wakeAudio();release();$('pause').hidden=!paused;$('pmain').hidden=false;$('pkeys').hidden=true;
   if(paused)$('presume').focus();else document.activeElement?.blur();
 }
 function openBinds(){capture=null;$('pause').hidden=false;$('pmain').hidden=true;$('pkeys').hidden=false;bindMsg();drawBinds();$('bback').focus()}
 function closeBinds(){capture=null;$('pkeys').hidden=true;if(paused){$('pmain').hidden=false;$('presume').focus()}else $('pause').hidden=true}
-function escape(){if(!$('shot').hidden)return closeShot();if(!$('cheat').hidden)return hideCheat();if(!$('pkeys').hidden)closeBinds();else if(!$('win').hidden){if(!$('wback').hidden)$('win').hidden=true}else if(running)setPaused(!paused)}
+function escape(){if(!$('snd').hidden)return hideSounds();if(!$('shot').hidden)return closeShot();if(!$('cheat').hidden)return hideCheat();if(!$('pkeys').hidden)closeBinds();else if(!$('win').hidden){if(!$('wback').hidden)$('win').hidden=true}else if(running)setPaused(!paused)}
 const bindMsg=t=>$('bmsg').textContent=t||'Click a slot, then press a key or mouse button. Shift + a key works too.';
 function drawBinds(){
   $('blist').innerHTML=ACTIONS.map(([id,name])=>`<div><span>${name}</span>${[0,1].map(i=>{const c=capture&&capture.id===id&&capture.i===i,b=binds[id][i];return `<button data-id="${id}" data-i="${i}" class="${c?'cap':b?'':'none'}" aria-label="${name}, slot ${i+1}">${c?'Press a key':esc(keyName(b))||'Empty'}</button>`}).join('')}</div>`).join('');
@@ -903,6 +1020,7 @@ function captureKey(e){
 }
 addEventListener('keyup',e=>{if(capture&&e.code.startsWith('Shift'))setBind(e.code)});
 $('blist').onclick=e=>{const b=e.target.closest('button');if(!b)return;capture={id:b.dataset.id,i:+b.dataset.i};bindMsg('Press a key. Esc cancels, Backspace clears the slot.');drawBinds();document.activeElement?.blur()};
+$('csnd').onclick=$('psnd').onclick=showSounds;$('sback').onclick=hideSounds;$('slist').onclick=e=>{const b=e.target.closest('button');if(b)playPreview(b)};$('svr').oninput=e=>setVolume(+e.target.value);
 $('presume').onclick=()=>setPaused(false);$('prestart').onclick=()=>start();
 $('pbinds').onclick=$('cbinds').onclick=openBinds;$('ccheat').onclick=$('pcheat').onclick=showCheat;$('chback').onclick=hideCheat;$('chgo').onclick=()=>start();$('cbadges').onclick=showCollection;$('wback').onclick=()=>{$('win').hidden=true};$('wgo').onclick=()=>start();$('wcopy').onclick=copyVictory;$('shotx').onclick=closeShot;$('bback').onclick=closeBinds;
 $('breset').onclick=()=>{capture=null;defaultBinds();saveBinds();showBinds();drawBinds();bindMsg('Back to the default keys.')};
@@ -1047,10 +1165,10 @@ function frame(now){
   const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;if(!paused)time+=dt;
   if(running&&!paused)for(let r=dt;r>1e-6;r-=1/60)step(Math.min(r,1/60));
   if(!paused){sweepFx=Math.max(0,sweepFx-dt);shake=Math.max(0,shake-dt);immuneT=Math.max(0,immuneT-dt);shockT=Math.max(0,shockT-dt);msgT-=dt}if(msgT<=0&&$('msg').textContent)$('msg').textContent='';
-  draw(dt);requestAnimationFrame(frame);
+  draw(dt);stepSound();requestAnimationFrame(frame);
 }
 reset();
-window.trial={cfg,keys,step,start,get P(){return P},get B(){return B},get stats(){return stats},get running(){return running},slowShot,autoShot,aimedShot,kick,duck,get buffs(){return buffs},binds,get paused(){return paused},pillars:parts,inLane,get aimCd(){return aimCd},get kickCd(){return kickCd}}; // handy from the console
+window.trial={SOUNDS,mixer,voice,sfxState:()=>({state:AC?.state,winds:Object.fromEntries(Object.entries(winds).map(([k,w])=>[k,w.id])),last:{...lastPlayed},preview:!!preview}),cfg,keys,step,start,get P(){return P},get B(){return B},get stats(){return stats},get running(){return running},slowShot,autoShot,aimedShot,kick,duck,get buffs(){return buffs},binds,get paused(){return paused},pillars:parts,inLane,get aimCd(){return aimCd},get kickCd(){return kickCd}}; // handy from the console
 requestAnimationFrame(frame);
 }
 </script>
