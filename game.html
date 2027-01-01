@@ -37,7 +37,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 #debuff.on{border-color:var(--teal)}#debuff svg{width:100%;height:100%;display:block;opacity:.13;filter:grayscale(1)}#debuff.on svg{opacity:1;filter:none}
 #debuff i,.ic i{position:absolute;inset:0}
 #debuff em{position:absolute;inset:0;display:grid;place-items:center;font:800 22px "Alegreya Sans",sans-serif;text-shadow:0 0 4px #000,0 2px 3px #000}
-#cast{position:fixed;left:50%;top:max(70px,11vh);translate:-50%;width:min(420px,80vw);text-align:center;pointer-events:none}
+#cast{position:fixed;left:50%;top:max(40px,8vh);translate:-50%;width:min(420px,80vw);text-align:center;pointer-events:none}
 #cast strong{display:block;font-size:22px;text-shadow:0 2px 4px #000a}
 #cast .bar{height:28px;border:2px solid #180a17}#cast .bar b{line-height:24px}
 #fct{position:fixed;inset:0;pointer-events:none;overflow:hidden}
@@ -354,7 +354,8 @@ const hl=[limb(-.2,.85,hero,leather,.26,.85),limb(.2,.85,hero,leather,.26,.85)];
 const ha=[limb(-.5,1.62,hero,skin,.2,.75),limb(.5,1.62,hero,skin,.2,.75)];
 const bow=mesh(new THREE.TorusGeometry(.65,.05,5,12,Math.PI),leather,0,-.75,.1,ha[1]);bow.rotation.set(0,-Math.PI/2,-Math.PI/2);
 // chaser
-const boss=new THREE.Group();scene.add(boss);
+const BOSS_SIZE=1.2; // looks only: his reach and speed are in the fight numbers
+const boss=new THREE.Group();boss.scale.setScalar(BOSS_SIZE);scene.add(boss);
 const body=new THREE.Group();boss.add(body);
 const hide=mat('#5b2348'),hide2=mat('#3d1633'),glow=mat('#ff4f5e',{emissive:'#ff2f45',emissiveIntensity:.9});
 mesh(new THREE.DodecahedronGeometry(1.5),hide,0,3.1,0,body).scale.set(1.15,1,.85);
@@ -643,20 +644,20 @@ function kick(){
   if(kickCd>0)return say('Not ready yet');
   target=true;if(dist()>cfg.shotRange)return say('Out of range');if(!facing())return say('You need to face him');
   kickCd=cfg.interruptCooldown;stopAim();P.shot=.3;
-  if(B.state==='devastating'){B.state='chase';stats.kicked++;fct('Interrupted',B.x,B.y+5,B.z,'#5fd6c8')}else{stats.wasted++;say('Nothing to interrupt')}
+  if(B.state==='devastating'){B.state='chase';stats.kicked++;fct('Interrupted',B.x,B.y+6,B.z,'#5fd6c8')}else{stats.wasted++;say('Nothing to interrupt')}
 }
 function duck(){if(running&&P.stun<=0&&(P.duck||!P.air))P.duck=!P.duck}
 function beginCast(state,s){B.state=state;B.cast=0;B.castMax=Math.max(.01,s)}
 function land(a){
   if(B.state==='dead')return;
   if(B.state==='idle')beginCast('opening',cfg.openingCast);
-  if(a.kind==='slow'){B.slow=cfg.slowDuration;fct('Slowed',B.x,B.y+5,B.z,'#5fd6c8');return}
+  if(a.kind==='slow'){B.slow=cfg.slowDuration;fct('Slowed',B.x,B.y+6,B.z,'#5fd6c8');return}
   const dmg=a.kind==='aimed'?cfg.aimedDamage:cfg.autoDamage;
   damageBoss(dmg,a.kind==='aimed'?'#ffc53d':'#fff2b0');
 }
 function damageBoss(dmg,color){
   const before=(1-B.hp/B.max)*100+1e-6;
-  B.hp=Math.max(0,B.hp-dmg);fct(dmg,B.x,B.y+5,B.z,color);
+  B.hp=Math.max(0,B.hp-dmg);fct(dmg,B.x,B.y+6,B.z,color);
   if(B.hp<=0){stats.brave=B.state==='finalblow'&&inSlice();B.state='dead';finish(true);return}
   const after=(1-B.hp/B.max)*100+1e-6,due=[...SWEEP_AT.map(h=>[100-h,'sweep']),...OVERHEAD_AT.map(h=>[100-h,'overhead'])];
   if(100-after<=FINAL_AT&&!B.final){B.final=true;B.gap=cfg.finalGap}
@@ -671,7 +672,7 @@ function sweepLands(){
 // A pillar lands on him. The stun cancels Devastating Charge; his other casts only pause, so no mechanic gets skipped.
 function crushBoss(){
   stats.crushed++;B.stun=cfg.pillarBossStun;if(B.state==='devastating'||B.state==='charge')B.state='chase';
-  fct('Dizzy!',B.x,B.y+6.5,B.z,'#ffd24a');damageBoss(cfg.pillarBossDamage,'#ff9a4a');
+  fct('Dizzy!',B.x,B.y+7.8,B.z,'#ffd24a');damageBoss(cfg.pillarBossDamage,'#ff9a4a');
 }
 const pillarCount=i=>[cfg.pillarsFirst,cfg.pillarsSecond,cfg.pillarsThird][Math.min(2,i)];
 function overheadLands(){
@@ -768,7 +769,7 @@ function stepPlayer(dt){
   if(auto&&target&&autoT<=0&&!P.aiming&&P.stun<=0&&facing()){if(dist()<=cfg.shotRange){autoT=cfg.autoInterval;shoot('auto')}else if(msgT<=0)say('Out of range')}
 }
 function stepArrows(dt){
-  for(const a of arrows){const p=a.m.position;v3.set(B.x,B.y+3,B.z);a.m.lookAt(v3);const d=p.distanceTo(v3),m=ARROW*dt;if(d<=m+1){a.done=true;scene.remove(a.m);land(a)}else p.lerp(v3,m/d)}
+  for(const a of arrows){const p=a.m.position;v3.set(B.x,B.y+3*BOSS_SIZE,B.z);a.m.lookAt(v3);const d=p.distanceTo(v3),m=ARROW*dt;if(d<=m+1){a.done=true;scene.remove(a.m);land(a)}else p.lerp(v3,m/d)}
   arrows=arrows.filter(a=>!a.done);
 }
 
@@ -902,15 +903,15 @@ function draw(dt){
   if(sweepFx>0&&fxHigh){ba[0].rotation.z=-1.75;body.rotation.y=-(1-sweepFx/.35)*Math.PI*2}
   const dizzy=B.stun>0&&B.state!=='dead';stars.visible=dizzy;
   if(dizzy){stars.rotation.y=time*5;stars.position.y=6.4+Math.sin(time*6)*.15;body.rotation.z=Math.sin(time*7)*.22;body.rotation.x=.16+Math.cos(time*7)*.14;ba[0].rotation.x=Math.sin(time*7+1)*.35;ba[1].rotation.x=Math.sin(time*7+2.4)*.35;ba[0].rotation.z=-.25;ba[1].rotation.z=.25;bl[0].rotation.x=.1;bl[1].rotation.x=-.1}
-  if(B.state==='dead'){boss.rotation.x=-Math.PI/2;boss.position.y=1.2}else boss.rotation.x=0;
+  if(B.state==='dead'){boss.rotation.x=-Math.PI/2;boss.position.y=1.2*BOSS_SIZE}else boss.rotation.x=0;
   const both=B.state==='finalblow'||gr>=.5||finalFx>0;
   redBlade.visible=both||B.state==='sweep'||sweepFx>0&&!fxHigh;purpleBlade.visible=both||B.state==='overhead'||sweepFx>0&&fxHigh;
   redBack.visible=!redBlade.visible;purpleBack.visible=!purpleBlade.visible;
   lock.visible=gr>0&&running;if(gr>0){lock.position.set(P.x,P.y+.14,P.z);lock.scale.setScalar(2.4-1.4*gr);lock.rotation.z=(1-gr)*3}
   shock.visible=shockT>0;if(shockT>0){shock.position.set(B.x,B.y+.3,B.z);shock.scale.setScalar(2+(1-shockT/.6)*ARENA);shock.material.opacity=shockT/.6}
   glow.emissiveIntensity=casting?.9+k*1.2:B.state==='idle'?.25:.9;
-  sel.visible=target&&B.state!=='dead';sel.position.set(B.x,B.y+.1,B.z);
-  slowRing.visible=B.slow>0&&B.state!=='dead';slowRing.position.set(B.x,B.y+.14,B.z);slowRing.rotation.z=time;
+  sel.visible=target&&B.state!=='dead';sel.position.set(B.x,B.y+.1,B.z);sel.scale.setScalar(BOSS_SIZE);
+  slowRing.visible=B.slow>0&&B.state!=='dead';slowRing.position.set(B.x,B.y+.14,B.z);slowRing.scale.setScalar(BOSS_SIZE);slowRing.rotation.z=time;
   const high=B.state==='overhead';zone.visible=fill.visible=(B.state==='sweep'||high)&&running;
   zone.material.color.set(high?'#8a2be2':'#ff1f3a');fill.material.color.copy(zone.material.color);tops.forEach(t=>t.visible=high&&running);fill.scale.setScalar(Math.max(.001,k));
   arc.visible=sweepFx>0;arc.material.color.set(fxHigh?'#dcb8ff':'#ffb9b0');arc.position.y=fxHigh?2.1:.45;arc.position.x=B.x;arc.position.z=B.z;arc.rotation.z=-(1-sweepFx/.35)*Math.PI*2;
@@ -922,7 +923,7 @@ function draw(dt){
   const a=P.yaw+camOff,cp=Math.cos(pitch),tx=P.x,ty=P.y+1.9,tz=P.z,sh=shake>0?shake*.5:0;
   cam.position.set(tx-Math.sin(a)*cp*zoom+(Math.random()-.5)*sh,Math.max(.4,ty+Math.sin(pitch)*zoom+(Math.random()-.5)*sh),tz-Math.cos(a)*cp*zoom);cam.lookAt(tx,ty,tz);
   if(document.body.classList.contains('menu')){
-    const o=Math.sin(time*.12)*.55+Math.PI,wide=innerWidth>760;cam.position.set(Math.sin(o)*15,3.4,Math.cos(o)*15);cam.lookAt(0,3.6,0);hero.visible=false;
+    const o=Math.sin(time*.12)*.55+Math.PI,wide=innerWidth>760;cam.position.set(Math.sin(o)*15,3.4,Math.cos(o)*16);cam.lookAt(0,4,0);hero.visible=false;
     cam.setViewOffset(innerWidth,innerHeight,wide?-innerWidth*.27:0,0,innerWidth,innerHeight);
   }else hero.visible=true;
   for(const p of parts){
