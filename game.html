@@ -21,41 +21,68 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 <canvas id="c" aria-label="3D arena"></canvas>
 
 <style>
-.frames{position:fixed;left:50%;bottom:122px;translate:-50%;display:grid;grid-template-columns:230px 230px;column-gap:320px;align-items:start;pointer-events:none}
+.frames{position:fixed;left:50%;bottom:172px;translate:-50%;display:grid;grid-template-columns:250px 250px;column-gap:320px;align-items:start;pointer-events:none}
 .frame{background:var(--panel);border-radius:8px;padding:8px 10px 10px}
 .frame p{margin:0 0 4px;display:flex;justify-content:space-between;font-weight:700}
-#debuff{margin-top:6px;font-size:15px;color:var(--teal);font-weight:700;min-height:22px}
-#cast{position:fixed;left:50%;top:16px;translate:-50%;width:min(420px,80vw);text-align:center;pointer-events:none}
+#tf .rows{display:grid;grid-template-columns:minmax(0,1fr) 50px;gap:8px}
+#debuff{position:relative;width:50px;height:50px;border-radius:5px;overflow:hidden;border:2px solid #84506f}
+#debuff.on{border-color:var(--teal)}#debuff svg{width:100%;height:100%;display:block;opacity:.13;filter:grayscale(1)}#debuff.on svg{opacity:1;filter:none}
+#debuff i,.ic i{position:absolute;inset:0}
+#debuff em{position:absolute;inset:0;display:grid;place-items:center;font:800 22px "Alegreya Sans",sans-serif;text-shadow:0 0 4px #000,0 2px 3px #000}
+#cast{position:fixed;left:50%;top:max(70px,11vh);translate:-50%;width:min(420px,80vw);text-align:center;pointer-events:none}
 #cast strong{display:block;font-size:22px;text-shadow:0 2px 4px #000a}
 #cast .bar{height:28px;border:2px solid #180a17}#cast .bar b{line-height:24px}
 #fct{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #fct span{position:absolute;font-weight:800;font-size:22px;text-shadow:0 2px 3px #000;translate:-50% -50%}
 #hurt{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 140px 40px #d3122b}
-#pcast{position:fixed;left:50%;bottom:126px;translate:-50%;width:min(300px,70vw);pointer-events:none}#pcast[hidden]{display:none}
-#bep{height:12px;margin-top:4px}
+#pcast{position:fixed;left:50%;bottom:150px;translate:-50%;width:min(300px,70vw);pointer-events:none}#pcast[hidden]{display:none}
+#bep{height:22px;margin-top:4px}
+#bep i{background:linear-gradient(90deg,#7b2a06,#e8781a 55%,#ffd75e)}
+#bep i::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,#fff0 0 14px,#fff5 20px,#fff0 26px);background-size:200% 100%;animation:flow 5s linear infinite}
+#bep s{position:absolute;top:0;bottom:0;width:3px;margin-left:-2px;background:#fff6cf;box-shadow:0 0 9px 3px #ffc24a}
+#bep b{line-height:22px;font-size:14px;white-space:nowrap;text-shadow:0 0 3px #3a0d00,0 1px 2px #000}
+#bep.hot{box-shadow:0 0 10px 2px #ff9a2e99}#bep.full{animation:throb .5s ease-in-out infinite alternate}
+@keyframes flow{to{background-position:-200% 0}}@keyframes throb{from{box-shadow:0 0 6px 2px #ff9a2e}to{box-shadow:0 0 18px 6px #ff4f2e}}
 #cast.plain strong{display:none}#cast.high i{background:#8a2be2}
 #cast.kick i{background:#2fa89b}
-#msg{position:fixed;left:50%;bottom:158px;translate:-50%;font-weight:700;font-size:18px;color:#ffd9d9;text-shadow:0 2px 3px #000;pointer-events:none}
-.acts{position:fixed;left:50%;bottom:18px;translate:-50%;display:flex;gap:8px;background:var(--panel);padding:8px;border-radius:10px}
-.act{position:relative;width:96px;height:76px;padding:6px;color:var(--ink);background:#5a2a4c;overflow:hidden;line-height:1.1;font-size:15px}
-.act.on{box-shadow:inset 0 0 0 3px var(--teal)}
-.act kbd{position:absolute;top:4px;left:7px;font:800 14px "Alegreya Sans",sans-serif}
-.act i{position:absolute;inset:0;background:#0d050ccc;transform-origin:bottom;transform:scaleY(0)}
-.act em{position:absolute;inset:0;display:grid;place-items:center;font:800 28px "Alegreya Sans",sans-serif}
-@media(max-width:820px){.frames{grid-template-columns:1fr 1fr;column-gap:10px;width:calc(100% - 20px)}#pcast{bottom:236px}#msg{bottom:268px}#cast{top:70px}}
+#msg{position:fixed;left:50%;bottom:184px;translate:-50%;font-weight:700;font-size:18px;color:#ffd9d9;text-shadow:0 2px 3px #000;pointer-events:none}
+.hud{position:fixed;left:50%;bottom:16px;translate:-50%;display:flex;align-items:center;gap:30px}
+.acts{display:flex;gap:8px;background:var(--panel);padding:8px;border-radius:10px}
+.act,.move{padding:0;background:none;color:var(--ink);display:grid;justify-items:center;gap:3px;line-height:1.1;font-size:13px;white-space:nowrap;width:84px;min-height:0;text-shadow:0 1px 3px #000}
+.ic{position:relative;width:74px;height:74px;border-radius:7px;overflow:hidden;box-shadow:0 0 0 2px #180a17,inset 0 0 0 2px #fff3}
+.ic svg{width:100%;height:100%;display:block}
+.ic kbd{position:absolute;top:3px;left:5px;font:800 16px "Alegreya Sans",sans-serif;text-shadow:0 0 3px #000,0 1px 2px #000}
+.ic em{position:absolute;inset:0;display:grid;place-items:center;font:800 30px "Alegreya Sans",sans-serif;text-shadow:0 0 5px #000,0 2px 3px #000}
+.act.on .ic,.move.on .ic{box-shadow:0 0 0 3px var(--teal),0 0 14px 2px #5fd6c8aa}
+.move{width:62px;font-size:14px}.move .ic{width:54px;height:54px;border-radius:50%}
+.move kbd{font:800 14px "Alegreya Sans",sans-serif;background:var(--ink);color:#2b1228;border-radius:4px;padding:2px 8px;text-shadow:none;white-space:nowrap}
+@media(max-width:840px){.frames{grid-template-columns:1fr 1fr;column-gap:10px;width:calc(100% - 20px);bottom:156px}#pcast{bottom:262px}#msg{bottom:292px}}
+@media(max-width:600px){.hud{gap:10px}.acts{gap:5px;padding:6px}.act{width:62px;white-space:normal}.act .ic{width:58px;height:58px}.move{width:52px}.move .ic{width:46px;height:46px}}
 </style>
 <div class="frames">
   <div class="frame"><p><span>Hunter</span></p><div class="bar"><i id="php" style="background:#4fae5b"></i><b id="phpt"></b></div></div>
-  <div class="frame" id="tf" hidden><p><span>The Chaser</span><span id="dist"></span></p><div class="bar"><i id="bhp"></i><b id="bhpt"></b></div><div class="bar" id="bep" role="img" aria-label="Energy"><i id="ben" style="background:#f0b92e"></i></div><div id="debuff"></div></div>
+  <div class="frame" id="tf" hidden><p><span>The Chaser</span><span id="dist"></span></p><div class="rows"><div><div class="bar"><i id="bhp"></i><b id="bhpt"></b></div><div class="bar" id="bep" role="img" aria-label="Energy for Devastating Charge"><i id="ben"></i><s id="bes"></s><b id="bename">Devastating Charge</b></div></div><div id="debuff" role="img" aria-label="Slow Shot debuff"><svg viewBox="0 0 64 64"><use href="#i-slow"/></svg><i id="dbi"></i><em id="dbt"></em></div></div></div>
 </div>
 <div id="cast" hidden><strong id="castn"></strong><div class="bar"><i id="castb"></i><b id="castt"></b></div></div>
 <div id="pcast" hidden><div class="bar"><i id="pcb" style="background:#4fae5b"></i><b id="pct"></b></div></div>
 <div id="fct"></div><div id="hurt"></div><div id="msg" role="status"></div>
-<div class="acts">
-  <button class="act" id="a1"><kbd id="k1"></kbd>Auto Shot</button>
-  <button class="act" id="a2"><kbd id="k2"></kbd>Slow Shot<i id="cdi"></i><em id="cdt"></em></button>
-  <button class="act" id="a3"><kbd id="k3"></kbd>Aimed Shot<i id="adi"></i><em id="adt"></em></button>
-  <button class="act" id="a4"><kbd id="k4"></kbd>Counter Shot<i id="kdi"></i><em id="kdt"></em></button>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-auto" viewBox="0 0 64 64"><rect width="64" height="64" fill="#3f6130"/><path d="M0 64L64 0V64Z" fill="#2c4722"/><path d="M19 10C45 12 52 19 54 45" fill="none" stroke="#d9944a" stroke-width="5.5" stroke-linecap="round"/><path d="M19 10L54 45" stroke="#f4ead0" stroke-width="1.6"/><path d="M9 55L46 18" stroke="#f4ead0" stroke-width="3.6"/><path d="M56 8L51 25L39 13Z" fill="#e9eef2"/><path d="M9 55V44M9 55H20M15 49V39M15 49H25" stroke="#e5574a" stroke-width="3.4" stroke-linecap="round"/></symbol>
+<symbol id="i-slow" viewBox="0 0 64 64"><rect width="64" height="64" fill="#1c7396"/><path d="M0 64L64 0V64Z" fill="#124f70"/><path d="M7 57L34 30" stroke="#d8f7ff" stroke-width="3.6"/><path d="M58 6L53 31L42 34L30 22L33 11Z" fill="#a9ecff"/><path d="M58 6L42 34L30 22Z" fill="#eafcff"/><path d="M7 57V47M7 57H17" stroke="#7fdcf5" stroke-width="3.4" stroke-linecap="round"/><g stroke="#eafcff" stroke-width="3" stroke-linecap="round"><path d="M46 38V60M36.500 43.500L55.500 54.500M55.500 43.500L36.500 54.500"/></g></symbol>
+<symbol id="i-aimed" viewBox="0 0 64 64"><rect width="64" height="64" fill="#96331f"/><circle cx="32" cy="32" r="31" fill="#6b1f14"/><circle cx="32" cy="32" r="19" fill="none" stroke="#ffd36b" stroke-width="4"/><path d="M32 5V20M32 44V59M5 32H20M44 32H59" stroke="#ffd36b" stroke-width="4" stroke-linecap="round"/><path d="M32 23L38 32L32 41L26 32Z" fill="#fff3cf"/></symbol>
+<symbol id="i-kick" viewBox="0 0 64 64"><rect width="64" height="64" fill="#4f2a78"/><path d="M0 64L64 0V64Z" fill="#381b58"/><circle cx="36" cy="28" r="20" fill="#b77bf2"/><circle cx="36" cy="28" r="12" fill="#e5c9ff"/><path d="M38 5L31 19L41 27L32 36L38 51" fill="none" stroke="#381b58" stroke-width="4.500"/><path d="M6 58L36 28" stroke="#fff3cf" stroke-width="4"/><path d="M45 19L40 35L29 24Z" fill="#ffd36b"/><path d="M6 58V47M6 58H17" stroke="#ffd36b" stroke-width="3.6" stroke-linecap="round"/></symbol>
+<symbol id="i-jump" viewBox="0 0 64 64"><rect width="64" height="64" fill="#c93a45"/><circle cx="33" cy="15" r="6.500" fill="#fff4e2"/><path d="M32 24L30 37M31 27L19 19M32 27L45 20M30 37L42 41L39 50M30 37L20 43L13 37" fill="none" stroke="#fff4e2" stroke-width="5.500" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 56H47" stroke="#ffb9a8" stroke-width="3.500" stroke-linecap="round"/></symbol>
+<symbol id="i-crouch" viewBox="0 0 64 64"><rect width="64" height="64" fill="#7a35c9"/><path d="M10 20C24 11 40 11 54 20" fill="none" stroke="#e2c6ff" stroke-width="4" stroke-linecap="round"/><circle cx="39" cy="29" r="6.500" fill="#fff4e2"/><path d="M33 35L21 43L35 45L29 54M31 37L42 43" fill="none" stroke="#fff4e2" stroke-width="5.500" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 57H47" stroke="#e2c6ff" stroke-width="3" stroke-linecap="round"/></symbol>
+</defs></svg>
+<div class="hud">
+  <button class="move" id="mj"><span class="ic"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-jump"/></svg></span>Jump<kbd id="kj"></kbd></button>
+  <div class="acts">
+    <button class="act" id="a1"><span class="ic"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-auto"/></svg><kbd id="k1"></kbd></span>Auto Shot</button>
+    <button class="act" id="a2"><span class="ic"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-slow"/></svg><i id="cdi"></i><em id="cdt"></em><kbd id="k2"></kbd></span>Slow Shot</button>
+    <button class="act" id="a3"><span class="ic"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-aimed"/></svg><i id="adi"></i><em id="adt"></em><kbd id="k3"></kbd></span>Aimed Shot</button>
+    <button class="act" id="a4"><span class="ic"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-kick"/></svg><i id="kdi"></i><em id="kdt"></em><kbd id="k4"></kbd></span>Counter Shot</button>
+  </div>
+  <button class="move" id="mc"><span class="ic"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-crouch"/></svg></span>Crouch<kbd id="kc"></kbd></button>
 </div>
 
 <style>
@@ -158,6 +185,7 @@ function showBinds(){
   const two=(a,b)=>label(a)+', '+label(b);
   $('keys').innerHTML=[[two('forward','back'),'Run, backpedal'],[two('strafeL','strafeR'),'Strafe left, right'],[two('turnL','turnR'),'Turn left, right'],['Right-drag','Turn your hunter'],['Left-drag','Look around, such as back at him while you run'],['Both buttons','Run forward'],[label('jump'),'Jump, for the sweep'],[label('crouch'),'Crouch on or off, for Overhead Strike'],[label('target')+' or click','Target'],[two('auto','slow'),'Auto Shot, Slow Shot'],[label('aimed'),'Aimed Shot: 5 second cast, stand still'],[label('kick'),'Counter Shot: interrupts Devastating Charge'],[label('restart'),'Restart the attempt'],['Esc','Pause and keybinds']].map(([a,b])=>`<dt>${esc(a)}</dt><dd>${b}</dd>`).join('');
   ['auto','slow','aimed','kick'].forEach((id,i)=>$('k'+(i+1)).textContent=binds[id][0]||binds[id][1]?label(id).replace('Shift + ','S-'):'');
+  $('kj').textContent=label('jump');$('kc').textContent=label('crouch');
 }
 showBinds();
 
@@ -230,7 +258,7 @@ function makeLane(p,lift,o){
 /* ===== State ===== */
 let P,B,arrows=[],time=0,running=false,stats,target=false,auto=false,autoT=0,slowCd=0,kickCd=0,aimCd=0,shake=0,sweepFx=0,fxHigh=false;
 let camOff=0,pitch=.38,zoom=13;
-const keys={};let paused=false;
+const keys={};let paused=false,tapJump=false;
 // a plain key still counts while Shift is down, unless Shift + that key is its own bind
 const held=id=>{const sh=keys.ShiftLeft||keys.ShiftRight;return binds[id].some(b=>b&&(b.startsWith('Shift+')?sh&&keys[b.slice(6)]:keys[b]&&(!sh||!owner('Shift+'+b))))};
 function reset(){
@@ -361,16 +389,16 @@ function stepBoss(dt){
   if(dist()<cfg.meleeRange){B.swing-=dt;if(B.swing<=0){B.swing=cfg.meleeInterval;B.atk=.3;hurt(cfg.meleeDamage,'Melee')}}else B.swing=Math.max(B.swing-dt,.4);
 }
 function stepPlayer(dt){
-  const both=mouse.l&&mouse.r;
+  const both=mouse.l&&mouse.r,wantJump=held('jump')||tapJump;tapJump=false;
   const on=id=>held(id)?1:0,canTurn=P.stun<=0;
   let f=(on('forward')||both?1:0)-on('back'),s=on('strafeR')-on('strafeL');
   const t=on('turnR')-on('turnL');if(canTurn)P.yaw-=t*TURN*dt;
   s=Math.sign(s);
   P.stun=Math.max(0,P.stun-dt);if(P.stun>0)f=s=0;
-  if(P.duck&&held('jump')&&!P.air&&P.stun<=0)P.duck=false; // jumping stands you up
+  if(P.duck&&wantJump&&!P.air&&P.stun<=0)P.duck=false; // jumping stands you up
   const n=Math.hypot(f,s)||1,sp=(f<0?cfg.backSpeed:cfg.runSpeed)*(P.duck?cfg.crouchSpeed/100:1),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
   const ix=(sy*f-cy*s)/n*sp,iz=(cy*f+sy*s)/n*sp;
-  if(!P.air){P.vx=ix;P.vz=iz;if(held('jump')&&P.stun<=0){P.vy=JUMP;P.air=true}}
+  if(!P.air){P.vx=ix;P.vz=iz;if(wantJump&&P.stun<=0){P.vy=JUMP;P.air=true}}
   else if(Math.hypot(P.vx,P.vz)<.1&&(f||s)){P.vx=ix*.5;P.vz=iz*.5}
   let x=P.x+P.vx*dt,z=P.z+P.vz*dt;
   for(const p of PLATFORMS){const d=Math.hypot(x-p.x,z-p.z);if(d<p.r&&P.y<p.h-.3){const k=(p.r+.001)/(d||1);x=p.x+(x-p.x)*k;z=p.z+(z-p.z)*k}}
@@ -472,7 +500,7 @@ addEventListener('mouseup',e=>{
     if(ray.intersectObject(hit).length&&B.state!=='dead'){target=true;if(e.button===2)auto=true}}
 });
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(26,Math.max(4,zoom+Math.sign(e.deltaY)*1.3))},{passive:false});
-$('a1').onclick=e=>{autoShot();e.currentTarget.blur()};$('a2').onclick=e=>{slowShot();e.currentTarget.blur()};$('a3').onclick=e=>{aimedShot();e.currentTarget.blur()};$('a4').onclick=e=>{kick();e.currentTarget.blur()};$('go').onclick=start;
+$('a1').onclick=e=>{autoShot();e.currentTarget.blur()};$('a2').onclick=e=>{slowShot();e.currentTarget.blur()};$('a3').onclick=e=>{aimedShot();e.currentTarget.blur()};$('a4').onclick=e=>{kick();e.currentTarget.blur()};$('mj').onclick=e=>{if(running&&!paused)tapJump=true;e.currentTarget.blur()};$('mc').onclick=e=>{if(!paused)duck();e.currentTarget.blur()};$('go').onclick=start;
 
 /* ===== Tuning panel ===== */
 const drawTune=()=>{$('tf2').innerHTML=FIELDS.map(([k,l,a,b])=>`<label for="t-${k}">${l}<input id="t-${k}" type="number" step="any" min="${a}" max="${b}" value="${cfg[k]}"></label>`).join('')};drawTune();
@@ -484,6 +512,8 @@ $('treset').onclick=()=>{Object.assign(cfg,DEFAULTS);save();drawTune()};
 $('tcopy').onclick=async()=>{let t='Copied';try{await navigator.clipboard.writeText(JSON.stringify(cfg,null,2))}catch(e){t='Copy was blocked'}$('tcopy').textContent=t;setTimeout(()=>$('tcopy').textContent='Copy values',1500)};
 
 /* ===== Draw ===== */
+// dark wedge that clears clockwise (a cooldown) or grows clockwise (a debuff running out); part = share of time left
+const DARK='#0d050cc4',clock=(id,part,debuff)=>{const d=((1-part)*360).toFixed(1);$(id).style.background=part<=0?'none':debuff?`conic-gradient(${DARK} ${d}deg,#0000 0)`:`conic-gradient(#0000 ${d}deg,${DARK} 0)`};
 const ui={};const set=(id,v)=>{if(ui[id]!==v){ui[id]=v;$(id).textContent=v}};
 function draw(dt){
   hero.position.set(P.x,P.y,P.z);hero.rotation.y=P.yaw;hero.rotation.z=0;
@@ -526,7 +556,7 @@ function draw(dt){
 
   $('php').style.transform=`scaleX(${P.hp/cfg.playerHealth})`;set('phpt',`${P.hp} / ${cfg.playerHealth}`);
   $('tf').hidden=!target;$('bhp').style.transform=`scaleX(${B.hp/B.max})`;set('bhpt',`${Math.ceil(B.hp)} (${Math.ceil(B.hp/B.max*100)}%)`);
-  set('dist',Math.round(dist())+' yd');set('debuff',B.slow>0?`Slow Shot ${B.slow.toFixed(1)}s`:'');
+  set('dist',Math.round(dist())+' yd');$('debuff').classList.toggle('on',B.slow>0);clock('dbi',B.slow/cfg.slowDuration,true);set('dbt',B.slow>0?String(Math.ceil(B.slow)):'');
   $('cast').hidden=!casting||!running;if(casting){
     // the two strikes show only a name: the floor tells you when and how to dodge
     const strike={sweep:'Sweeping Strike',overhead:'Overhead Strike'}[B.state],c=$('cast').classList;
@@ -534,9 +564,16 @@ function draw(dt){
     set('castn',B.state==='devastating'?`Devastating Charge: interrupt (${label('kick')})`:'Waking up');
     $('castb').style.transform=`scaleX(${strike?1:k})`;set('castt',strike||Math.max(0,B.castMax-B.cast).toFixed(1)+'s');
   }
-  $('ben').style.transform=`scaleX(${B.energy/100})`;$('pcast').hidden=!P.aiming||!running;if(P.aiming){$('pcb').style.transform=`scaleX(${Math.min(1,P.aim/cfg.aimedCast)})`;set('pct','Aimed Shot '+Math.max(0,cfg.aimedCast-P.aim).toFixed(1)+'s')}
-  $('a3').classList.toggle('on',P.aiming);$('adi').style.transform=`scaleY(${cfg.aimedCooldown?aimCd/cfg.aimedCooldown:0})`;set('adt',aimCd>0?String(Math.ceil(aimCd)):'');$('kdi').style.transform=`scaleY(${cfg.interruptCooldown?kickCd/cfg.interruptCooldown:0})`;set('kdt',kickCd>0?String(Math.ceil(kickCd)):'');
-  $('a1').classList.toggle('on',auto);$('cdi').style.transform=`scaleY(${cfg.slowCooldown?slowCd/cfg.slowCooldown:0})`;set('cdt',slowCd>0?String(Math.ceil(slowCd)):'');
+  {
+    // the ability's name lights up letter by letter as the energy reaches it, and stays lit through the cast
+    const full=B.state==='devastating'||B.state==='charge',en=full?100:B.energy,c=`inset(0 ${100-en}% 0 0)`;
+    $('ben').style.clipPath=$('bename').style.clipPath=c;$('bename').style.opacity=Math.min(1,.15+en/100);
+    $('bes').style.left=en+'%';$('bes').style.opacity=en>1&&en<100?1:0;$('bep').classList.toggle('hot',en>=70&&!full);$('bep').classList.toggle('full',full||en>=100);
+  }
+  $('mj').classList.toggle('on',P.air);$('mc').classList.toggle('on',P.duck);
+  $('pcast').hidden=!P.aiming||!running;if(P.aiming){$('pcb').style.transform=`scaleX(${Math.min(1,P.aim/cfg.aimedCast)})`;set('pct','Aimed Shot '+Math.max(0,cfg.aimedCast-P.aim).toFixed(1)+'s')}
+  $('a3').classList.toggle('on',P.aiming);clock('adi',cfg.aimedCooldown?aimCd/cfg.aimedCooldown:0);set('adt',aimCd>0?String(Math.ceil(aimCd)):'');clock('kdi',cfg.interruptCooldown?kickCd/cfg.interruptCooldown:0);set('kdt',kickCd>0?String(Math.ceil(kickCd)):'');
+  $('a1').classList.toggle('on',auto);clock('cdi',cfg.slowCooldown?slowCd/cfg.slowCooldown:0);set('cdt',slowCd>0?String(Math.ceil(slowCd)):'');
 }
 function step(dt){stepPlayer(dt);if(running)stepArrows(dt);if(running)stepBoss(dt);if(running)stepPillars(dt)}
 let last=performance.now();
