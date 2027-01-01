@@ -29,6 +29,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .act.free .ic::after{content:"";position:absolute;inset:-60%;background:conic-gradient(#fff0 0 60deg,#fff6c8d9 85deg,#fff0 110deg 240deg,#fff6c8d9 265deg,#fff0 290deg);animation:spin 1.8s linear infinite;-webkit-mask:none;mix-blend-mode:screen;opacity:.55}
 .act.free .ic{background:#96331f;box-shadow:0 0 0 3px #ffd24a,0 0 18px 6px #ffb300}
 @keyframes power{from{box-shadow:0 0 0 3px #ffd24a,0 0 12px 3px #ff9d00}to{box-shadow:0 0 0 4px #fff2b0,0 0 30px 12px #ffc22e}}@keyframes spin{to{transform:rotate(1turn)}}
+.act.away .ic svg{filter:grayscale(.9) brightness(.55)}.act.away .ic{box-shadow:0 0 0 3px #8d7387}
 #tf .rows{display:grid;grid-template-columns:minmax(0,1fr) 50px;gap:8px}
 #debuff{position:relative;width:50px;height:50px;border-radius:5px;overflow:hidden;border:2px solid #84506f}
 #debuff.on{border-color:var(--teal)}#debuff svg{width:100%;height:100%;display:block;opacity:.13;filter:grayscale(1)}#debuff.on svg{opacity:1;filter:none}
@@ -65,7 +66,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 @media(max-width:600px){.hud{gap:10px}.acts{gap:5px;padding:6px}.act{width:62px;white-space:normal}.act .ic{width:58px;height:58px}.move{width:52px}.move .ic{width:46px;height:46px}}
 </style>
 <div class="frames">
-  <div class="frame"><p><span>Hunter</span></p><div class="bar"><i id="php" style="background:#4fae5b"></i><b id="phpt"></b></div><div id="pbuff" hidden><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-aimed"/></svg>Aimed Shot empowered</div></div>
+  <div class="frame"><p><span>Hunter</span></p><div class="bar"><i id="php" style="background:#4fae5b"></i><b id="phpt"></b></div><div id="pbuff" hidden><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-aimed"/></svg>Powerful Shots</div></div>
   <div class="frame" id="tf" hidden><p><span>The Chaser</span><span id="dist"></span></p><div class="rows"><div><div class="bar"><i id="bhp"></i><b id="bhpt"></b></div><div class="bar" id="bep" role="img" aria-label="Energy for Devastating Charge"><i id="ben"></i><s id="bes"></s><b id="bename">Devastating Charge</b></div></div><div id="debuff" role="img" aria-label="Slow Shot debuff"><svg viewBox="0 0 64 64"><use href="#i-slow"/></svg><i id="dbi"></i><em id="dbt"></em></div></div></div>
 </div>
 <div id="cast" hidden><strong id="castn"></strong><div class="bar"><i id="castb"></i><b id="castt"></b></div></div>
@@ -111,7 +112,7 @@ dt{font-weight:800;color:var(--teal)}dd{margin:0}
   <div id="tbox" hidden><form id="tf2"></form><p>Changes apply right away, except health, which applies on the next attempt.</p><div><button id="tcopy" type="button">Copy values</button><button id="treset" type="button">Defaults</button></div></div></div>
 <div id="card"><section>
   <h1 id="ct">Chaser trial</h1>
-  <p id="cp">He stands idle until you attack. Then he casts for 5 seconds and comes for you, faster than you can run. Keep him slowed. Jump his sweep as the cast ends, or stand on a platform. Crouch under his overhead strike, which reaches the platforms too and cuts down pillars. Get out of the blue lanes before they land. At 35% he holds the middle, draws his sword and locks onto you: get out of the orange slice, then grab the gold buff it leaves at the far end. When his energy fills, interrupt Devastating Charge or he runs you down, then leaps and brings every pillar back.</p>
+  <p id="cp">He stands idle until you attack. Then he casts for 5 seconds and comes for you, faster than you can run. Keep him slowed. Jump his sweep as the cast ends, or stand on a platform. Crouch under his overhead strike, which reaches the platforms too and cuts down pillars. Get out of the blue lanes before they land, or lure him into one: it hurts and stuns him. At 35% he holds the middle, draws his sword and locks onto you: get out of the orange slice, then grab Powerful Shots, the gold buff it leaves at the far end. When his energy fills, interrupt Devastating Charge or he runs you down, then leaps and brings every pillar back.</p>
   <dl id="keys"></dl><dl id="cstats" class="sheet" hidden></dl>
   <button id="go">Enter the arena</button> <button id="cbinds" class="quiet">Keybinds</button> <button id="cbadges" class="quiet">Badges</button>
 </section></div>
@@ -171,6 +172,7 @@ dt{font-weight:800;color:var(--teal)}dd{margin:0}
 <symbol id="b-heart" viewBox="0 0 64 64"><rect width="64" height="64" fill="#5a1026"/><path d="M32 54L11 32C4 22 13 10 23 13C28 14 31 18 32 21C33 18 36 14 41 13C51 10 60 22 53 32Z" fill="#ff4f5e"/><path d="M33 19L26 29L37 35L29 51" fill="none" stroke="#5a1026" stroke-width="4"/></symbol>
 <symbol id="b-gem" viewBox="0 0 64 64"><rect width="64" height="64" fill="#7a4a08"/><path d="M32 8L50 30L32 56L14 30Z" fill="#ffd24a"/><path d="M32 8L50 30H14Z" fill="#fff0b0"/><path d="M32 8V56" stroke="#c98a12" stroke-width="2"/></symbol>
 <symbol id="b-pillar" viewBox="0 0 64 64"><rect width="64" height="64" fill="#2e3f8f"/><path d="M8 50H56" stroke="#a9b8ff" stroke-width="4"/><path d="M14 44L40 10L51 18L26 48Z" fill="#dca06f"/><path d="M36 9L41 3L58 16L53 22Z" fill="#b9744a"/></symbol>
+<symbol id="b-slice" viewBox="0 0 64 64"><rect width="64" height="64" fill="#3a1a4a"/><path d="M32 6L60 50Q32 64 4 50Z" fill="#ff7a1a"/><circle cx="32" cy="32" r="5.500" fill="#fff4e2"/><path d="M32 39V49M25 43H39M32 49L27 57M32 49L37 57" stroke="#fff4e2" stroke-width="4" stroke-linecap="round"/></symbol>
 <symbol id="b-chain" viewBox="0 0 64 64"><rect width="64" height="64" fill="#14566f"/><circle cx="40" cy="41" r="14" fill="#a9ecff"/><g fill="none" stroke="#eafcff" stroke-width="4.500"><circle cx="13" cy="15" r="6"/><circle cx="23" cy="23" r="6"/></g></symbol>
 </defs></svg>
 <div id="win" hidden role="dialog" aria-label="Victory"><div id="conf" aria-hidden="true"></div><div>
@@ -209,8 +211,10 @@ const DEFAULTS={
   energyTime:30, chargeCast:5, chargeDamage:50, chargeSpeed:45, stun:1,
   overheadCast:3, overheadDamage:33, crouchSpeed:50,
   pillarsFirst:5, pillarsSecond:6, pillarsThird:24, // 24 is every pillar, so the third strike takes all that are left
-  pillarDelay:5, pillarDamage:33,
-  finalCast:5, finalGap:2, finalGrab:2, finalDamage:99, finalRun:32, buffTime:7, buffCast:3
+  pillarDelay:5, pillarDamage:33, pillarBossDamage:500, pillarBossStun:1.5,
+  autoArc:180, // he must be inside this many degrees in front of you for Auto Shot to fire
+ 
+  finalCast:5, finalGap:2, finalGrab:2, finalDamage:99, finalRun:32, buffTime:7, buffCast:3, buffSpeed:10
 };
 // percent health left when he does each strike
 const SWEEP_AT=[90,70,50], OVERHEAD_AT=[80,60,40];
@@ -219,7 +223,7 @@ const BUFF_REACH=2.5, LEAP_TIME=1.1, LEAP_HEIGHT=9, RISE_TIME=.9;
 const PILLAR_WIDTH=3, LANE_WIDTH=4, STUMP=2, FALL_TIME=.7;
 const ARENA=48, GRAVITY=19, JUMP=7.9, TURN=3.1, ARROW=45;
 const PLATFORMS=[[24,0],[-24,0],[0,24],[0,-24]].map(([x,z])=>({x,z,r:4,h:1.2}));
-const FIELDS=[['slowPercent','Slow strength %',0,95],['slowDuration','Slow lasts (s)',1,60],['slowCooldown','Slow cooldown (s)',0,60],['bossSpeedBonus','Chaser speed bonus %',0,300],['openingCast','Opening cast (s)',0,30],['bossHealth','Chaser health',100,1e6],['autoDamage','Auto Shot damage',1,1e5],['autoInterval','Auto Shot every (s)',.2,20],['sweepCast','Sweep cast (s)',.5,20],['sweepDamage','Sweep damage',0,1000],['meleeDamage','Melee damage',0,1000],['aimedDamage','Aimed Shot damage',1,1e5],['aimedCast','Aimed Shot cast (s)',.1,30],['aimedCooldown','Aimed Shot cooldown (s)',0,120],['interruptCooldown','Counter Shot cooldown (s)',0,120],['energyTime','Energy fills in (s)',1,600],['chargeCast','Charge cast (s)',.5,30],['chargeDamage','Charge damage',0,1000],['stun','Charge stun (s)',0,10],['overheadCast','Overhead cast (s)',.5,20],['overheadDamage','Overhead damage',0,1000],['crouchSpeed','Crouch speed %',0,100],['pillarsFirst','Pillars at 80%',0,24],['pillarsSecond','Pillars at 60%',0,24],['pillarsThird','Pillars at 40% (24 = all)',0,24],['pillarDelay','Pillars fall after (s)',.7,30],['pillarDamage','Pillar damage',0,1000],['finalCast','Final Blow cast (s)',.5,30],['finalGap','Pause between Final Blows (s)',.1,60],['finalGrab','Sword grab (s)',.1,30],['finalRun','Run to the middle (yards per s)',3,80],['finalDamage','Final Blow damage',0,1000],['buffTime','Buff lasts on the floor (s)',1,60],['buffCast','Buffed Aimed Shot cast (s)',.1,30]];
+const FIELDS=[['slowPercent','Slow strength %',0,95],['slowDuration','Slow lasts (s)',1,60],['slowCooldown','Slow cooldown (s)',0,60],['bossSpeedBonus','Chaser speed bonus %',0,300],['openingCast','Opening cast (s)',0,30],['bossHealth','Chaser health',100,1e6],['autoDamage','Auto Shot damage',1,1e5],['autoInterval','Auto Shot every (s)',.2,20],['sweepCast','Sweep cast (s)',.5,20],['sweepDamage','Sweep damage',0,1000],['meleeDamage','Melee damage',0,1000],['aimedDamage','Aimed Shot damage',1,1e5],['aimedCast','Aimed Shot cast (s)',.1,30],['aimedCooldown','Aimed Shot cooldown (s)',0,120],['interruptCooldown','Counter Shot cooldown (s)',0,120],['energyTime','Energy fills in (s)',1,600],['chargeCast','Charge cast (s)',.5,30],['chargeDamage','Charge damage',0,1000],['stun','Charge stun (s)',0,10],['overheadCast','Overhead cast (s)',.5,20],['overheadDamage','Overhead damage',0,1000],['crouchSpeed','Crouch speed %',0,100],['pillarsFirst','Pillars at 80%',0,24],['pillarsSecond','Pillars at 60%',0,24],['pillarsThird','Pillars at 40% (24 = all)',0,24],['pillarDelay','Pillars fall after (s)',.7,30],['pillarDamage','Pillar damage',0,1000],['pillarBossDamage','Pillar damage to him',0,1e5],['pillarBossStun','Pillar stuns him (s)',0,20],['autoArc','Auto Shot facing arc (degrees)',10,360],['finalCast','Final Blow cast (s)',.5,30],['finalGap','Pause between Final Blows (s)',.1,60],['finalGrab','Sword grab (s)',.1,30],['finalRun','Run to the middle (yards per s)',3,80],['finalDamage','Final Blow damage',0,1000],['buffTime','Buff lasts on the floor (s)',1,60],['buffCast','Powerful Shots: Aimed cast (s)',.1,30],['buffSpeed','Powerful Shots: speed bonus %',0,200]];
 const cfg={...DEFAULTS};
 try{const s=JSON.parse(localStorage.getItem('chaser-cfg')||'{}');
   if(!s.v){if(s.bossHealth===6000)delete s.bossHealth;if(s.sweepDamage===50)delete s.sweepDamage} // old defaults
@@ -242,7 +246,7 @@ const actionFor=(code,shift)=>(shift&&owner('Shift+'+code))||owner(code);
 const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function showBinds(){
   const two=(a,b)=>label(a)+', '+label(b);
-  $('keys').innerHTML=[[two('forward','back'),'Run, backpedal'],[two('strafeL','strafeR'),'Strafe left, right'],[two('turnL','turnR'),'Turn left, right'],['Right-drag','Turn your hunter'],['Left-drag','Look around, such as back at him while you run'],['Both buttons','Run forward'],[label('jump'),'Jump, for the sweep'],[label('crouch'),'Crouch on or off, for Overhead Strike'],[label('target')+' or click','Target'],[two('auto','slow'),'Auto Shot, Slow Shot'],[label('aimed'),'Aimed Shot: 5 second cast, stand still'],[label('kick'),'Counter Shot: interrupts Devastating Charge'],[label('restart'),'Restart the attempt'],['Esc','Pause and keybinds']].map(([a,b])=>`<dt>${esc(a)}</dt><dd>${b}</dd>`).join('');
+  $('keys').innerHTML=[[two('forward','back'),'Run, backpedal'],[two('strafeL','strafeR'),'Strafe left, right'],[two('turnL','turnR'),'Turn left, right'],['Right-drag','Turn your hunter'],['Left-drag','Look around, such as back at him while you run'],['Both buttons','Run forward'],[label('jump'),'Jump, for the sweep'],[label('crouch'),'Crouch on or off, for Overhead Strike'],[label('target')+' or click','Target'],[label('auto'),'Auto Shot: fires only while you face him'],[label('slow'),'Slow Shot'],[label('aimed'),'Aimed Shot: 5 second cast, stand still'],[label('kick'),'Counter Shot: interrupts Devastating Charge'],[label('restart'),'Restart the attempt'],['Esc','Pause and keybinds']].map(([a,b])=>`<dt>${esc(a)}</dt><dd>${b}</dd>`).join('');
   ['auto','slow','aimed','kick'].forEach((id,i)=>$('k'+(i+1)).textContent=binds[id][0]||binds[id][1]?label(id).replace('Shift + ','S-'):'');
   $('kj').textContent=label('jump');$('kc').textContent=label('crouch');
 }
@@ -306,6 +310,8 @@ const zone=flat(new THREE.CircleGeometry(ARENA,64),'#ff1f3a',.22),fill=flat(new 
 zone.position.y=.05;fill.position.y=.08;
 const arc=flat(new THREE.CircleGeometry(ARENA*1.6,24,0,1.1),'#fff0e0',.75);arc.position.y=.45;
 const tops=PLATFORMS.map(p=>{const m=flat(new THREE.CircleGeometry(p.r,24),'#8a2be2',.6);m.position.set(p.x,p.h+.08,p.z);return m});
+const stars=new THREE.Group();stars.position.y=6.4;stars.visible=false;boss.add(stars);
+for(let i=0;i<5;i++){const a=i/5*Math.PI*2;mesh(new THREE.OctahedronGeometry(.3),new THREE.MeshStandardMaterial({color:'#ffd24a',emissive:'#ffb300',emissiveIntensity:.9,flatShading:true}),Math.sin(a)*1.6,0,Math.cos(a)*1.6,stars)}
 const lockMat=new THREE.MeshBasicMaterial({color:'#ff5a00',transparent:true,opacity:.95,depthWrite:false,side:THREE.DoubleSide}),lock=new THREE.Group();lock.visible=false;scene.add(lock);
 {const r=new THREE.Mesh(new THREE.RingGeometry(1.5,1.85,40),lockMat);lock.add(r);for(let i=0;i<4;i++){const t=new THREE.Mesh(new THREE.PlaneGeometry(.35,1.3),lockMat),a=i*Math.PI/2;t.position.set(Math.sin(a)*2.1,Math.cos(a)*2.1,0);t.rotation.z=-a;lock.add(t)}lock.rotation.x=-Math.PI/2}
 const shock=flat(new THREE.RingGeometry(.86,1,64),'#fff0c8',.9);
@@ -322,15 +328,15 @@ function makeLane(p,lift,o){
 
 // Final Blow: a quarter of the arena that climbs over platforms; rows run from the middle outward
 const SLICE_ROWS=47;
-function makeSlice(lift,o){
-  const g=new THREE.RingGeometry(.01,ARENA,40,SLICE_ROWS,-Math.PI/4,Math.PI/2),m=new THREE.Mesh(g,laneMat(o)),v=g.attributes.position;
+function makeSlice(lift,o,from=-Math.PI/4,width=Math.PI/2,segs=40){
+  const g=new THREE.RingGeometry(.01,ARENA,segs,SLICE_ROWS,from,width),m=new THREE.Mesh(g,laneMat(o)),v=g.attributes.position;
   m.userData={lift,polar:Array.from({length:v.count},(_,i)=>[Math.hypot(v.getX(i),v.getY(i)),Math.atan2(v.getY(i),v.getX(i))])};
   m.material.color.set('#ff6a00');m.frustumCulled=false;m.visible=false;scene.add(m);return m;
 }
 function aimSlice(m,dir){
   const v=m.geometry.attributes.position;m.userData.polar.forEach(([r,a],i)=>{const x=Math.sin(a+dir)*r,z=Math.cos(a+dir)*r;v.setXYZ(i,x,ground(x,z)+m.userData.lift,z)});v.needsUpdate=true;
 }
-const slice=makeSlice(.16,.5),sliceFill=makeSlice(.2,.6);
+const slice=makeSlice(.16,.2),EDGE=.016,edges=[makeSlice(.24,.95,-Math.PI/4,EDGE,1),makeSlice(.24,.95,Math.PI/4-EDGE,EDGE,1)],sliceFill=makeSlice(.2,.6);
 // the pickup it leaves behind
 const gold=new THREE.MeshStandardMaterial({color:'#ffd24a',emissive:'#ffae00',emissiveIntensity:.8,flatShading:true});
 const pickup=new THREE.Group();pickup.visible=false;scene.add(pickup);
@@ -347,27 +353,31 @@ const keys={};let paused=false,tapJump=false;
 const held=id=>{const sh=keys.ShiftLeft||keys.ShiftRight;return binds[id].some(b=>b&&(b.startsWith('Shift+')?sh&&keys[b.slice(6)]:keys[b]&&(!sh||!owner('Shift+'+b))))};
 function reset(){
   P={x:0,z:-32,y:0,vy:0,yaw:0,hp:cfg.playerHealth,air:false,vx:0,vz:0,walk:0,shot:0,aim:0,aiming:false,stun:0,duck:false,free:false};
-  B={x:0,z:0,y:0,yaw:Math.PI,hp:cfg.bossHealth,max:cfg.bossHealth,state:'idle',cast:0,castMax:1,slow:0,swing:.4,queue:[],energy:0,final:false,gap:0,grab:0,leap:0,dir:0,walk:0,atk:0};
+  B={x:0,z:0,y:0,yaw:Math.PI,hp:cfg.bossHealth,max:cfg.bossHealth,state:'idle',cast:0,castMax:1,slow:0,swing:.4,queue:[],energy:0,final:false,stun:0,gap:0,grab:0,leap:0,dir:0,walk:0,atk:0};
   arrows.forEach(a=>scene.remove(a.m));arrows=[];
-  stats={t:0,slowT:0,chaseT:0,dodged:0,hit:0,ducked:0,over:0,kicked:0,charged:0,pillar:0,blows:0,blowHit:0,taken:0,jumps:0,crouch:0,auto:0,aimed:0,slow:0,wasted:0,buffLeft:0,custom:FIELDS.some(([k])=>cfg[k]!==DEFAULTS[k])};
+  stats={t:0,slowT:0,chaseT:0,dodged:0,hit:0,ducked:0,over:0,kicked:0,charged:0,pillar:0,crushed:0,blows:0,blowHit:0,taken:0,jumps:0,crouch:0,auto:0,aimed:0,slow:0,wasted:0,buffLeft:0,custom:FIELDS.some(([k])=>cfg[k]!==DEFAULTS[k])};
   pillars.forEach(resetPillar);buff=null;finalFx=shockT=0;
   target=auto=false;autoT=slowCd=kickCd=aimCd=shake=sweepFx=0;camOff=0;$('fct').textContent='';say('');
 }
 function dropLanes(p){for(const m of p.lanes||[]){scene.remove(m);m.geometry.dispose();m.material.dispose()}p.lanes=[]}
 function resetPillar(p){dropLanes(p);p.state='up';p.t=0;p.regrow=false;p.top.scale.y=1;p.top.visible=true;p.top.position.set(p.x,STUMP,p.z);p.top.rotation.set(0,p.a+Math.PI,0)}
-// cut the pillars nearest the player: the closest aims at them, the rest fall straight in
-function raisePillar(p){resetPillar(p);p.state='rise';p.top.scale.y=.01}
-// every missing pillar rises; one that is still falling comes back once it has sunk
-function raisePillars(){for(const p of pillars){if(p.state==='gone')raisePillar(p);else if(p.state==='cut'||p.state==='down')p.regrow=true}}
+// One pillar always falls by the player: the closest, aimed at them. The rest are random but spread out:
+// each pick takes the best-spaced of a few random candidates. They fall in random directions, always into the arena.
+const LEAN=.9;
 function cutPillars(n){
-  const near=pillars.filter(p=>p.state==='up'||p.state==='rise').sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z)).slice(0,Math.round(n));
+  const left=pillars.filter(p=>p.state==='up'||p.state==='rise').sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z));
+  const near=left.splice(0,n>0?1:0),space=p=>Math.min(...near.map(q=>Math.hypot(p.x-q.x,p.z-q.z)));
+  while(near.length<Math.round(n)&&left.length){
+    let best=null;for(let i=0;i<4;i++){const p=left[Math.floor(Math.random()*left.length)];if(!best||space(p)>space(best))best=p}
+    near.push(best);left.splice(left.indexOf(best),1);
+  }
   const volley={hit:false};
   near.forEach((p,i)=>{
-    const inward=p.a+Math.PI;let d=i?0:Math.atan2(P.x-p.x,P.z-p.z)-inward;d=Math.atan2(Math.sin(d),Math.cos(d));
-    p.dir=inward+Math.max(-.6,Math.min(.6,d));p.state='cut';p.t=0;p.volley=volley;p.top.scale.y=1;p.top.rotation.y=p.dir;p.lanes=[makeLane(p,.1,.4),makeLane(p,.14,.5)];
+    const inward=p.a+Math.PI;let d=i?(Math.random()*2-1)*LEAN:Math.atan2(P.x-p.x,P.z-p.z)-inward;d=Math.atan2(Math.sin(d),Math.cos(d));
+    p.dir=inward+Math.max(-LEAN,Math.min(LEAN,d));p.state='cut';p.t=0;p.volley=volley;p.top.scale.y=1;p.top.rotation.y=p.dir;p.lanes=[makeLane(p,.1,.4),makeLane(p,.14,.5)];
   });
 }
-const inLane=p=>{const x=P.x-p.x,z=P.z-p.z,s=Math.sin(p.dir),c=Math.cos(p.dir),along=x*s+z*c,across=x*c-z*s;return along>0&&along<p.len&&Math.abs(across)<LANE_WIDTH/2};
+const inLane=(p,q=P,extra=0)=>{const x=q.x-p.x,z=q.z-p.z,s=Math.sin(p.dir),c=Math.cos(p.dir),along=x*s+z*c,across=x*c-z*s;return along>0&&along<p.len+extra&&Math.abs(across)<LANE_WIDTH/2+extra};
 function stepPillars(dt){
   for(const p of pillars){
     if(p.state==='up'||p.state==='gone')continue;
@@ -375,6 +385,7 @@ function stepPillars(dt){
     if(p.state==='cut'&&p.t>=cfg.pillarDelay){
       p.state='down';p.t=0;dropLanes(p);shake=Math.max(shake,.3);
       if(running&&!p.volley.hit&&inLane(p)){p.volley.hit=true;stats.pillar++;hurt(cfg.pillarDamage,'Pillar')}
+      if(running&&B.state!=='leap'&&B.state!=='dead'&&inLane(p,B,1))crushBoss();
     }else if(p.state==='down'&&p.t>2.2){if(p.regrow)raisePillar(p);else p.state='gone'}
     else if(p.state==='rise'&&p.t>=RISE_TIME){p.state='up';p.top.scale.y=1}
   }
@@ -390,9 +401,10 @@ const BADGES=[
   ['nodmg','Untouchable','Take no damage','b-shield',GOLD,'',()=>stats.taken===0],
   ['onehp','By a Thread','Win with 1 health left','b-heart',RED,'1',()=>P.hp===1],
   ['nomiss','Not On My Watch','Miss no interrupts','i-kick',GOLD,'',()=>stats.kicked>0&&missed()===0],
-  ['buff','Empowered','Grab the gold buff','b-gem',GOLD,'',()=>P.free],
-  ['nobuff','Who Needs It','Win without the gold buff','b-gem',SILVER,'0',()=>!P.free],
-  ['buzzer','Buzzer Beater','Grab the buff with under 2 seconds left','b-gem',RED,'<2',()=>stats.buffLeft>0&&stats.buffLeft<2],
+  ['buff','Empowered','Grab Powerful Shots','b-gem',GOLD,'',()=>P.free],
+  ['nobuff','Who Needs It','Win without Powerful Shots','b-gem',SILVER,'0',()=>!P.free],
+  ['brave','Nerves of Steel','Land the kill while standing in Final Blow','b-slice',GOLD,'',()=>!!stats.brave],
+  ['buzzer','Buzzer Beater','Grab Powerful Shots with under 2 seconds left','b-gem',RED,'<2',()=>stats.buffLeft>0&&stats.buffLeft<2],
   ['aim10','Marksman','10+ Aimed Shots','i-aimed',BRONZE,'10+',()=>stats.aimed>=10],
   ['aim13','Sharpshooter','13+ Aimed Shots','i-aimed',SILVER,'13+',()=>stats.aimed>=13],
   ['aim16','Sniper','16+ Aimed Shots','i-aimed',GOLD,'16+',()=>stats.aimed>=16],
@@ -404,6 +416,7 @@ const BADGES=[
   ['crouch','Crab Walk','Spend 60+ seconds crouching','i-crouch',SILVER,'60s',()=>stats.crouch>=60],
   ['slow','Ball and Chain','Keep him slowed for 95% of the chase','b-chain',SILVER,'95%',()=>slowedPct()>=95],
   ['pillar','Timber!','Never get hit by a pillar','b-pillar',SILVER,'',()=>stats.pillar===0],
+  ['crush','Friendly Fire','Drop a pillar on the Chaser','b-pillar',GOLD,'',()=>stats.crushed>0],
   ['fast4','Quick Work','Win in under 4 minutes','b-clock',SILVER,'4:00',()=>stats.t<240],
   ['fast330','Speed Runner','Win in under 3:30','b-clock',GOLD,'3:30',()=>stats.t<210],
   ['long','The Long Way','Win a fight of 8+ minutes','b-clock',BRONZE,'8:00',()=>stats.t>=480],
@@ -416,7 +429,7 @@ function drawBadges(now,fresh){
   $('wb').innerHTML=list.map(([id,name,desc,icon,color,num],i)=>{const n=now.includes(id),h=n||record.badges.includes(id);
     return `<div class="badge${h?' have':''}${n?' now':''}" style="--c:${color};animation-delay:${i*70}ms"><div class="hex"><span><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#${icon}"/></svg></span>${num?`<i>${esc(num)}</i>`:''}</div><div><b>${name}${fresh.includes(id)?'<em>New</em>':''}</b>${esc(desc)}${h?'':' (locked)'}</div></div>`}).join('');
 }
-const sheet=()=>[['Damage taken',stats.taken],['Interrupts',stats.kicked+missed()],['Hit',stats.kicked,1],['Missed',missed(),1],['Jumps',stats.jumps],['Time crouching',clockText(stats.crouch)],['Aimed Shots',stats.aimed],['Auto Shots',stats.auto],['Slow Shots',stats.slow],['Time slowed',Math.round(slowedPct())+'%'],['Sweeps dodged',stats.dodged+' of '+(stats.dodged+stats.hit)],['Overheads ducked',stats.ducked+' of '+stats.over],['Final Blows dodged',(stats.blows-stats.blowHit)+' of '+stats.blows]].map(([a,b,sub])=>`<dt${sub?' class="sub"':''}>${a}</dt><dd${sub?' class="sub"':''}>${b}</dd>`).join('');
+const sheet=()=>[['Damage taken',stats.taken],['Interrupts',stats.kicked+missed()],['Hit',stats.kicked,1],['Missed',missed(),1],['Jumps',stats.jumps],['Time crouching',clockText(stats.crouch)],['Aimed Shots',stats.aimed],['Auto Shots',stats.auto],['Slow Shots',stats.slow],['Time slowed',Math.round(slowedPct())+'%'],['Sweeps dodged',stats.dodged+' of '+(stats.dodged+stats.hit)],['Overheads ducked',stats.ducked+' of '+stats.over],['Pillars dropped on him',stats.crushed],['Final Blows dodged',(stats.blows-stats.blowHit)+' of '+stats.blows]].map(([a,b,sub])=>`<dt${sub?' class="sub"':''}>${a}</dt><dd${sub?' class="sub"':''}>${b}</dd>`).join('');
 function confetti(){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   const c=['#ffd24a','#ff4f5e','#5fd6c8','#b77bf2','#fff4e2'];
@@ -490,9 +503,13 @@ function land(a){
   if(B.state==='dead')return;
   if(B.state==='idle')beginCast('opening',cfg.openingCast);
   if(a.kind==='slow'){B.slow=cfg.slowDuration;fct('Slowed',B.x,B.y+5,B.z,'#5fd6c8');return}
-  const dmg=a.kind==='aimed'?cfg.aimedDamage:cfg.autoDamage,before=(1-B.hp/B.max)*100+1e-6;
-  B.hp=Math.max(0,B.hp-dmg);fct(dmg,B.x,B.y+5,B.z,a.kind==='aimed'?'#ffc53d':'#fff2b0');
-  if(B.hp<=0){B.state='dead';finish(true);return}
+  const dmg=a.kind==='aimed'?cfg.aimedDamage:cfg.autoDamage;
+  damageBoss(dmg,a.kind==='aimed'?'#ffc53d':'#fff2b0');
+}
+function damageBoss(dmg,color){
+  const before=(1-B.hp/B.max)*100+1e-6;
+  B.hp=Math.max(0,B.hp-dmg);fct(dmg,B.x,B.y+5,B.z,color);
+  if(B.hp<=0){stats.brave=B.state==='finalblow'&&inSlice();B.state='dead';finish(true);return}
   const after=(1-B.hp/B.max)*100+1e-6,due=[...SWEEP_AT.map(h=>[100-h,'sweep']),...OVERHEAD_AT.map(h=>[100-h,'overhead'])];
   if(100-after<=FINAL_AT&&!B.final){B.final=true;B.gap=cfg.finalGap}
   B.queue.push(...due.filter(([p])=>p>before&&p<=after).sort((a,b)=>a[0]-b[0]).map(d=>d[1]));
@@ -502,6 +519,11 @@ function sweepLands(){
   sweepFx=.35;fxHigh=false;
   if(P.y>cfg.sweepHeight){stats.dodged++;fct('Dodged',P.x,P.y+2.6,P.z,'#5fd6c8')}
   else{stats.hit++;hurt(cfg.sweepDamage,'Sweep')}
+}
+// A pillar lands on him. The stun cancels Devastating Charge; his other casts only pause, so no mechanic gets skipped.
+function crushBoss(){
+  stats.crushed++;B.stun=cfg.pillarBossStun;if(B.state==='devastating'||B.state==='charge')B.state='chase';
+  fct('Dizzy!',B.x,B.y+6.5,B.z,'#ffd24a');damageBoss(cfg.pillarBossDamage,'#ff9a4a');
 }
 function overheadLands(){
   sweepFx=.35;fxHigh=true;cutPillars([cfg.pillarsFirst,cfg.pillarsSecond,cfg.pillarsThird][Math.min(2,stats.over)]);stats.over++;
@@ -518,7 +540,7 @@ function finalLands(){
 }
 function stepBuff(dt){
   if(!buff)return;buff.t-=dt;
-  if(Math.hypot(P.x-buff.x,P.z-buff.z)<BUFF_REACH){stats.buffLeft=stats.buffLeft||buff.t;buff=null;P.free=true;aimCd=0;say('Aimed Shot empowered');fct('Empowered!',P.x,P.y+2.8,P.z,'#ffd24a')}
+  if(Math.hypot(P.x-buff.x,P.z-buff.z)<BUFF_REACH){stats.buffLeft=stats.buffLeft||buff.t;buff=null;P.free=true;aimCd=0;say('You feel faster');fct('Powerful Shots!',P.x,P.y+2.8,P.z,'#ffd24a')}
   else if(buff.t<=0)buff=null;
 }
 // dash to the middle, then repeat: pause, draw the sword while tracking you, lock on, cast
@@ -529,14 +551,15 @@ function stepFinal(dt){
   if(B.gap>0){B.state='hold';B.gap-=dt;B.grab=0}
   else{
     B.state='grab';B.grab+=dt;
-    if(B.grab>=cfg.finalGrab){B.dir=Math.atan2(P.x,P.z);B.yaw=B.dir;aimSlice(slice,B.dir);aimSlice(sliceFill,B.dir);fct('Locked on',P.x,P.y+2.8,P.z,'#ff8a3a');beginCast('finalblow',cfg.finalCast);return}
+    if(B.grab>=cfg.finalGrab){B.dir=Math.atan2(P.x,P.z);B.yaw=B.dir;aimSlice(slice,B.dir);aimSlice(sliceFill,B.dir);edges.forEach(e=>aimSlice(e,B.dir));fct('Locked on',P.x,P.y+2.8,P.z,'#ff8a3a');beginCast('finalblow',cfg.finalCast);return}
   }
   B.energy=Math.min(100,(cfg.finalGap-Math.max(0,B.gap)+B.grab)/(cfg.finalGap+cfg.finalGrab)*100);
 }
 const isCast=()=>['opening','sweep','overhead','devastating','finalblow'].includes(B.state);
 function stepBoss(dt){
   if(B.state==='idle'||B.state==='dead')return;
-  stats.t+=dt;B.slow=Math.max(0,B.slow-dt);B.atk=Math.max(0,B.atk-dt);
+  stats.t+=dt;if(B.stun>0){B.stun-=dt;B.slow=Math.max(0,B.slow-dt);return}
+  B.slow=Math.max(0,B.slow-dt);B.atk=Math.max(0,B.atk-dt);
   const want=B.state==='finalblow'?B.dir:B.state==='run'?Math.atan2(-B.x,-B.z):Math.atan2(P.x-B.x,P.z-B.z);let d=want-B.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));B.yaw+=d*Math.min(1,dt*8);
   if(!B.final&&B.state!=='opening'&&B.state!=='devastating'&&B.state!=='charge'&&B.state!=='leap')B.energy=Math.min(100,B.energy+dt*100/cfg.energyTime);
   if(isCast()){
@@ -562,6 +585,7 @@ function stepBoss(dt){
   B.y+=(ground(B.x,B.z)-B.y)*Math.min(1,dt*10);
   if(dist()<cfg.meleeRange){B.swing-=dt;if(B.swing<=0){B.swing=cfg.meleeInterval;B.atk=.3;hurt(cfg.meleeDamage,'Melee')}}else B.swing=Math.max(B.swing-dt,.4);
 }
+const facing=()=>Math.cos(Math.atan2(B.x-P.x,B.z-P.z)-P.yaw)>=Math.cos(Math.min(180,cfg.autoArc/2)*Math.PI/180)-1e-9;
 function stepPlayer(dt){
   const both=mouse.l&&mouse.r,wantJump=held('jump')||tapJump;tapJump=false;
   const on=id=>held(id)?1:0,canTurn=P.stun<=0;
@@ -571,7 +595,7 @@ function stepPlayer(dt){
   if(P.duck)stats.crouch+=dt;
   P.stun=Math.max(0,P.stun-dt);if(P.stun>0)f=s=0;
   if(P.duck&&wantJump&&!P.air&&P.stun<=0)P.duck=false; // jumping stands you up
-  const n=Math.hypot(f,s)||1,sp=(f<0?cfg.backSpeed:cfg.runSpeed)*(P.duck?cfg.crouchSpeed/100:1),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
+  const n=Math.hypot(f,s)||1,sp=(f<0?cfg.backSpeed:cfg.runSpeed)*(P.duck?cfg.crouchSpeed/100:1)*(P.free?1+cfg.buffSpeed/100:1),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
   const ix=(sy*f-cy*s)/n*sp,iz=(cy*f+sy*s)/n*sp;
   if(!P.air){P.vx=ix;P.vz=iz;if(wantJump&&P.stun<=0){P.vy=JUMP;P.air=true;stats.jumps++}}
   else if(Math.hypot(P.vx,P.vz)<.1&&(f||s)){P.vx=ix*.5;P.vz=iz*.5}
@@ -588,7 +612,7 @@ function stepPlayer(dt){
     if(P.moving||P.air)stopAim('Aimed Shot cancelled');
     else if((P.aim+=dt)>=aimCast()){P.aiming=false;aimCd=P.free?0:cfg.aimedCooldown;shoot('aimed');auto=true;autoT=Math.max(autoT,.5)}
   }
-  if(auto&&target&&autoT<=0&&!P.aiming&&P.stun<=0){if(dist()<=cfg.shotRange){autoT=cfg.autoInterval;shoot('auto')}else if(msgT<=0)say('Out of range')}
+  if(auto&&target&&autoT<=0&&!P.aiming&&P.stun<=0&&facing()){if(dist()<=cfg.shotRange){autoT=cfg.autoInterval;shoot('auto')}else if(msgT<=0)say('Out of range')}
 }
 function stepArrows(dt){
   for(const a of arrows){const p=a.m.position;v3.set(B.x,B.y+3,B.z);a.m.lookAt(v3);const d=p.distanceTo(v3),m=ARROW*dt;if(d<=m+1){a.done=true;scene.remove(a.m);land(a)}else p.lerp(v3,m/d)}
@@ -723,6 +747,8 @@ function draw(dt){
   if(finalFx>0){ba[0].rotation.x=ba[1].rotation.x=-1.1;body.rotation.x=.5}
   if(B.state==='overhead'){ba[1].rotation.z=2.5;body.rotation.y=-k*1.2}
   if(sweepFx>0&&fxHigh)ba[1].rotation.z=1.75;
+  const dizzy=B.stun>0&&B.state!=='dead';stars.visible=dizzy;
+  if(dizzy){stars.rotation.y=time*5;stars.position.y=6.4+Math.sin(time*6)*.15;body.rotation.z=Math.sin(time*7)*.22;body.rotation.x=.16+Math.cos(time*7)*.14;ba[0].rotation.x=Math.sin(time*7+1)*.35;ba[1].rotation.x=Math.sin(time*7+2.4)*.35;ba[0].rotation.z=-.25;ba[1].rotation.z=.25;bl[0].rotation.x=.1;bl[1].rotation.x=-.1}
   if(B.state==='dead'){boss.rotation.x=-Math.PI/2;boss.position.y=1.2}else boss.rotation.x=0;
   blade.visible=B.state==='sweep'||B.state==='overhead'||B.state==='finalblow'||gr>=.5||sweepFx>0||finalFx>0;backSword.visible=!blade.visible;
   lock.visible=gr>0&&running;if(gr>0){lock.position.set(P.x,P.y+.14,P.z);lock.scale.setScalar(2.4-1.4*gr);lock.rotation.z=(1-gr)*3}
@@ -734,8 +760,8 @@ function draw(dt){
   zone.material.color.set(high?'#8a2be2':'#ff1f3a');fill.material.color.copy(zone.material.color);tops.forEach(t=>t.visible=high&&running);fill.scale.setScalar(Math.max(.001,k));
   arc.visible=sweepFx>0;arc.position.y=fxHigh?2.1:.45;arc.position.x=B.x;arc.position.z=B.z;arc.rotation.z=-(1-sweepFx/.35)*Math.PI*2;
   const blow=B.state==='finalblow'&&running;
-  slice.visible=blow;sliceFill.visible=blow||finalFx>0;
-  sliceFill.geometry.setDrawRange(0,finalFx>0?Infinity:Math.ceil(k*SLICE_ROWS)*240);sliceFill.material.color.set(finalFx>0?'#fff0c0':'#ff6a00');sliceFill.material.opacity=finalFx>0?finalFx*2:.6;
+  slice.visible=blow;edges.forEach(e=>e.visible=blow);sliceFill.visible=blow||finalFx>0;
+  sliceFill.geometry.setDrawRange(0,finalFx>0?Infinity:Math.ceil(k*SLICE_ROWS)*240);sliceFill.material.color.set(finalFx>0?'#fff0c0':'#ff6a00');sliceFill.material.opacity=finalFx>0?finalFx*2:.75;
   pickup.visible=!!buff&&(buff.t>2||Math.sin(time*22)>-.3);
   if(buff){pickup.position.set(buff.x,0,buff.z);gem.rotation.y=time*2.5;gem.position.y=2+Math.sin(time*4)*.3;timerRing.scale.setScalar(Math.max(.05,buff.t/cfg.buffTime))}
   const a=P.yaw+camOff,cp=Math.cos(pitch),tx=P.x,ty=P.y+1.9,tz=P.z,sh=shake>0?shake*.5:0;
@@ -775,7 +801,7 @@ function draw(dt){
   $('mj').classList.toggle('on',P.air);$('mc').classList.toggle('on',P.duck);
   $('pcast').hidden=!P.aiming||!running;if(P.aiming){$('pcb').style.transform=`scaleX(${Math.min(1,P.aim/aimCast())})`;set('pct','Aimed Shot '+Math.max(0,aimCast()-P.aim).toFixed(1)+'s')}
   $('a3').classList.toggle('on',P.aiming);$('a3').classList.toggle('free',P.free);$('pbuff').hidden=!P.free;clock('adi',cfg.aimedCooldown?aimCd/cfg.aimedCooldown:0);set('adt',aimCd>0?String(Math.ceil(aimCd)):'');clock('kdi',cfg.interruptCooldown?kickCd/cfg.interruptCooldown:0);set('kdt',kickCd>0?String(Math.ceil(kickCd)):'');
-  $('a1').classList.toggle('on',auto);clock('cdi',cfg.slowCooldown?slowCd/cfg.slowCooldown:0);set('cdt',slowCd>0?String(Math.ceil(slowCd)):'');
+  $('a1').classList.toggle('on',auto);$('a1').classList.toggle('away',auto&&!facing());clock('cdi',cfg.slowCooldown?slowCd/cfg.slowCooldown:0);set('cdt',slowCd>0?String(Math.ceil(slowCd)):'');
 }
 function step(dt){stepPlayer(dt);if(running)stepArrows(dt);if(running)stepBoss(dt);if(running)stepPillars(dt);if(running)stepBuff(dt)}
 let last=performance.now();
