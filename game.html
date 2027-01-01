@@ -148,25 +148,27 @@ const DEFAULTS={
   playerHealth:100, runSpeed:7, backSpeed:4.5,
   autoDamage:100, autoInterval:2, shotRange:40,
   slowPercent:50, slowDuration:10, slowCooldown:5,
-  bossHealth:12000, bossSpeedBonus:30, openingCast:5,
+  bossHealth:20000, bossSpeedBonus:30, openingCast:5,
   meleeDamage:35, meleeInterval:1.5, meleeRange:3.5,
-  sweepEveryPercent:10, sweepCast:3, sweepDamage:33, sweepHeight:0.5,
-  aimedDamage:500, aimedCast:5, aimedCooldown:15,
+  sweepCast:3, sweepDamage:33, sweepHeight:0.5,
+  aimedDamage:900, aimedCast:5, aimedCooldown:15,
   interruptCooldown:20,
   energyTime:30, chargeCast:5, chargeDamage:50, chargeSpeed:45, stun:1,
   overheadCast:3, overheadDamage:33, crouchSpeed:50,
   pillarsFirst:5, pillarsSecond:24, // 24 is every pillar, so the second strike takes all that are left
   pillarDelay:5, pillarDamage:33
 };
-const OVERHEAD_AT=[66,33]; // percent health left
+// percent health left when he does each strike
+const SWEEP_AT=[90,80,70,50,40,20,10], OVERHEAD_AT=[60,30];
 const PILLAR_WIDTH=3, LANE_WIDTH=4, STUMP=2, FALL_TIME=.7;
 const ARENA=48, GRAVITY=19, JUMP=7.9, TURN=3.1, ARROW=45;
 const PLATFORMS=[[24,0],[-24,0],[0,24],[0,-24]].map(([x,z])=>({x,z,r:4,h:1.2}));
-const FIELDS=[['slowPercent','Slow strength %',0,95],['slowDuration','Slow lasts (s)',1,60],['slowCooldown','Slow cooldown (s)',0,60],['bossSpeedBonus','Chaser speed bonus %',0,300],['openingCast','Opening cast (s)',0,30],['bossHealth','Chaser health',100,1e6],['autoDamage','Auto Shot damage',1,1e5],['autoInterval','Auto Shot every (s)',.2,20],['sweepEveryPercent','Sweep every % lost',2,100],['sweepCast','Sweep cast (s)',.5,20],['sweepDamage','Sweep damage',0,1000],['meleeDamage','Melee damage',0,1000],['aimedDamage','Aimed Shot damage',1,1e5],['aimedCast','Aimed Shot cast (s)',.1,30],['aimedCooldown','Aimed Shot cooldown (s)',0,120],['interruptCooldown','Counter Shot cooldown (s)',0,120],['energyTime','Energy fills in (s)',1,600],['chargeCast','Charge cast (s)',.5,30],['chargeDamage','Charge damage',0,1000],['stun','Charge stun (s)',0,10],['overheadCast','Overhead cast (s)',.5,20],['overheadDamage','Overhead damage',0,1000],['crouchSpeed','Crouch speed %',0,100],['pillarsFirst','Pillars at 66%',0,24],['pillarsSecond','Pillars at 33% (24 = all left)',0,24],['pillarDelay','Pillars fall after (s)',.7,30],['pillarDamage','Pillar damage',0,1000]];
+const FIELDS=[['slowPercent','Slow strength %',0,95],['slowDuration','Slow lasts (s)',1,60],['slowCooldown','Slow cooldown (s)',0,60],['bossSpeedBonus','Chaser speed bonus %',0,300],['openingCast','Opening cast (s)',0,30],['bossHealth','Chaser health',100,1e6],['autoDamage','Auto Shot damage',1,1e5],['autoInterval','Auto Shot every (s)',.2,20],['sweepCast','Sweep cast (s)',.5,20],['sweepDamage','Sweep damage',0,1000],['meleeDamage','Melee damage',0,1000],['aimedDamage','Aimed Shot damage',1,1e5],['aimedCast','Aimed Shot cast (s)',.1,30],['aimedCooldown','Aimed Shot cooldown (s)',0,120],['interruptCooldown','Counter Shot cooldown (s)',0,120],['energyTime','Energy fills in (s)',1,600],['chargeCast','Charge cast (s)',.5,30],['chargeDamage','Charge damage',0,1000],['stun','Charge stun (s)',0,10],['overheadCast','Overhead cast (s)',.5,20],['overheadDamage','Overhead damage',0,1000],['crouchSpeed','Crouch speed %',0,100],['pillarsFirst','Pillars at 60%',0,24],['pillarsSecond','Pillars at 30% (24 = all left)',0,24],['pillarDelay','Pillars fall after (s)',.7,30],['pillarDamage','Pillar damage',0,1000]];
 const cfg={...DEFAULTS};
 try{const s=JSON.parse(localStorage.getItem('chaser-cfg')||'{}');
   if(!s.v){if(s.bossHealth===6000)delete s.bossHealth;if(s.sweepDamage===50)delete s.sweepDamage} // old defaults
   if(!(s.v>=3)){if(s.pillarsFirst===3)delete s.pillarsFirst;if(s.pillarsSecond===5)delete s.pillarsSecond}
+  if(!(s.v>=4)){if(s.bossHealth===12000)delete s.bossHealth;if(s.aimedDamage===500)delete s.aimedDamage}
   for(const [k,,a,b] of FIELDS)if(Number.isFinite(s[k]))cfg[k]=Math.min(b,Math.max(a,s[k]))}catch(e){}
 
 /* ===== Keybinds. Two slots per action; a bind is a key code, optionally with Shift. ===== */
@@ -208,7 +210,7 @@ for(const r of [11,23,36]){const o=mesh(new THREE.RingGeometry(r,r+.35,64),dark,
 // border pillars: a stump, plus a top that the overhead strike can cut loose
 const pillars=[];
 for(let i=0;i<24;i++){
-  const a=i/24*Math.PI*2,x=Math.sin(a)*(ARENA+1),z=Math.cos(a)*(ARENA+1),len=31+i*7%5*1.2,m=mat(i%3?'#b97a55':'#8f5340');
+  const a=i/24*Math.PI*2,x=Math.sin(a)*(ARENA+1),z=Math.cos(a)*(ARENA+1),len=35+i*7%5*1.2,m=mat(i%3?'#b97a55':'#8f5340');
   mesh(box(PILLAR_WIDTH,STUMP,PILLAR_WIDTH),m,x,STUMP/2,z).rotation.y=a;
   const top=new THREE.Group();top.rotation.order='YXZ';scene.add(top);
   const shaft=mesh(box(PILLAR_WIDTH-.2,len,PILLAR_WIDTH-.2),m,0,len/2,0,top);mesh(box(PILLAR_WIDTH+.5,1,PILLAR_WIDTH+.5),m,0,len-.5,0,top);
@@ -348,8 +350,7 @@ function land(a){
   const dmg=a.kind==='aimed'?cfg.aimedDamage:cfg.autoDamage,before=(1-B.hp/B.max)*100+1e-6;
   B.hp=Math.max(0,B.hp-dmg);fct(dmg,B.x,B.y+5,B.z,a.kind==='aimed'?'#ffc53d':'#fff2b0');
   if(B.hp<=0){B.state='dead';finish(true);return}
-  const after=(1-B.hp/B.max)*100+1e-6,due=OVERHEAD_AT.map(h=>[100-h,'overhead']);
-  for(let p=cfg.sweepEveryPercent;p<100;p+=cfg.sweepEveryPercent)due.push([p,'sweep']);
+  const after=(1-B.hp/B.max)*100+1e-6,due=[...SWEEP_AT.map(h=>[100-h,'sweep']),...OVERHEAD_AT.map(h=>[100-h,'overhead'])];
   B.queue.push(...due.filter(([p])=>p>before&&p<=after).sort((a,b)=>a[0]-b[0]).map(d=>d[1]));
 }
 function hurt(n,why){P.hp=Math.max(0,P.hp-n);shake=.35;$('hurt').animate([{opacity:.9},{opacity:0}],450);fct('-'+n+' '+why,P.x,P.y+2.6,P.z,'#ff8b94');if(P.hp<=0&&running)finish(false)}
@@ -504,7 +505,7 @@ $('a1').onclick=e=>{autoShot();e.currentTarget.blur()};$('a2').onclick=e=>{slowS
 
 /* ===== Tuning panel ===== */
 const drawTune=()=>{$('tf2').innerHTML=FIELDS.map(([k,l,a,b])=>`<label for="t-${k}">${l}<input id="t-${k}" type="number" step="any" min="${a}" max="${b}" value="${cfg[k]}"></label>`).join('')};drawTune();
-const save=()=>{try{localStorage.setItem('chaser-cfg',JSON.stringify({...cfg,v:3}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('chaser-cfg',JSON.stringify({...cfg,v:4}))}catch(e){}};
 $('tf2').onsubmit=e=>e.preventDefault();
 $('tf2').onchange=e=>{const k=e.target.id.slice(2),f=FIELDS.find(x=>x[0]===k),n=parseFloat(e.target.value);if(Number.isFinite(n))cfg[k]=Math.min(f[3],Math.max(f[2],n));e.target.value=cfg[k];save()};
 $('tbtn').onclick=e=>{const b=$('tbox');b.hidden=!b.hidden;e.currentTarget.setAttribute('aria-expanded',!b.hidden);e.currentTarget.blur()};
