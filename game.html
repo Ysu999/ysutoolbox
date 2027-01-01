@@ -51,7 +51,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 #bep b{line-height:22px;font-size:14px;white-space:nowrap;text-shadow:0 0 3px #3a0d00,0 1px 2px #000}
 #bep.hot{box-shadow:0 0 10px 2px #ff9a2e99}#bep.full{animation:throb .5s ease-in-out infinite alternate}
 @keyframes flow{to{background-position:-200% 0}}@keyframes throb{from{box-shadow:0 0 6px 2px #ff9a2e}to{box-shadow:0 0 18px 6px #ff4f2e}}
-#cast.plain strong{display:none}#cast.high i{background:#8a2be2}#cast.blow i{background:#e85f00}
+#cast.plain strong{display:none}#cast.high i{background:#8a2be2}
 #cast.kick i{background:#2fd6c3;opacity:.62}#cast.kick .bar{border-color:#fff;outline:3px solid #2fd6c3;animation:blink .45s ease-in-out infinite alternate}@keyframes blink{from{opacity:1;outline-color:#2fd6c3}to{opacity:.5;outline-color:#ffffff}}
 #msg{position:fixed;left:50%;bottom:184px;translate:-50%;font-weight:700;font-size:18px;color:#ffd9d9;text-shadow:0 2px 3px #000;pointer-events:none}
 .hud{position:fixed;left:50%;bottom:16px;translate:-50%;display:flex;align-items:center;gap:30px}
@@ -60,6 +60,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .ic{position:relative;width:74px;height:74px;border-radius:7px;overflow:hidden;box-shadow:0 0 0 2px #180a17,inset 0 0 0 2px #fff3}
 .ic svg{width:100%;height:100%;display:block}
 .ic kbd{position:absolute;top:3px;left:5px;font:800 16px "Alegreya Sans",sans-serif;text-shadow:0 0 3px #000,0 1px 2px #000}
+.ic u{position:absolute;z-index:1;right:3px;bottom:3px;min-width:27px;height:27px;padding:0 6px;border-radius:14px;background:#ffd24a;color:#2b1228;font:800 20px/27px "Alegreya Sans",sans-serif;text-align:center;text-decoration:none;text-shadow:none;box-shadow:0 0 0 2px #2b1228}.ic u[hidden]{display:none}
 .ic em{position:absolute;inset:0;display:grid;place-items:center;font:800 30px "Alegreya Sans",sans-serif;text-shadow:0 0 5px #000,0 2px 3px #000}
 .act.on .ic,.move.on .ic{box-shadow:0 0 0 3px var(--teal),0 0 14px 2px #5fd6c8aa}
 .move{width:62px;font-size:14px}.move .ic{width:54px;height:54px;border-radius:50%}
@@ -68,7 +69,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 @media(max-width:600px){.hud{gap:10px}.acts{gap:5px;padding:6px}.act{width:62px;white-space:normal}.act .ic{width:58px;height:58px}.move{width:52px}.move .ic{width:46px;height:46px}}
 </style>
 <div class="frames">
-  <div class="frame"><p><span>Hunter</span></p><div class="bar"><i id="php" style="background:#4fae5b"></i><b id="phpt"></b></div><div id="pbuff" hidden><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-aimed"/></svg>Powerful Shots</div></div>
+  <div class="frame"><p><span>Hunter</span></p><div class="bar"><i id="php" style="background:#4fae5b"></i><b id="phpt"></b></div><div id="pbuff" hidden><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-aimed"/></svg><span id="pbn"></span></div></div>
   <div class="frame" id="tf" hidden><p><span>The Pillar Master</span><span id="dist"></span></p><div class="rows"><div><div class="bar"><i id="bhp"></i><b id="bhpt"></b></div><div class="bar" id="bep" role="img" aria-label="Energy for Devastating Charge"><i id="ben"></i><s id="bes"></s><b id="bename">Devastating Charge</b></div></div><div id="debuff" role="img" aria-label="Slow Shot debuff"><svg viewBox="0 0 64 64"><use href="#i-slow"/></svg><i id="dbi"></i><em id="dbt"></em></div></div></div>
 </div>
 <div id="cast" hidden><strong id="castn"></strong><div class="bar"><i id="castb"></i><b id="castt"></b></div></div>
@@ -87,7 +88,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
   <div class="acts">
     <button class="act" id="a1"><span class="ic"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-auto"/></svg><i id="asi"></i><kbd id="k1"></kbd></span>Auto Shot</button>
     <button class="act" id="a2"><span class="ic"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-slow"/></svg><i id="cdi"></i><em id="cdt"></em><kbd id="k2"></kbd></span>Slow Shot</button>
-    <button class="act" id="a3"><span class="ic"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-aimed"/></svg><i id="adi"></i><em id="adt"></em><kbd id="k3"></kbd></span>Aimed Shot</button>
+    <button class="act" id="a3"><span class="ic"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-aimed"/></svg><i id="adi"></i><em id="adt"></em><kbd id="k3"></kbd><u id="stk" title="Powerful Shots ready" hidden></u></span>Aimed Shot</button>
     <button class="act" id="a4"><span class="ic"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-kick"/></svg><i id="kdi"></i><em id="kdt"></em><kbd id="k4"></kbd></span>Counter Shot</button>
   </div>
   <button class="move" id="mc"><span class="ic"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-crouch"/></svg></span>Crouch<kbd id="kc"></kbd></button>
@@ -197,7 +198,7 @@ dt{font-weight:800;color:var(--teal)}dd{margin:0}
 <symbol id="b-heart" viewBox="0 0 64 64"><rect width="64" height="64" fill="#5a1026"/><path d="M32 54L11 32C4 22 13 10 23 13C28 14 31 18 32 21C33 18 36 14 41 13C51 10 60 22 53 32Z" fill="#ff4f5e"/><path d="M33 19L26 29L37 35L29 51" fill="none" stroke="#5a1026" stroke-width="4"/></symbol>
 <symbol id="b-gem" viewBox="0 0 64 64"><rect width="64" height="64" fill="#7a4a08"/><path d="M32 8L50 30L32 56L14 30Z" fill="#ffd24a"/><path d="M32 8L50 30H14Z" fill="#fff0b0"/><path d="M32 8V56" stroke="#c98a12" stroke-width="2"/></symbol>
 <symbol id="b-pillar" viewBox="0 0 64 64"><rect width="64" height="64" fill="#2e3f8f"/><path d="M8 50H56" stroke="#a9b8ff" stroke-width="4"/><path d="M14 44L40 10L51 18L26 48Z" fill="#dca06f"/><path d="M36 9L41 3L58 16L53 22Z" fill="#b9744a"/></symbol>
-<symbol id="b-slice" viewBox="0 0 64 64"><rect width="64" height="64" fill="#3a1a4a"/><path d="M32 6L60 50Q32 64 4 50Z" fill="#ff7a1a"/><circle cx="32" cy="32" r="5.500" fill="#fff4e2"/><path d="M32 39V49M25 43H39M32 49L27 57M32 49L37 57" stroke="#fff4e2" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="b-rage" viewBox="0 0 64 64"><rect width="64" height="64" fill="#5a0f14"/><path d="M10 8L24 20H40L54 8L56 32L46 52L32 59L18 52L8 32Z" fill="#ff5a2a"/><path d="M14 27L29 34L26 40L16 36ZM50 27L35 34L38 40L48 36Z" fill="#fff3b0"/><path d="M21 49L26 45L32 49L38 45L43 49" fill="none" stroke="#5a0f14" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="b-chain" viewBox="0 0 64 64"><rect width="64" height="64" fill="#14566f"/><circle cx="40" cy="41" r="14" fill="#a9ecff"/><g fill="none" stroke="#eafcff" stroke-width="4.500"><circle cx="13" cy="15" r="6"/><circle cx="23" cy="23" r="6"/></g></symbol>
 </defs></svg>
 <div id="win" hidden role="dialog" aria-label="Victory"><div id="conf" aria-hidden="true"></div><div>
@@ -260,28 +261,29 @@ const DEFAULTS={
   overheadCast:3, overheadDamage:33, crouchSpeed:50,
   pillarsFirst:5, pillarsSecond:6, pillarsThird:36, // 36 is every pillar, so the third strike takes all that are left
   pillarDelay:5, pillarDamage:33, pillarBossDamage:500, pillarBossStun:1.5,
+  bossPillarReach:2.5, // how far past a pillar's lane he still gets hit, so it matches his size; you have to be in the lane
   autoArc:180, // he must be inside this many degrees in front of you for any shot to fire
  
-  finalCast:5, finalGap:2, finalGrab:2.5, finalDamage:99, finalRun:32, buffTime:7, buffCast:3, buffSpeed:10, buffHaste:50,
-  finalChargeCast:3, finalChargeChance:33, finalChargeBy:9
+  // enrage phase
+  finalRun:32, enrageCast:50, strikeEvery:7, enrageWait:2, chargeMin:11, chargeMax:15, enrageKick:8, buffCount:3, buffTime:7, buffCast:1
 };
 // percent health left when he does each strike
 const SWEEP_AT=[80,60,40], OVERHEAD_AT=[90,70,50];
-const FINAL_AT=35; // final phase: he holds the middle and only casts Final Blow
-const BUFF_REACH=2.5, LEAP_TIME=1.1, LEAP_HEIGHT=9, RISE_TIME=.9;
+const FINAL_AT=35; // enrage phase: he holds the middle, pillars can't hurt him, and strikes and charges come back to back
+const BUFF_REACH=2.5, LEAP_TIME=1.1, LEAP_HEIGHT=9, RISE_TIME=.9, STOMP_TIME=2.1, STOMPS=3;
 const PILLAR_COUNT=36, PILLAR_WIDTH=3, LANE_WIDTH=4, STUMP=2, FALL_TIME=.7;
 const ARENA=48, GRAVITY=19, JUMP=7.9, TURN=3.1, ARROW=45;
 const PLATFORMS=[[24,0],[-24,0],[0,24],[0,-24]].map(([x,z])=>({x,z,r:4,h:1.2}));
-const FIELDS=[['slowPercent','Slow strength %',0,95],['slowDuration','Slow lasts (s)',1,60],['slowCooldown','Slow cooldown (s)',0,60],['bossSpeedBonus','Boss speed bonus %',0,300],['openingCast','Opening cast (s)',0,30],['bossHealth','Boss health',100,1e6],['autoDamage','Auto Shot damage',1,1e5],['autoInterval','Auto Shot every (s)',.2,20],['sweepCast','Sweep cast (s)',.5,20],['sweepDamage','Sweep damage',0,1000],['meleeDamage','Melee damage',0,1000],['aimedDamage','Aimed Shot damage',1,1e5],['aimedCast','Aimed Shot cast (s)',.1,30],['aimedCooldown','Aimed Shot cooldown (s)',0,120],['interruptCooldown','Counter Shot cooldown (s)',0,120],['energyTime','Energy fills in (s)',1,600],['chargeCast','Charge cast (s)',.5,30],['chargeDamage','Charge damage',0,1000],['stun','Charge stun (s)',0,10],['overheadCast','Overhead cast (s)',.5,20],['overheadDamage','Overhead damage',0,1000],['crouchSpeed','Crouch speed %',0,100],['pillarsFirst','Pillars, 1st of each strike',0,36],['pillarsSecond','Pillars, 2nd of each strike',0,36],['pillarsThird','Pillars, 3rd (36 = all left)',0,36],['pillarDelay','Pillars fall after (s)',.7,30],['pillarDamage','Pillar damage',0,1000],['pillarBossDamage','Pillar damage to him',0,1e5],['pillarBossStun','Pillar stuns him (s)',0,20],['autoArc','Facing arc for shots (degrees)',10,360],['finalCast','Final Blow cast (s)',.5,30],['finalGap','Pause between Final Blows (s)',.1,60],['finalGrab','Lock-on cast (s)',.1,30],['finalRun','Run to the middle (yards per s)',3,80],['finalDamage','Final Blow damage',0,1000],['buffTime','Buff lasts on the floor (s)',1,60],['buffCast','Powerful Shots: Aimed cast (s)',.1,30],['buffSpeed','Powerful Shots: speed bonus %',0,200],['buffHaste','Powerful Shots: his cast time %',10,200],['finalChargeCast','Final phase charge cast (s)',.5,30],['finalChargeChance','Final phase charge chance %',0,100],['finalChargeBy','Final phase charge by health %',0,35]];
+const FIELDS=[['slowPercent','Slow strength %',0,95],['slowDuration','Slow lasts (s)',1,60],['slowCooldown','Slow cooldown (s)',0,60],['bossSpeedBonus','Boss speed bonus %',0,300],['openingCast','Opening cast (s)',0,30],['bossHealth','Boss health',100,1e6],['autoDamage','Auto Shot damage',1,1e5],['autoInterval','Auto Shot every (s)',.2,20],['sweepCast','Sweep cast (s)',.5,20],['sweepDamage','Sweep damage',0,1000],['meleeDamage','Melee damage',0,1000],['aimedDamage','Aimed Shot damage',1,1e5],['aimedCast','Aimed Shot cast (s)',.1,30],['aimedCooldown','Aimed Shot cooldown (s)',0,120],['interruptCooldown','Counter Shot cooldown (s)',0,120],['energyTime','Energy fills in (s)',1,600],['chargeCast','Charge cast (s)',.5,30],['chargeDamage','Charge damage',0,1000],['stun','Charge stun (s)',0,10],['overheadCast','Overhead cast (s)',.5,20],['overheadDamage','Overhead damage',0,1000],['crouchSpeed','Crouch speed %',0,100],['pillarsFirst','Pillars, 1st of each strike',0,36],['pillarsSecond','Pillars, 2nd of each strike',0,36],['pillarsThird','Pillars, 3rd (36 = all left)',0,36],['pillarDelay','Pillars fall after (s)',.7,30],['pillarDamage','Pillar damage',0,1000],['pillarBossDamage','Pillar damage to him',0,1e5],['pillarBossStun','Pillar stuns him (s)',0,20],['autoArc','Facing arc for shots (degrees)',10,360],['bossPillarReach','Pillar hitbox on him, extra yards',0,10],['finalRun','Enrage: run to the middle (yards per s)',3,80],['enrageCast','Enrage: his cast time %',10,200],['strikeEvery','Enrage: rest after a strike (s)',.5,30],['enrageWait','Enrage: rest after pillars rise (s)',0,30],['chargeMin','Enrage: shortest time between charges (s)',3,60],['chargeMax','Enrage: longest time between charges (s)',3,60],['enrageKick','Enrage: Counter Shot cooldown (s)',0,120],['buffCount','Powerful Shots dropped per strike',0,12],['buffTime','Buff lasts on the floor (s)',1,60],['buffCast','Powerful Shot: Aimed cast (s)',.1,30]];
 const cfg={...DEFAULTS};
 try{const s=JSON.parse(localStorage.getItem('chaser-cfg')||'{}');
   if(!s.v){if(s.bossHealth===6000)delete s.bossHealth;if(s.sweepDamage===50)delete s.sweepDamage} // old defaults
   if(!(s.v>=3)){if(s.pillarsFirst===3)delete s.pillarsFirst;if(s.pillarsSecond===5)delete s.pillarsSecond}
   if(!(s.v>=4)){if(s.bossHealth===12000)delete s.bossHealth;if(s.aimedDamage===500)delete s.aimedDamage}
   if(!(s.v>=8)&&s.slowDuration===10)delete s.slowDuration;
-  if(!(s.v>=7)&&s.finalGrab===2)delete s.finalGrab;
+  if(!(s.v>=9)&&s.buffCast===3)delete s.buffCast;
   if(!(s.v>=6)&&s.pillarsThird===24)delete s.pillarsThird;
-  if(!(s.v>=5)){if(s.finalDamage===200)delete s.finalDamage;if(s.finalGap===6)delete s.finalGap;if(s.pillarsSecond===24)delete s.pillarsSecond}
+  if(!(s.v>=5)){if(s.pillarsSecond===24)delete s.pillarsSecond}
   for(const [k,,a,b] of FIELDS)if(Number.isFinite(s[k]))cfg[k]=Math.min(b,Math.max(a,s[k]))}catch(e){}
 
 /* ===== Keybinds. Two slots per action; a bind is a key code, optionally with Shift. ===== */
@@ -314,7 +316,7 @@ showBinds();
 
 /* ===== Scene ===== */
 const scene=new THREE.Scene();scene.background=new THREE.Color('#8fd3cf');scene.fog=new THREE.Fog('#8fd3cf',84,210);
-const cam=new THREE.PerspectiveCamera(60,1,.1,400);
+const cam=new THREE.PerspectiveCamera(60,1,.3,1400);
 const ren=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
 ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
 const size=()=>{ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};size();addEventListener('resize',size);
@@ -344,6 +346,41 @@ for(let i=0;i<PILLAR_COUNT;i++){
 }
 for(let i=0;i<11;i++){const a=i*2.4+.5,d=95+i*37%60,h=18+i*13%30;mesh(cyl(4+i%4*2,9+i%3*4,h,6),i%2?stone:dark,Math.sin(a)*d,h/2-10,Math.cos(a)*d)}
 const teal=mat('#3fb5a8');
+
+// Far backdrop: a huge snowy volcano and a tower like the Space Needle. Neither takes fog; the mountain's foot fades out instead.
+const far=[],farMat=(c,o={})=>{const m=mat(c,{fog:false,...o});far.push([m,m.color.clone()]);return m};
+{
+  const MX=70,MZ=690,R=590,H=330,RINGS=34,SEGS=110;
+  const wave=(a,r)=>Math.sin(a*7+r*5)*.5+Math.sin(a*13-r*9+1.3)*.3+Math.sin(a*29+r*17+.6)*.2;
+  const point=(i,j)=>{
+    const r=i/RINGS,a=j/SEGS*Math.PI*2,w=wave(a,r),slope=Math.pow(1-r,1.55)*1.13;
+    const dome=Math.min(slope,.94+.06*slope-(slope>.94?(slope-.94)*.5:0)),shoulder=.1*Math.exp(-(((Math.cos(a-2.7)-1)*5)**2))*Math.exp(-(((r-.33)/.09)**2));
+    return [Math.sin(a)*r*R*(1+w*.05),H*(dome+shoulder+w*.1*Math.sin(Math.min(1,r*1.6)*Math.PI)*(1-r)),Math.cos(a)*r*R*(1+w*.05),w];
+  };
+  const pos=[],col=[],snow=new THREE.Color('#ffffff'),ice=new THREE.Color('#cfe3f2'),rock=new THREE.Color('#6f7f99'),low=new THREE.Color('#5f8f8f'),c=new THREE.Color();
+  const face=(...v)=>{
+    const h=(v[0][1]+v[1][1]+v[2][1])/3/H,w=(v[0][3]+v[1][3]+v[2][3])/3,line=.3+w*.16;
+    if(h>line)c.copy(w<-.34&&h<.8?rock:w<-.1?ice:snow);else c.copy(low).lerp(rock,Math.max(0,h/line));
+    for(const p of v){pos.push(p[0],p[1],p[2]);col.push(c.r,c.g,c.b,Math.min(1,Math.max(0,(p[1]/H-.015)/.13)))}
+  };
+  for(let i=0;i<RINGS;i++)for(let j=0;j<SEGS;j++){const a=point(i,j),b=point(i+1,j),d=point(i+1,j+1),e=point(i,j+1);face(a,b,d);if(i)face(a,d,e)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,4));g.computeVertexNormals();
+  const m=new THREE.Mesh(g,farMat('#ffffff',{vertexColors:true,transparent:true,emissive:'#8fb4cc',emissiveIntensity:.22}));m.position.set(MX,-12,MZ);m.renderOrder=-2;scene.add(m);
+
+  const T=new THREE.Group();T.position.set(-86,-9,232);T.scale.setScalar(1.08);scene.add(T);
+  const white=farMat('#f3efe4'),shade=farMat('#b9bcc0'),glass=farMat('#35546b'),roof=farMat('#e8a33c'),tree=farMat('#2f6a58'),hill=farMat('#4d8a6c');
+  const part=(g,m,x=0,y=0,z=0)=>{const o=mesh(g,m,x,y,z,T);o.castShadow=o.receiveShadow=false;return o};
+  part(new THREE.SphereGeometry(30,14,8),hill).scale.set(1,.16,.8);
+  for(let i=0;i<26;i++){const a=i*2.4,d=9+i*7%18,h=5+i%4*1.5;part(new THREE.ConeGeometry(1.9,h,6),tree,Math.sin(a)*d,3.6-d*.1+h/2,Math.cos(a)*d*.75)}
+  // three pairs of legs, wide at the foot, pinched at the waist, flaring again under the saucer
+  const at=y=>y<36?6.2-4.6*Math.sin(y/36*Math.PI/2):1.6+2.6*((y-36)/13)**1.6;
+  for(let k=0;k<3;k++)for(const side of [-.16,.16]){
+    const a=k*Math.PI*2/3+.5;let p=null;
+    for(let y=2;y<=49;y+=4.7){const q=new THREE.Vector3(Math.sin(a+side)*at(y),y,Math.cos(a+side)*at(y));if(p){const o=part(box(.75,p.distanceTo(q)+.2,.75),white);o.position.copy(p).lerp(q,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),q.clone().sub(p).normalize())}p=q}
+  }
+  part(cyl(.9,1.1,48,6),shade,0,25,0);part(cyl(3.6,3.2,.8,12),white,0,14,0);
+  part(cyl(9.4,4.2,2.2,28),white,0,49.6,0);part(cyl(10.6,10.6,.55,28),white,0,51,0);part(cyl(7.6,8.4,2.2,28),glass,0,52.3,0);part(cyl(8.8,9.4,.6,28),white,0,53.6,0);part(cyl(3,8.6,2.2,28),roof,0,55,0);part(cyl(1.5,2.6,2,12),white,0,57,0);part(cyl(.12,.6,13,6),white,0,64,0);
+}
 for(const p of PLATFORMS){mesh(cyl(p.r,p.r+.3,p.h,10),stone,p.x,p.h/2,p.z);const t=mesh(cyl(p.r-.4,p.r-.4,.06,10),teal,p.x,p.h+.01,p.z);t.castShadow=false}
 
 // hunter
@@ -381,8 +418,12 @@ const arc=flat(new THREE.CircleGeometry(ARENA*1.6,24,0,1.1),'#fff0e0',.75);arc.p
 const tops=PLATFORMS.map(p=>{const m=flat(new THREE.CircleGeometry(p.r,24),'#8a2be2',.6);m.position.set(p.x,p.h+.08,p.z);return m});
 const stars=new THREE.Group();stars.position.y=6.4;stars.visible=false;boss.add(stars);
 for(let i=0;i<5;i++){const a=i/5*Math.PI*2;mesh(new THREE.OctahedronGeometry(.3),new THREE.MeshStandardMaterial({color:'#ffd24a',emissive:'#ffb300',emissiveIntensity:.9,flatShading:true}),Math.sin(a)*1.6,0,Math.cos(a)*1.6,stars)}
-const lockMat=new THREE.MeshBasicMaterial({color:'#ff5a00',transparent:true,opacity:.95,depthWrite:false,side:THREE.DoubleSide}),lock=new THREE.Group();lock.visible=false;scene.add(lock);
-{const r=new THREE.Mesh(new THREE.RingGeometry(1.5,1.85,40),lockMat);lock.add(r);for(let i=0;i<4;i++){const t=new THREE.Mesh(new THREE.PlaneGeometry(.35,1.3),lockMat),a=i*Math.PI/2;t.position.set(Math.sin(a)*2.1,Math.cos(a)*2.1,0);t.rotation.z=-a;lock.add(t)}lock.rotation.x=-Math.PI/2}
+// enrage: a hot shell that pillars bounce off, and embers rising off him
+const shell=new THREE.Mesh(new THREE.IcosahedronGeometry(3.6,1),new THREE.MeshBasicMaterial({color:'#ff3a1a',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));shell.position.y=3.1;boss.add(shell);
+const shellLines=new THREE.LineSegments(new THREE.EdgesGeometry(shell.geometry),new THREE.LineBasicMaterial({color:'#ffb060',transparent:true,opacity:0,depthWrite:false}));shell.add(shellLines);
+const emberMat=new THREE.MeshBasicMaterial({color:'#ff8a2a'}),embers=new THREE.Group();embers.visible=false;boss.add(embers);
+for(let i=0;i<22;i++){const e=new THREE.Mesh(new THREE.OctahedronGeometry(.16+i%3*.07),emberMat);e.userData=[i*2.4,1.3+i%5*.45,i/22,.45+i%4*.12];embers.add(e)}
+const SKY=new THREE.Color('#8fd3cf'),RAGE_SKY=new THREE.Color('#d2694a'),RAGE_TINT=new THREE.Color('#e0805c');
 const shock=flat(new THREE.RingGeometry(.86,1,64),'#fff0c8',.9);
 const slowRing=flat(new THREE.RingGeometry(1.3,2,6),'#5fd6c8',.8);
 
@@ -395,37 +436,27 @@ function makeLane(p,lift,o){
   const m=new THREE.Mesh(g,laneMat(o));m.frustumCulled=false;m.userData.rows=rows;scene.add(m);return m;
 }
 
-// Final Blow: a quarter of the arena that climbs over platforms; rows run from the middle outward
-const SLICE_ROWS=47;
-function makeSlice(lift,o,from=-Math.PI/4,width=Math.PI/2,segs=40){
-  const g=new THREE.RingGeometry(.01,ARENA,segs,SLICE_ROWS,from,width),m=new THREE.Mesh(g,laneMat(o)),v=g.attributes.position;
-  m.userData={lift,polar:Array.from({length:v.count},(_,i)=>[Math.hypot(v.getX(i),v.getY(i)),Math.atan2(v.getY(i),v.getX(i))])};
-  m.material.color.set('#ff6a00');m.frustumCulled=false;m.visible=false;scene.add(m);return m;
-}
-function aimSlice(m,dir){
-  const v=m.geometry.attributes.position;m.userData.polar.forEach(([r,a],i)=>{const x=Math.sin(a+dir)*r,z=Math.cos(a+dir)*r;v.setXYZ(i,x,ground(x,z)+m.userData.lift,z)});v.needsUpdate=true;
-}
-const slice=makeSlice(.16,.2),EDGE=.016,edges=[makeSlice(.24,.95,-Math.PI/4,EDGE,1),makeSlice(.24,.95,Math.PI/4-EDGE,EDGE,1)],sliceFill=makeSlice(.2,.6);
-// the pickup it leaves behind
+// the pickup that falling pillars leave behind
 const gold=new THREE.MeshStandardMaterial({color:'#ffd24a',emissive:'#ffae00',emissiveIntensity:.8,flatShading:true});
+const pickups=Array.from({length:24},()=>{
 const pickup=new THREE.Group();pickup.visible=false;scene.add(pickup);
 const gem=mesh(new THREE.OctahedronGeometry(1),gold,0,2,0,pickup);
 const beam=new THREE.Mesh(cyl(.7,.7,26,12),new THREE.MeshBasicMaterial({color:'#ffe27a',transparent:true,opacity:.4,depthWrite:false}));beam.position.y=13;pickup.add(beam);
-const timerRing=new THREE.Mesh(new THREE.RingGeometry(BUFF_REACH-.5,BUFF_REACH,48),new THREE.MeshBasicMaterial({color:'#fff3b0',side:THREE.DoubleSide}));timerRing.rotation.x=-Math.PI/2;timerRing.position.y=.25;pickup.add(timerRing);
+const timerRing=new THREE.Mesh(new THREE.RingGeometry(BUFF_REACH-.5,BUFF_REACH,48),new THREE.MeshBasicMaterial({color:'#fff3b0',side:THREE.DoubleSide}));timerRing.rotation.x=-Math.PI/2;timerRing.position.y=.25;pickup.add(timerRing);return {pickup,gem,timerRing}});
 
 /* ===== State ===== */
 let P,B,arrows=[],time=0,running=false,stats,target=false,auto=false,autoT=0,slowCd=0,kickCd=0,aimCd=0,shake=0,sweepFx=0,fxHigh=false;
-let buff=null,finalFx=0,shockT=0;
+let buffs=[],shockT=0,rage=0,immuneT=0,kickMax=1;
 let camOff=0,pitch=.38,zoom=13;
 const keys={};let paused=false,tapJump=false;
 // a plain key still counts while Shift is down, unless Shift + that key is its own bind
 const held=id=>{const sh=keys.ShiftLeft||keys.ShiftRight;return binds[id].some(b=>b&&(b.startsWith('Shift+')?sh&&keys[b.slice(6)]:keys[b]&&(!sh||!owner('Shift+'+b))))};
 function reset(){
-  P={x:0,z:-32,y:0,vy:0,yaw:0,hp:cfg.playerHealth,air:false,vx:0,vz:0,walk:0,shot:0,aim:0,aiming:false,stun:0,duck:false,free:false};
-  B={x:0,z:0,y:0,yaw:Math.PI,hp:cfg.bossHealth,max:cfg.bossHealth,state:'idle',cast:0,castMax:1,slow:0,swing:.4,sweeps:0,pace:1,charged:false,chargeNext:false,queue:[],energy:0,final:false,stun:0,gap:0,grab:0,leap:0,dir:0,walk:0,atk:0};
+  P={x:0,z:-32,y:0,vy:0,yaw:0,hp:cfg.playerHealth,air:false,vx:0,vz:0,walk:0,shot:0,aim:0,aiming:false,stun:0,duck:false,stacks:0};
+  B={x:0,z:0,y:0,yaw:Math.PI,hp:cfg.bossHealth,max:cfg.bossHealth,state:'idle',cast:0,castMax:1,slow:0,swing:.4,sweeps:0,queue:[],energy:0,final:false,step:0,wait:0,chargeIn:0,stun:0,leap:0,walk:0,atk:0};
   arrows.forEach(a=>scene.remove(a.m));arrows=[];
-  stats={t:0,slowT:0,chaseT:0,dodged:0,hit:0,ducked:0,over:0,kicked:0,charged:0,pillar:0,crushed:0,blows:0,blowHit:0,taken:0,jumps:0,crouch:0,auto:0,aimed:0,slow:0,wasted:0,buffLeft:0,custom:FIELDS.some(([k])=>cfg[k]!==DEFAULTS[k])};
-  parts.forEach(resetPillar);buff=null;finalFx=shockT=0;
+  stats={t:0,slowT:0,chaseT:0,dodged:0,hit:0,ducked:0,over:0,kicked:0,charged:0,pillar:0,crushed:0,buffs:0,taken:0,jumps:0,crouch:0,auto:0,aimed:0,slow:0,wasted:0,buffLeft:0,custom:FIELDS.some(([k])=>cfg[k]!==DEFAULTS[k])};
+  parts.forEach(resetPillar);buffs=[];shockT=rage=immuneT=0;
   target=auto=false;autoT=slowCd=kickCd=aimCd=shake=sweepFx=0;camOff=0;$('fct').textContent='';say('');
 }
 function dropLanes(p){for(const m of p.lanes||[]){scene.remove(m);m.geometry.dispose();m.material.dispose()}p.lanes=[]}
@@ -436,16 +467,19 @@ function raisePillars(){for(const p of parts){if(p.state==='gone')raisePillar(p)
 // One pillar always falls by the player: the one that can best land on them, aimed at them. The rest are random but
 // spread out: each pick takes the best-spaced of a few random candidates, in a random direction into the arena.
 const LEAN=.9,leanFor=end=>Math.min(LEAN,Math.acos(Math.min(1,(end+2)/(2*(ARENA+1))))),standing=q=>q.state==='up'||q.state==='rise',turn=d=>Math.atan2(Math.sin(d),Math.cos(d));
-function cutPillars(n,tops){
+function cutPillars(n,tops,even){
   const left=pillars.filter(p=>standing(tops?p.high:p.low)),aim=p=>turn(Math.atan2(P.x-p.x,P.z-p.z)-p.a-Math.PI);
   const miss=p=>{const d=Math.hypot(p.x-P.x,p.z-P.z),from=tops?p.high.d0:0,to=tops||standing(p.high)?p.high.d1:p.low.d1;return d*.01+Math.max(0,from+2-d,d-to+2)+Math.max(0,Math.abs(aim(p))-leanFor(to))*60};
   left.sort((a,b)=>miss(a)-miss(b));
   const near=left.splice(0,n>0?1:0),space=p=>Math.min(...near.map(q=>Math.hypot(p.x-q.x,p.z-q.z)));
+  const whole=p=>standing(p.high);
   while(near.length<Math.round(n)&&left.length){
-    let best=null;for(let i=0;i<4;i++){const p=left[Math.floor(Math.random()*left.length)];if(!best||space(p)>space(best))best=p}
+    // an even sweep takes as many whole pillars as already cut ones, so the next Overhead Strike still has tops to cut
+    let from=left;if(even){const w=near.filter(whole).length*2<=near.length,some=left.filter(p=>whole(p)===w);if(some.length)from=some}
+    let best=null;for(let i=0;i<4;i++){const p=from[Math.floor(Math.random()*from.length)];if(!best||space(p)>space(best))best=p}
     near.push(best);left.splice(left.indexOf(best),1);
   }
-  const volley={hit:false};
+  const volley={hit:false,buff:false,immune:false};
   near.forEach((p,i)=>{
     const falling=tops?[p.high]:[p.low,...(standing(p.high)?[p.high]:[])],end=falling[falling.length-1].d1,from=falling[0].d0,lean=leanFor(end);
     const dir=p.a+Math.PI+(i?(Math.random()*2-1)*lean:Math.max(-lean,Math.min(lean,aim(p)))),fall={boss:false};
@@ -460,7 +494,12 @@ function stepPillars(dt){
     if(p.state==='cut'&&p.t>=cfg.pillarDelay){
       p.state='down';p.t=0;dropLanes(p);shake=Math.max(shake,.3);
       if(running&&!p.volley.hit&&inLane(p)){p.volley.hit=true;stats.pillar++;hurt(cfg.pillarDamage,'Pillar')}
-      if(running&&B.state!=='leap'&&B.state!=='dead'&&!p.fall.boss&&inLane(p,B,1)){p.fall.boss=true;crushBoss()}
+      if(running&&B.state!=='leap'&&B.state!=='dead'&&!p.fall.boss&&inLane(p,B,cfg.bossPillarReach)){
+        p.fall.boss=true;
+        if(!B.final)crushBoss();
+        else{immuneT=.7;if(!p.volley.immune){p.volley.immune=true;fct('Immune',B.x,B.y+6*BOSS_SIZE,B.z,'#ff9a5a')}}
+      }
+      if(running&&B.final&&!p.volley.buff){p.volley.buff=true;dropBuffs()}
     }else if(p.state==='down'&&p.t>2.2){if(p.regrow)raisePillar(p);else p.state='gone'}
     else if(p.state==='rise'&&p.t>=RISE_TIME){p.state='up';p.top.scale.y=1}
   }
@@ -470,15 +509,16 @@ function start(){reset();running=true;paused=false;document.body.classList.remov
 function showCheat(){
   const list=a=>a.map(n=>n+'%').join(', '),K=id=>kb(label(id)),pil=[cfg.pillarsFirst,cfg.pillarsSecond];
   $('tl').style.setProperty('--f',100-FINAL_AT+'%');
-  $('tl').innerHTML=[...SWEEP_AT.map(h=>[h,'i-jump']),...OVERHEAD_AT.map(h=>[h,'i-crouch']),[FINAL_AT,'b-slice']].map(([h,i])=>`<span style="left:${100-h}%">${icon(i)}<b>${h}%</b></span>`).join('')+'<em>Final phase</em>';
+  $('tl').innerHTML=[...SWEEP_AT.map(h=>[h,'i-jump']),...OVERHEAD_AT.map(h=>[h,'i-crouch']),[FINAL_AT,'b-rage']].map(([h,i])=>`<span style="left:${100-h}%">${icon(i)}<b>${h}%</b></span>`).join('')+'<em>Enrage phase</em>';
   $('cards').innerHTML=[
     ['i-slow','#1c7396','The chase',`Until ${FINAL_AT}%`,`He runs ${cfg.bossSpeedBonus}% faster than you and hits for ${cfg.meleeDamage} up close. Shooting him wakes him up, and you get ${cfg.openingCast} seconds before he comes.`,`Keep Slow Shot ${K('slow')} on him the whole time. Your shots only work while you face him, so strafe, or jump and spin to shoot.`],
     ['i-jump','#c93a45','Sweeping Strike',`At ${list(SWEEP_AT)}`,`The floor fills with red from the middle out over ${cfg.sweepCast} seconds, then hits for ${cfg.sweepDamage}. His red sword comes out, and it topples whole pillars.`,`Jump ${K('jump')} as the red reaches the edge, or stand on a platform.`],
     ['i-crouch','#7a35c9','Overhead Strike',`At ${list(OVERHEAD_AT)}`,`The floor and platforms fill with purple over ${cfg.overheadCast} seconds, then hit for ${cfg.overheadDamage}. Platforms don't help. His purple sword comes out, and it cuts the tops off pillars.`,`Crouch ${K('crouch')} before it lands.`],
     ['b-pillar','#2e3f8f','Falling pillars','After every strike',`Each kind of strike takes ${pil[0]} pillars, then ${pil[1]}, then all it can. Blue lanes show where they land ${cfg.pillarDelay} seconds later, for ${cfg.pillarDamage} damage. Cut tops land further in, and the bottoms stay up until a sweep.`,`One always aims at you, so leave the lane. Lure him into one for ${cfg.pillarBossDamage} damage and a ${cfg.pillarBossStun} second stun.`],
-    ['i-kick','#f0b92e','Devastating Charge','When his energy fills, and once near the end',`A ${cfg.chargeCast} second cast, or ${cfg.finalChargeCast} in the final phase, where it can follow any Final Blow. If it finishes, he runs you down for ${cfg.chargeDamage}, stuns you, then leaps and brings every pillar back.`,`Counter Shot ${K('kick')} during the cast. Don't waste it early: the cooldown is ${cfg.interruptCooldown} seconds.`,'#2b1228'],
-    ['b-slice','#e85f00','Final Blow',`From ${FINAL_AT}% to the end`,`He holds the middle and stops hitting you up close. He draws both swords, locks onto you after ${cfg.finalGrab} seconds, and fills a quarter of the arena with orange over ${cfg.finalCast} seconds. It hits for ${cfg.finalDamage}.`,`Once he locks on, run sideways out of the slice.`],
-    ['b-gem','#ffd24a','Powerful Shots','After every Final Blow',`A gold buff appears at the far end of the slice for ${cfg.buffTime} seconds. It lasts the rest of the fight: Aimed Shot casts in ${cfg.buffCast} seconds with no cooldown, and you run ${cfg.buffSpeed}% faster. But it enrages him: every lock-on and Final Blow after that casts in ${cfg.buffHaste}% of the time.`,`Go for it as soon as the blow lands. Once you have it, stay closer to him: out at the edge, the faster blow is too wide to outrun.`,'#2b1228']
+    ['i-kick','#f0b92e','Devastating Charge','When his energy fills',`A ${cfg.chargeCast} second cast. If it finishes, he runs you down for ${cfg.chargeDamage}, stuns you, then leaps and brings every pillar back.`,`Counter Shot ${K('kick')} during the cast. Don't waste it early: the cooldown is ${cfg.interruptCooldown} seconds.`,'#2b1228'],
+    ['b-rage','#d8331a','Enraged',`From ${FINAL_AT}% to the end`,`He runs to the middle, stomps every pillar back up and stays there. Pillars can't hurt him now, and all his casts take ${cfg.enrageCast}% of the time. He alternates Overhead and Sweeping Strikes: each takes half the pillars the first time and the rest the second time, then he stomps and starts again.`,`Crouch, then jump, then repeat, and get out of the blue lanes in between.`],
+    ['i-kick','#f0b92e','Enraged charges',`Never more than ${cfg.chargeMax} seconds apart`,`Devastating Charge comes at random times, as a ${+(cfg.chargeCast*cfg.enrageCast/100).toFixed(1)} second cast. Counter Shot resets when he enrages, and its cooldown drops to ${cfg.enrageKick} seconds.`,`Save Counter Shot ${K('kick')} for it, and stay within ${cfg.shotRange} yards of him.`,'#2b1228'],
+    ['b-gem','#ffd24a','Powerful Shot','When pillars fall while he is enraged',`${cfg.buffCount} gold buffs appear around the arena for ${cfg.buffTime} seconds. Each one you grab adds a stack, and each Aimed Shot uses one stack to cast in ${cfg.buffCast} second${cfg.buffCast===1?'':'s'}. The number on the Aimed Shot button shows how many you have.`,`Grab what you can while you dodge. Stacks don't run out, so save them for when Aimed Shot ${K('aimed')} is ready.`,'#2b1228']
   ].map(([i,c,name,when,what,todo,t])=>`<section style="--c:${c};${t?`--t:${t}`:''}"><header>${icon(i)}<div><h2>${name}</h2><small>${when}</small></div></header><div><p>${what}</p><p>${todo}</p></div></section>`).join('');
   $('chgo').hidden=paused;$('cheat').hidden=false;$('cheat').scrollTop=0;$('chback').focus();
 }
@@ -493,10 +533,10 @@ const BADGES=[
   ['nodmg','Untouchable','Take no damage','b-shield',GOLD,'',()=>stats.taken===0],
   ['onehp','By a Thread','Win with 1 health left','b-heart',RED,'1',()=>P.hp===1],
   ['nomiss','Not On My Watch','Miss no interrupts','i-kick',GOLD,'',()=>stats.kicked>0&&missed()===0],
-  ['buff','Empowered','Grab Powerful Shots','b-gem',GOLD,'',()=>P.free],
-  ['nobuff','Who Needs It','Win without Powerful Shots','b-gem',SILVER,'0',()=>!P.free],
-  ['brave','Nerves of Steel','Land the kill while standing in Final Blow','b-slice',GOLD,'',()=>!!stats.brave],
-  ['buzzer','Buzzer Beater','Grab Powerful Shots with under 2 seconds left','b-gem',RED,'<2',()=>stats.buffLeft>0&&stats.buffLeft<2],
+  ['buff','Empowered','Grab a Powerful Shot','b-gem',GOLD,'',()=>stats.buffs>0],
+  ['nobuff','Who Needs It','Win without a Powerful Shot','b-gem',SILVER,'0',()=>stats.buffs===0],
+  ['brave','Nerves of Steel','Land the kill while he casts Devastating Charge','b-rage',GOLD,'',()=>!!stats.brave],
+  ['buzzer','Buzzer Beater','Grab a Powerful Shot with under 2 seconds left','b-gem',RED,'<2',()=>stats.buffLeft>0&&stats.buffLeft<2],
   ['aim10','Marksman','10+ Aimed Shots','i-aimed',BRONZE,'10+',()=>stats.aimed>=10],
   ['aim13','Sharpshooter','13+ Aimed Shots','i-aimed',SILVER,'13+',()=>stats.aimed>=13],
   ['aim16','Sniper','16+ Aimed Shots','i-aimed',GOLD,'16+',()=>stats.aimed>=16],
@@ -522,7 +562,7 @@ function drawBadges(now,fresh){
   $('wb').innerHTML=list.map(([id,name,desc,icon,color,num],i)=>{const n=now.includes(id),h=n||record.badges.includes(id);
     return `<div class="badge${h?' have':''}${n?' now':''}" style="--c:${color};animation-delay:${i*70}ms"><div class="hex"><span><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#${icon}"/></svg></span>${num?`<i>${esc(num)}</i>`:''}</div><div><b>${name}${fresh.includes(id)?'<em>New</em>':''}</b>${esc(desc)}${h?'':' (locked)'}</div></div>`}).join('');
 }
-const sheet=()=>[['Damage taken',stats.taken],['Interrupts',stats.kicked+missed()],['Hit',stats.kicked,1],['Missed',missed(),1],['Jumps',stats.jumps],['Time crouching',clockText(stats.crouch)],['Aimed Shots',stats.aimed],['Auto Shots',stats.auto],['Slow Shots',stats.slow],['Time slowed',Math.round(slowedPct())+'%'],['Sweeps dodged',stats.dodged+' of '+(stats.dodged+stats.hit)],['Overheads ducked',stats.ducked+' of '+stats.over],['Pillars dropped on him',stats.crushed],['Final Blows dodged',(stats.blows-stats.blowHit)+' of '+stats.blows]].map(([a,b,sub])=>`<dt${sub?' class="sub"':''}>${a}</dt><dd${sub?' class="sub"':''}>${b}</dd>`).join('');
+const sheet=()=>[['Damage taken',stats.taken],['Interrupts',stats.kicked+missed()],['Hit',stats.kicked,1],['Missed',missed(),1],['Jumps',stats.jumps],['Time crouching',clockText(stats.crouch)],['Aimed Shots',stats.aimed],['Auto Shots',stats.auto],['Slow Shots',stats.slow],['Time slowed',Math.round(slowedPct())+'%'],['Sweeps dodged',stats.dodged+' of '+(stats.dodged+stats.hit)],['Overheads ducked',stats.ducked+' of '+stats.over],['Pillars dropped on him',stats.crushed],['Powerful Shots grabbed',stats.buffs]].map(([a,b,sub])=>`<dt${sub?' class="sub"':''}>${a}</dt><dd${sub?' class="sub"':''}>${b}</dd>`).join('');
 function confetti(){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   const c=['#ffd24a','#ff4f5e','#5fd6c8','#b77bf2','#fff4e2'];
@@ -632,7 +672,7 @@ function slowShot(){
   slowCd=cfg.slowCooldown;stopAim();shoot('slow');auto=true;
 }
 function stopAim(why){if(P.aiming){P.aiming=false;if(why)say(why)}}
-const aimCast=()=>P.free?cfg.buffCast:cfg.aimedCast;
+const aimCast=()=>P.stacks?cfg.buffCast:cfg.aimedCast;
 function aimedShot(){
   if(!running||B.state==='dead'||P.stun>0||P.aiming)return;
   if(aimCd>0)return say('Not ready yet');
@@ -645,7 +685,7 @@ function kick(){
   if(!running||B.state==='dead'||P.stun>0)return;
   if(kickCd>0)return say('Not ready yet');
   target=true;if(dist()>cfg.shotRange)return say('Out of range');if(!facing())return say('You need to face him');
-  kickCd=cfg.interruptCooldown;stopAim();P.shot=.3;
+  kickCd=kickMax=B.final?cfg.enrageKick:cfg.interruptCooldown;stopAim();P.shot=.3;
   if(B.state==='devastating'){B.state='chase';stats.kicked++;fct('Interrupted',B.x,B.y+5*BOSS_SIZE,B.z,'#5fd6c8')}else{stats.wasted++;say('Nothing to interrupt')}
 }
 function duck(){if(running&&P.stun<=0&&(P.duck||!P.air))P.duck=!P.duck}
@@ -660,14 +700,13 @@ function land(a){
 function damageBoss(dmg,color){
   const before=(1-B.hp/B.max)*100+1e-6;
   B.hp=Math.max(0,B.hp-dmg);fct(dmg,B.x,B.y+5*BOSS_SIZE,B.z,color);
-  if(B.hp<=0){stats.brave=B.state==='finalblow'&&inSlice();B.state='dead';finish(true);return}
+  if(B.hp<=0){stats.brave=B.state==='devastating';B.state='dead';finish(true);return}
   const after=(1-B.hp/B.max)*100+1e-6,due=[...SWEEP_AT.map(h=>[100-h,'sweep']),...OVERHEAD_AT.map(h=>[100-h,'overhead'])];
-  if(100-after<=FINAL_AT&&!B.final){B.final=true;B.gap=cfg.finalGap;kickCd=0}
   B.queue.push(...due.filter(([p])=>p>before&&p<=after).sort((a,b)=>a[0]-b[0]).map(d=>d[1]));
 }
 function hurt(n,why){stats.taken+=Math.min(n,P.hp);P.hp=Math.max(0,P.hp-n);shake=.35;$('hurt').animate([{opacity:.9},{opacity:0}],450);fct('-'+n+' '+why,P.x,P.y+2.6,P.z,'#ff8b94');if(P.hp<=0&&running)finish(false)}
 function sweepLands(){
-  sweepFx=.35;fxHigh=false;cutPillars(pillarCount(B.sweeps++),false);
+  sweepFx=.35;fxHigh=false;cutPillars(strikeCount(B.sweeps++),false,B.final&&B.step<=2);B.wait=cfg.strikeEvery;
   if(P.y>cfg.sweepHeight){stats.dodged++;fct('Dodged',P.x,P.y+2.6,P.z,'#5fd6c8')}
   else{stats.hit++;hurt(cfg.sweepDamage,'Sweep')}
 }
@@ -677,51 +716,57 @@ function crushBoss(){
   fct('Dizzy!',B.x,B.y+6.5*BOSS_SIZE,B.z,'#ffd24a');damageBoss(cfg.pillarBossDamage,'#ff9a4a');
 }
 const pillarCount=i=>[cfg.pillarsFirst,cfg.pillarsSecond,cfg.pillarsThird][Math.min(2,i)];
+// enraged: the first strike of each kind takes half the pillars, the second takes what is left
+const strikeCount=i=>B.final?B.step<=2?PILLAR_COUNT/2:PILLAR_COUNT:pillarCount(i);
 function overheadLands(){
-  sweepFx=.35;fxHigh=true;cutPillars(pillarCount(stats.over),true);stats.over++;
+  sweepFx=.35;fxHigh=true;cutPillars(strikeCount(stats.over),true);B.wait=cfg.strikeEvery;stats.over++;
   if(P.duck&&!P.air){stats.ducked++;fct('Ducked',P.x,P.y+2.6,P.z,'#5fd6c8')}else hurt(cfg.overheadDamage,'Overhead');
 }
 function chargeLands(){
   B.state='leap';B.leap=0;B.swing=cfg.meleeInterval;stats.charged++;P.stun=cfg.stun;stopAim();say('Stunned');hurt(cfg.chargeDamage,'Charge');
 }
-const inSlice=()=>{const d=Math.atan2(P.x,P.z)-B.dir;return Math.cos(d)>=Math.SQRT1_2};
-function finalLands(){
-  finalFx=.45;shake=Math.max(shake,.3);B.gap=cfg.finalGap;stats.blows++;
-  if(!B.charged&&Math.random()*100<cfg.finalChargeChance)B.chargeNext=true;
-  if(inSlice()){stats.blowHit++;hurt(cfg.finalDamage,'Final Blow')}else fct('Dodged',P.x,P.y+2.6,P.z,'#5fd6c8');
-  const r=ARENA-3;buff={x:Math.sin(B.dir)*r,z:Math.cos(B.dir)*r,t:cfg.buffTime};
+// buffs somewhere in reach: not on top of you, not across the arena, not beside a platform, and spread apart
+function dropBuffs(){
+  const fresh=[];
+  for(let n=0;n<Math.round(cfg.buffCount);n++){
+    let x=0,z=0;for(let i=0;i<80;i++){const a=Math.random()*Math.PI*2,r=10+Math.random()*26;x=Math.sin(a)*r;z=Math.cos(a)*r;const d=Math.hypot(x-P.x,z-P.z);if(d>8&&d<28&&PLATFORMS.every(p=>Math.hypot(x-p.x,z-p.z)>p.r+BUFF_REACH+.5)&&fresh.every(b=>Math.hypot(x-b.x,z-b.z)>11))break}
+    fresh.push({x,z,t:cfg.buffTime});
+  }
+  buffs=[...buffs,...fresh].slice(-pickups.length);
 }
 function stepBuff(dt){
-  if(!buff)return;buff.t-=dt;
-  if(Math.hypot(P.x-buff.x,P.z-buff.z)<BUFF_REACH){stats.buffLeft=stats.buffLeft||buff.t;buff=null;P.free=true;aimCd=0;say('You feel faster');fct('Powerful Shots!',P.x,P.y+2.8,P.z,'#ffd24a')}
-  else if(buff.t<=0)buff=null;
+  for(const b of buffs){
+    b.t-=dt;
+    if(b.t>0&&Math.hypot(P.x-b.x,P.z-b.z)<BUFF_REACH){stats.buffs++;stats.buffLeft=Math.min(stats.buffLeft||99,b.t);b.t=0;P.stacks++;fct('Powerful Shot!',P.x,P.y+2.8,P.z,'#ffd24a')}
+  }
+  buffs=buffs.filter(b=>b.t>0);
 }
-// dash to the middle, then repeat: pause, draw the sword while tracking you, lock on, cast
-const lockTime=()=>cfg.finalGrab*B.pace;
+const quick=s=>s*cfg.enrageCast/100, nextCharge=()=>{const a=Math.min(cfg.chargeMin,cfg.chargeMax);return a+Math.random()*(cfg.chargeMax-a)};
+function enrage(){B.final=true;B.step=4;B.wait=0;B.energy=0;B.slow=0;B.chargeIn=6+Math.random()*(Math.max(6,cfg.chargeMax)-6);kickCd=0;say('The Pillar Master is enraged!')}
+// Dash to the middle and stomp every pillar up. Then Overhead, Sweeping, Overhead, Sweeping, and stomp again.
+// Charges run on their own clock. One that would come due during the next cast goes first, so the gap never passes chargeMax.
 function stepFinal(dt){
   const r=Math.hypot(B.x,B.z);
-  if(r>.01){B.state='run';const m=Math.min(cfg.finalRun*dt,r);B.x-=B.x/r*m;B.z-=B.z/r*m;B.walk+=dt*24;B.y+=(ground(B.x,B.z)-B.y)*Math.min(1,dt*20);B.gap=cfg.finalGap;B.grab=0;B.energy=0;return}
-  B.y=0;
-  // one Devastating Charge per final phase: at random after a Final Blow, or once he is nearly dead
-  if(!B.charged&&(B.chargeNext||B.hp/B.max*100<=cfg.finalChargeBy)){B.charged=true;B.gap=cfg.finalGap;B.grab=0;return beginCast('devastating',cfg.finalChargeCast)}
-  if(B.gap>0){B.state='hold';B.gap-=dt;B.grab=0}
-  else{
-    // the pace is set as each lock-on starts, so grabbing the buff halfway through one changes the next
-    if(B.state!=='grab'){B.state='grab';B.pace=P.free?cfg.buffHaste/100:1}
-    B.grab+=dt;
-    if(B.grab>=lockTime()){B.dir=Math.atan2(P.x,P.z);B.yaw=B.dir;aimSlice(slice,B.dir);aimSlice(sliceFill,B.dir);edges.forEach(e=>aimSlice(e,B.dir));fct('Locked on',P.x,P.y+2.8,P.z,'#ff8a3a');beginCast('finalblow',cfg.finalCast*B.pace);return}
-  }
-  B.energy=Math.min(100,(cfg.finalGap-Math.max(0,B.gap)+B.grab)/(cfg.finalGap+lockTime())*100);
+  if(r>.01){B.state='run';const m=Math.min(cfg.finalRun*dt,r);B.x-=B.x/r*m;B.z-=B.z/r*m;B.walk+=dt*24;B.y+=(ground(B.x,B.z)-B.y)*Math.min(1,dt*20);return}
+  B.y=0;B.state='hold';
+  const due=B.wait<=0,stomp=B.step>=4,high=B.step%2===0,len=stomp?STOMP_TIME:quick(high?cfg.overheadCast:cfg.sweepCast);
+  if(B.chargeIn<=(due?len+.05:0)){B.chargeIn=nextCharge();return beginCast('devastating',quick(cfg.chargeCast))}
+  if(!due)return;
+  if(stomp){B.state='stomp';B.leap=0;return}
+  B.step++;beginCast(high?'overhead':'sweep',len);
 }
-const isCast=()=>['opening','sweep','overhead','devastating','finalblow'].includes(B.state);
+// every pillar comes back and the strikes start over
+function restack(){raisePillars();say('The pillars rise again');if(B.final){B.step=0;B.wait=cfg.enrageWait}}
+const isCast=()=>['opening','sweep','overhead','devastating'].includes(B.state);
 function stepBoss(dt){
   if(B.state==='idle'||B.state==='dead')return;
   stats.t+=dt;if(B.stun>0){B.stun-=dt;B.slow=Math.max(0,B.slow-dt);return}
   B.slow=Math.max(0,B.slow-dt);B.atk=Math.max(0,B.atk-dt);
-  const want=B.state==='finalblow'?B.dir:B.state==='run'?Math.atan2(-B.x,-B.z):Math.atan2(P.x-B.x,P.z-B.z);let d=want-B.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));B.yaw+=d*Math.min(1,dt*8);
+  if(B.final){B.chargeIn-=dt;B.wait-=dt}
+  const want=B.state==='run'?Math.atan2(-B.x,-B.z):Math.atan2(P.x-B.x,P.z-B.z);let d=want-B.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));B.yaw+=d*Math.min(1,dt*8);
   if(!B.final&&B.state!=='opening'&&B.state!=='devastating'&&B.state!=='charge'&&B.state!=='leap')B.energy=Math.min(100,B.energy+dt*100/cfg.energyTime);
   if(isCast()){
-    B.cast+=dt;if(B.cast>=B.castMax){const s=B.state;B.state=s==='devastating'?'charge':'chase';if(s==='sweep')sweepLands();if(s==='overhead')overheadLands();if(s==='finalblow')finalLands()}
+    B.cast+=dt;if(B.cast>=B.castMax){const s=B.state;B.state=s==='devastating'?'charge':'chase';if(s==='sweep')sweepLands();if(s==='overhead')overheadLands();}
     return;
   }
   if(B.state==='charge'){
@@ -731,10 +776,17 @@ function stepBoss(dt){
   }
   if(B.state==='leap'){
     B.leap+=dt;const q=Math.min(1,B.leap/LEAP_TIME);B.y=ground(B.x,B.z)+LEAP_HEIGHT*4*q*(1-q);
-    if(q>=1){B.y=ground(B.x,B.z);B.state='chase';shake=.5;shockT=.6;raisePillars();say('The pillars rise again')}
+    if(q>=1){B.y=ground(B.x,B.z);B.state='chase';shake=.5;shockT=.6;restack()}
+    return;
+  }
+  if(B.state==='stomp'){
+    const was=Math.floor(B.leap/STOMP_TIME*STOMPS);B.leap+=dt;const q=Math.min(STOMPS,B.leap/STOMP_TIME*STOMPS),f=q%1;B.y=4*4*f*(1-f);
+    if(Math.floor(q)>was){shake=.4;shockT=.6}
+    if(q>=STOMPS){B.y=0;B.state='chase';restack()}
     return;
   }
   if(B.queue.length){const q=B.queue.shift();beginCast(q,q==='sweep'?cfg.sweepCast:cfg.overheadCast);return}
+  if(!B.final&&B.hp/B.max*100<=FINAL_AT+1e-6)enrage();
   if(B.final)return stepFinal(dt);
   if(B.energy>=100){B.energy=0;beginCast('devastating',cfg.chargeCast);return}
   stats.chaseT+=dt;if(B.slow>0)stats.slowT+=dt;
@@ -753,7 +805,7 @@ function stepPlayer(dt){
   if(P.duck)stats.crouch+=dt;
   P.stun=Math.max(0,P.stun-dt);if(P.stun>0)f=s=0;
   if(P.duck&&wantJump&&!P.air&&P.stun<=0)P.duck=false; // jumping stands you up
-  const n=Math.hypot(f,s)||1,sp=(f<0?cfg.backSpeed:cfg.runSpeed)*(P.duck?cfg.crouchSpeed/100:1)*(P.free?1+cfg.buffSpeed/100:1),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
+  const n=Math.hypot(f,s)||1,sp=(f<0?cfg.backSpeed:cfg.runSpeed)*(P.duck?cfg.crouchSpeed/100:1),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
   const ix=(sy*f-cy*s)/n*sp,iz=(cy*f+sy*s)/n*sp;
   if(!P.air){P.vx=ix;P.vz=iz;if(wantJump&&P.stun<=0){P.vy=JUMP;P.air=true;stats.jumps++}}
   else if(Math.hypot(P.vx,P.vz)<.1&&(f||s)){P.vx=ix*.5;P.vz=iz*.5}
@@ -769,7 +821,7 @@ function stepPlayer(dt){
   if(P.aiming){
     if(P.moving||P.air)stopAim('Aimed Shot cancelled');
     else if((P.aim+=dt)>=aimCast()&&!facing())stopAim('You need to face him');
-    else if(P.aim>=aimCast()){P.aiming=false;aimCd=P.free?0:cfg.aimedCooldown;shoot('aimed');auto=true;autoT=Math.max(autoT,.5)}
+    else if(P.aim>=aimCast()){P.aiming=false;P.stacks=Math.max(0,P.stacks-1);aimCd=cfg.aimedCooldown;shoot('aimed');auto=true;autoT=Math.max(autoT,.5)}
   }
   if(auto&&target&&autoT<=0&&!P.aiming&&P.stun<=0&&facing()){if(dist()<=cfg.shotRange){autoT=cfg.autoInterval;shoot('auto')}else if(msgT<=0)say('Out of range')}
 }
@@ -862,7 +914,7 @@ $('a1').onclick=e=>{autoShot();e.currentTarget.blur()};$('a2').onclick=e=>{slowS
 
 /* ===== Tuning panel ===== */
 const drawTune=()=>{$('tf2').innerHTML=FIELDS.map(([k,l,a,b])=>`<label for="t-${k}">${l}<input id="t-${k}" type="number" step="any" min="${a}" max="${b}" value="${cfg[k]}"></label>`).join('')};drawTune();
-const save=()=>{try{localStorage.setItem('chaser-cfg',JSON.stringify({...cfg,v:8}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('chaser-cfg',JSON.stringify({...cfg,v:9}))}catch(e){}};
 $('tf2').onsubmit=e=>e.preventDefault();
 $('tf2').onchange=e=>{const k=e.target.id.slice(2),f=FIELDS.find(x=>x[0]===k),n=parseFloat(e.target.value);if(Number.isFinite(n))cfg[k]=Math.min(f[3],Math.max(f[2],n));e.target.value=cfg[k];if(stats)stats.custom=true;save();showBinds()};
 // Keeps casual players out of Tuning. It runs in the browser, so it can't stop someone who reads the code.
@@ -898,33 +950,31 @@ function draw(dt){
   if(B.state==='opening'){ba[0].rotation.z=-k*2.4;ba[1].rotation.z=k*2.4;body.position.x=Math.sin(time*40)*.05*k}else{ba[0].rotation.z=0;body.position.x=0}
   if(B.state==='sweep'){ba[1].rotation.z=1.2;body.rotation.y=-k*1.4}
   if(sweepFx>0&&!fxHigh){ba[1].rotation.z=1.2;body.rotation.y=(1-sweepFx/.35)*Math.PI*2}
-  const gr=B.state==='grab'?Math.min(1,B.grab/lockTime()):0;
-  // reach over the shoulder, then bring the sword up in front
-  if(B.state==='grab'){ba[1].rotation.x=gr<.5?-3.7*Math.sin(gr*Math.PI):-3.7+(gr-.5)*2*1.5;ba[1].rotation.z=gr<.5?-.5*gr*2:-.5*(1-gr)*2;ba[0].rotation.x=ba[1].rotation.x;ba[0].rotation.z=-ba[1].rotation.z;body.rotation.x=-.12*Math.sin(gr*Math.PI)}
-  if(B.state==='finalblow'){ba[0].rotation.x=ba[1].rotation.x=-2.2-k*1.1;body.rotation.x=-k*.25}
   if(B.state==='leap'){const q=B.leap/LEAP_TIME;ba[0].rotation.x=ba[1].rotation.x=-2.8*Math.sin(Math.min(1,q*1.4)*Math.PI/2);bl[0].rotation.x=bl[1].rotation.x=-.9*Math.sin(Math.min(1,q)*Math.PI)}
-  if(finalFx>0){ba[0].rotation.x=ba[1].rotation.x=-1.1;body.rotation.x=.5}
+  if(B.state==='stomp'){const f=B.leap/STOMP_TIME*STOMPS%1;ba[0].rotation.x=ba[1].rotation.x=-2.9+Math.sin(time*30)*.12;ba[0].rotation.z=-.4;ba[1].rotation.z=.4;bl[0].rotation.x=bl[1].rotation.x=-.8*Math.sin(f*Math.PI);body.rotation.x=-.12}
+  if(B.final&&B.state==='hold'){ba[0].rotation.z=-.55-Math.sin(time*9)*.06;ba[1].rotation.z=.55+Math.sin(time*9)*.06;body.rotation.x=.22+Math.sin(time*9)*.05;body.position.x=Math.sin(time*45)*.03}
   if(B.state==='overhead'){ba[0].rotation.z=-2.5;body.rotation.y=k*1.2}
   if(sweepFx>0&&fxHigh){ba[0].rotation.z=-1.75;body.rotation.y=-(1-sweepFx/.35)*Math.PI*2}
   const dizzy=B.stun>0&&B.state!=='dead';stars.visible=dizzy;
   if(dizzy){stars.rotation.y=time*5;stars.position.y=6.4+Math.sin(time*6)*.15;body.rotation.z=Math.sin(time*7)*.22;body.rotation.x=.16+Math.cos(time*7)*.14;ba[0].rotation.x=Math.sin(time*7+1)*.35;ba[1].rotation.x=Math.sin(time*7+2.4)*.35;ba[0].rotation.z=-.25;ba[1].rotation.z=.25;bl[0].rotation.x=.1;bl[1].rotation.x=-.1}
   if(B.state==='dead'){boss.rotation.x=-Math.PI/2;boss.position.y=1.2*BOSS_SIZE}else boss.rotation.x=0;
-  const both=B.state==='finalblow'||gr>=.5||finalFx>0;
-  redBlade.visible=both||B.state==='sweep'||sweepFx>0&&!fxHigh;purpleBlade.visible=both||B.state==='overhead'||sweepFx>0&&fxHigh;
+  redBlade.visible=B.state==='sweep'||sweepFx>0&&!fxHigh;purpleBlade.visible=B.state==='overhead'||sweepFx>0&&fxHigh;
   redBack.visible=!redBlade.visible;purpleBack.visible=!purpleBlade.visible;
-  lock.visible=gr>0&&running;if(gr>0){lock.position.set(P.x,P.y+.14,P.z);lock.scale.setScalar(2.4-1.4*gr);lock.rotation.z=(1-gr)*3}
+  // enraged: he glows, the shell and embers show, and the sky turns; the shell flares when a pillar breaks on him
+  {const on=B.final&&B.state!=='dead';rage+=((on?1:0)-rage)*Math.min(1,dt*4);const beat=.5+.5*Math.sin(time*7),hitK=Math.max(0,immuneT/.7);
+    for(const m of [hide,hide2]){m.emissive.set('#ff1c00');m.emissiveIntensity=rage*(.28+.22*beat)}
+    shell.visible=rage>.02;shell.rotation.y=time*.5;shell.scale.setScalar(1+.03*beat+hitK*.14);shell.material.opacity=rage*(.07+.04*beat+hitK*.5);shellLines.material.opacity=rage*(.22+hitK*.78);
+    embers.visible=rage>.1;embers.children.forEach(e=>{const [a,d,o,v]=e.userData,q=(time*v+o)%1;e.position.set(Math.sin(a+q*1.5)*d*1.3,.3+q*8,Math.cos(a+q*1.5)*d*1.3);e.scale.setScalar(rage*(1-q))});
+    scene.background.copy(SKY).lerp(RAGE_SKY,rage*.75);scene.fog.color.copy(scene.background);for(const [m,c] of far)m.color.copy(c).lerp(RAGE_TINT,rage*.45)}
   shock.visible=shockT>0;if(shockT>0){shock.position.set(B.x,B.y+.3,B.z);shock.scale.setScalar(2+(1-shockT/.6)*ARENA);shock.material.opacity=shockT/.6}
-  glow.emissiveIntensity=casting?.9+k*1.2:B.state==='idle'?.25:.9;
+  glow.emissiveIntensity=casting?.9+k*1.2:B.state==='idle'?.25:.9+rage*.9;
   sel.visible=target&&B.state!=='dead';sel.position.set(B.x,B.y+.1,B.z);sel.scale.setScalar(BOSS_SIZE);
   slowRing.visible=B.slow>0&&B.state!=='dead';slowRing.position.set(B.x,B.y+.14,B.z);slowRing.scale.setScalar(BOSS_SIZE);slowRing.rotation.z=time;
   const high=B.state==='overhead';zone.visible=fill.visible=(B.state==='sweep'||high)&&running;
   zone.material.color.set(high?'#8a2be2':'#ff1f3a');fill.material.color.copy(zone.material.color);tops.forEach(t=>t.visible=high&&running);fill.scale.setScalar(Math.max(.001,k));
   arc.visible=sweepFx>0;arc.material.color.set(fxHigh?'#dcb8ff':'#ffb9b0');arc.position.y=fxHigh?2.1:.45;arc.position.x=B.x;arc.position.z=B.z;arc.rotation.z=-(1-sweepFx/.35)*Math.PI*2;
-  const blow=B.state==='finalblow'&&running;
-  slice.visible=blow;edges.forEach(e=>e.visible=blow);sliceFill.visible=blow||finalFx>0;
-  sliceFill.geometry.setDrawRange(0,finalFx>0?Infinity:Math.ceil(k*SLICE_ROWS)*240);sliceFill.material.color.set(finalFx>0?'#fff0c0':'#ff6a00');sliceFill.material.opacity=finalFx>0?finalFx*2:.75;
-  pickup.visible=!!buff&&(buff.t>2||Math.sin(time*22)>-.3);
-  if(buff){pickup.position.set(buff.x,0,buff.z);gem.rotation.y=time*2.5;gem.position.y=2+Math.sin(time*4)*.3;timerRing.scale.setScalar(Math.max(.05,buff.t/cfg.buffTime))}
+  pickups.forEach(({pickup,gem,timerRing},i)=>{const b=buffs[i];pickup.visible=!!b&&(b.t>2||Math.sin(time*22)>-.3);if(!b)return;
+    pickup.position.set(b.x,0,b.z);gem.rotation.y=time*2.5+i;gem.position.y=2+Math.sin(time*4+i)*.3;timerRing.scale.setScalar(Math.max(.05,b.t/cfg.buffTime))});
   const a=P.yaw+camOff,cp=Math.cos(pitch),tx=P.x,ty=P.y+1.9,tz=P.z,sh=shake>0?shake*.5:0;
   cam.position.set(tx-Math.sin(a)*cp*zoom+(Math.random()-.5)*sh,Math.max(.4,ty+Math.sin(pitch)*zoom+(Math.random()-.5)*sh),tz-Math.cos(a)*cp*zoom);cam.lookAt(tx,ty,tz);
   if(document.body.classList.contains('menu')){
@@ -951,23 +1001,24 @@ function draw(dt){
   $('php').style.transform=`scaleX(${P.hp/cfg.playerHealth})`;set('phpt',`${P.hp} / ${cfg.playerHealth}`);
   $('tf').hidden=!target;$('bhp').style.transform=`scaleX(${B.hp/B.max})`;set('bhpt',`${Math.ceil(B.hp)} (${Math.ceil(B.hp/B.max*100)}%)`);
   set('dist',Math.round(dist())+' yd');$('debuff').classList.toggle('on',B.slow>0);clock('dbi',B.slow/cfg.slowDuration,true);set('dbt',B.slow>0?String(Math.ceil(B.slow)):'');
-  const drawing=B.state==='grab';$('cast').hidden=!(casting||drawing)||!running;if(casting||drawing){
+  $('cast').hidden=!casting||!running;if(casting){
     // the two strikes show only a name: the floor tells you when and how to dodge
-    const strike={sweep:'Sweeping Strike',overhead:'Overhead Strike',finalblow:'Final Blow',grab:'Locking on'}[B.state],c=$('cast').classList;
-    c.toggle('plain',!!strike);c.toggle('high',B.state==='overhead');c.toggle('blow',B.state==='finalblow'||drawing);c.toggle('kick',B.state==='devastating');
+    const strike={sweep:'Sweeping Strike',overhead:'Overhead Strike'}[B.state],c=$('cast').classList;
+    c.toggle('plain',!!strike);c.toggle('high',B.state==='overhead');c.toggle('kick',B.state==='devastating');
     set('castn',B.state==='devastating'?'Devastating Charge':'Waking up');
-    $('castb').style.transform=`scaleX(${drawing?Math.min(1,B.grab/lockTime()):strike?1:k})`;set('castt',strike||Math.max(0,B.castMax-B.cast).toFixed(1)+'s');
+    $('castb').style.transform=`scaleX(${strike?1:k})`;set('castt',strike||Math.max(0,B.castMax-B.cast).toFixed(1)+'s');
   }
   {
     // the ability's name lights up letter by letter as the energy reaches it, and stays lit through the cast
-    set('bename',B.final&&!['devastating','charge','leap'].includes(B.state)?'Final Blow':'Devastating Charge');
-    const full=B.state==='devastating'||B.state==='charge'||B.state==='leap'||B.state==='finalblow',en=full?100:B.energy,c=`inset(0 ${100-en}% 0 0)`;
+    // enraged charges come at random, so the bar just burns
+    const now=['devastating','charge','leap'].includes(B.state),full=now||B.final;set('bename',B.final&&!now?'Enraged':'Devastating Charge');
+    const en=full?100:B.energy,c=`inset(0 ${100-en}% 0 0)`;
     $('ben').style.clipPath=$('bename').style.clipPath=c;$('bename').style.opacity=Math.min(1,.15+en/100);
     $('bes').style.left=en+'%';$('bes').style.opacity=en>1&&en<100?1:0;$('bep').classList.toggle('hot',en>=70&&!full);$('bep').classList.toggle('full',full||en>=100);
   }
   $('mj').classList.toggle('on',P.air);$('mc').classList.toggle('on',P.duck);
   $('pcast').hidden=!P.aiming||!running;if(P.aiming){$('pcb').style.transform=`scaleX(${Math.min(1,P.aim/aimCast())})`;set('pct','Aimed Shot '+Math.max(0,aimCast()-P.aim).toFixed(1)+'s')}
-  $('a3').classList.toggle('on',P.aiming);$('a3').classList.toggle('free',P.free);$('pbuff').hidden=!P.free;clock('adi',cfg.aimedCooldown?aimCd/cfg.aimedCooldown:0);set('adt',aimCd>0?String(Math.ceil(aimCd)):'');clock('kdi',cfg.interruptCooldown?kickCd/cfg.interruptCooldown:0);set('kdt',kickCd>0?String(Math.ceil(kickCd)):'');
+  $('a3').classList.toggle('on',P.aiming);$('a3').classList.toggle('free',P.stacks>0);$('pbuff').hidden=$('stk').hidden=!P.stacks;if(P.stacks){set('stk',String(P.stacks));set('pbn','Powerful Shot x'+P.stacks)}clock('adi',cfg.aimedCooldown?aimCd/cfg.aimedCooldown:0);set('adt',aimCd>0?String(Math.ceil(aimCd)):'');clock('kdi',kickCd/(kickMax||1));set('kdt',kickCd>0?String(Math.ceil(kickCd)):'');
   {const left=auto&&!P.aiming?Math.min(1,autoT/cfg.autoInterval):0;$('asi').style.height=left*100+'%';$('asi').style.display=left>0?'block':'none';$('a1').classList.toggle('ready',auto&&running&&!P.aiming&&B.state!=='dead'&&autoT<=0&&(!facing()||dist()>cfg.shotRange))}
   $('a1').classList.toggle('on',auto);{const away=!facing();$('a1').classList.toggle('away',auto&&away);for(const i of ['a2','a3','a4'])$(i).classList.toggle('away',away)}clock('cdi',cfg.slowCooldown?slowCd/cfg.slowCooldown:0);set('cdt',slowCd>0?String(Math.ceil(slowCd)):'');
 }
@@ -976,11 +1027,11 @@ let last=performance.now();
 function frame(now){
   const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;if(!paused)time+=dt;
   if(running&&!paused)for(let r=dt;r>1e-6;r-=1/60)step(Math.min(r,1/60));
-  if(!paused){sweepFx=Math.max(0,sweepFx-dt);shake=Math.max(0,shake-dt);finalFx=Math.max(0,finalFx-dt);shockT=Math.max(0,shockT-dt);msgT-=dt}if(msgT<=0&&$('msg').textContent)$('msg').textContent='';
+  if(!paused){sweepFx=Math.max(0,sweepFx-dt);shake=Math.max(0,shake-dt);immuneT=Math.max(0,immuneT-dt);shockT=Math.max(0,shockT-dt);msgT-=dt}if(msgT<=0&&$('msg').textContent)$('msg').textContent='';
   draw(dt);requestAnimationFrame(frame);
 }
 reset();
-window.trial={cfg,keys,step,start,get P(){return P},get B(){return B},get stats(){return stats},get running(){return running},slowShot,autoShot,aimedShot,kick,duck,inSlice,get buff(){return buff},binds,get paused(){return paused},pillars:parts,inLane,get aimCd(){return aimCd}}; // handy from the console
+window.trial={cfg,keys,step,start,get P(){return P},get B(){return B},get stats(){return stats},get running(){return running},slowShot,autoShot,aimedShot,kick,duck,get buffs(){return buffs},binds,get paused(){return paused},pillars:parts,inLane,get aimCd(){return aimCd},get kickCd(){return kickCd}}; // handy from the console
 requestAnimationFrame(frame);
 }
 </script>
