@@ -103,7 +103,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 #card[hidden],#cast[hidden],#tf[hidden],#tbox[hidden]{display:none}
 #card section{background:#2b1228f5;border-radius:12px;padding:26px 28px;width:min(540px,100%)}
 #card p{margin:10px 0 14px}
-#card dl{display:grid;grid-template-columns:auto 1fr;gap:3px 18px;margin:0 0 18px}
+#card dl:not(.sheet){display:grid;grid-template-columns:auto 1fr;gap:3px 18px;margin:0 0 18px}
 dt{font-weight:800;color:var(--teal)}dd{margin:0}
 </style>
 <div id="tune"><button id="tbtn" aria-expanded="false">Tuning</button>
@@ -112,8 +112,8 @@ dt{font-weight:800;color:var(--teal)}dd{margin:0}
 <div id="card"><section>
   <h1 id="ct">Chaser trial</h1>
   <p id="cp">He stands idle until you attack. Then he casts for 5 seconds and comes for you, faster than you can run. Keep him slowed. Jump his sweep as the cast ends, or stand on a platform. Crouch under his overhead strike, which reaches the platforms too and cuts down pillars. Get out of the blue lanes before they land. At 25% he holds the middle: get out of the orange slice, then grab the gold buff it leaves at the far end. When his energy fills, interrupt Devastating Charge or he runs you down.</p>
-  <dl id="keys"></dl>
-  <button id="go">Enter the arena</button> <button id="cbinds" class="quiet">Keybinds</button>
+  <dl id="keys"></dl><dl id="cstats" class="sheet" hidden></dl>
+  <button id="go">Enter the arena</button> <button id="cbinds" class="quiet">Keybinds</button> <button id="cbadges" class="quiet">Badges</button>
 </section></div>
 
 <style>
@@ -133,6 +133,51 @@ dt{font-weight:800;color:var(--teal)}dd{margin:0}
 .quiet{background:#5a2a4c;color:var(--ink)}
 @media(max-width:480px){#blist div{grid-template-columns:minmax(0,1fr) 88px 88px}#pause section{padding:18px 14px}}
 </style>
+<style>
+#win{z-index:3;position:fixed;inset:0;overflow:auto;padding:22px 16px;background:radial-gradient(circle at 50% 0,#b0441fe6,#3a1230f2 60%)}
+#win[hidden],#win [hidden]{display:none}
+#win>div{max-width:1080px;margin:auto;position:relative}
+#win header{text-align:center;margin-bottom:16px}
+#win h1{font-size:clamp(36px,6vw,52px);color:#ffe08a;text-shadow:0 3px 0 #6b1f14}
+#win header p{margin:6px 0 0;font-size:18px}#win header b{color:#ffe08a}
+#wgrid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:start}
+#wgrid.solo{grid-template-columns:minmax(0,1fr)}
+#win section{background:#2b1228;border-radius:12px;padding:16px 18px}
+#win h2{font-size:25px;margin-bottom:10px}
+.sheet{margin:0;display:grid;grid-template-columns:1fr auto}
+.sheet dt,.sheet dd{padding:6px 0;border-top:1px solid #ffffff1f;color:var(--ink);font-weight:500}.sheet dd{font-weight:800;text-align:right}
+.sheet .sub{padding-left:16px;border:0;padding-top:0;color:#dcbcd0}
+#wb{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.badge{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;align-items:center;padding:7px;border-radius:9px;background:#ffffff0d;line-height:1.2;font-size:14px;color:#cfaec2}
+.badge b{display:block;font-size:16px;color:inherit}
+.badge .hex{position:relative;width:54px;height:58px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#5b4455;padding:3px}
+.badge .hex>span{display:block;width:100%;height:100%;clip-path:inherit;background:#21101f}
+.badge svg{width:100%;height:100%;display:block;filter:grayscale(1);opacity:.28}
+.badge i{position:absolute;left:0;right:0;bottom:9px;text-align:center;font:800 16px "Alegreya Sans",sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 3px #000}
+.badge.have .hex{background:var(--c)}.badge.have svg{filter:none;opacity:1}.badge.have{color:var(--ink)}
+.badge.now{background:linear-gradient(100deg,#ffd24a40,#ffffff14);box-shadow:0 0 0 2px #ffd24a;animation:pop .45s ease-out backwards}
+.badge em{font-style:normal;font-weight:800;color:#2b1228;background:#ffd24a;border-radius:4px;padding:0 6px;margin-left:6px;font-size:13px}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+#conf{position:fixed;inset:0;pointer-events:none;overflow:hidden}#conf i{position:absolute;top:-20px;width:9px;height:15px;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--x),108vh) rotate(var(--r))}}
+#win .row{justify-content:center;margin:16px 0 4px;position:sticky;bottom:0}#win .row button{box-shadow:0 4px 18px #000a}
+#cstats{margin:0 0 18px}
+@media(max-width:760px){#wgrid{grid-template-columns:minmax(0,1fr)}#wb{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="b-crown" viewBox="0 0 64 64"><rect width="64" height="64" fill="#8a2f1d"/><path d="M12 46L9 20L23 31L32 14L41 31L55 20L52 46Z" fill="#ffd24a"/><path d="M12 50H52" stroke="#fff3b0" stroke-width="5"/></symbol>
+<symbol id="b-clock" viewBox="0 0 64 64"><rect width="64" height="64" fill="#1c5f78"/><circle cx="32" cy="34" r="19" fill="#eafcff"/><path d="M32 22V34L41 40" fill="none" stroke="#17445a" stroke-width="4.500" stroke-linecap="round"/><path d="M26 10H38M32 10V15" stroke="#eafcff" stroke-width="5"/></symbol>
+<symbol id="b-shield" viewBox="0 0 64 64"><rect width="64" height="64" fill="#24548f"/><path d="M32 9L52 16V32C52 44 43 51 32 56C21 51 12 44 12 32V16Z" fill="#dbe9ff"/><path d="M32 9V56C21 51 12 44 12 32V16Z" fill="#8fb6ef"/></symbol>
+<symbol id="b-heart" viewBox="0 0 64 64"><rect width="64" height="64" fill="#5a1026"/><path d="M32 54L11 32C4 22 13 10 23 13C28 14 31 18 32 21C33 18 36 14 41 13C51 10 60 22 53 32Z" fill="#ff4f5e"/><path d="M33 19L26 29L37 35L29 51" fill="none" stroke="#5a1026" stroke-width="4"/></symbol>
+<symbol id="b-gem" viewBox="0 0 64 64"><rect width="64" height="64" fill="#7a4a08"/><path d="M32 8L50 30L32 56L14 30Z" fill="#ffd24a"/><path d="M32 8L50 30H14Z" fill="#fff0b0"/><path d="M32 8V56" stroke="#c98a12" stroke-width="2"/></symbol>
+<symbol id="b-pillar" viewBox="0 0 64 64"><rect width="64" height="64" fill="#2e3f8f"/><path d="M8 50H56" stroke="#a9b8ff" stroke-width="4"/><path d="M14 44L40 10L51 18L26 48Z" fill="#dca06f"/><path d="M36 9L41 3L58 16L53 22Z" fill="#b9744a"/></symbol>
+<symbol id="b-chain" viewBox="0 0 64 64"><rect width="64" height="64" fill="#14566f"/><circle cx="40" cy="41" r="14" fill="#a9ecff"/><g fill="none" stroke="#eafcff" stroke-width="4.500"><circle cx="13" cy="15" r="6"/><circle cx="23" cy="23" r="6"/></g></symbol>
+</defs></svg>
+<div id="win" hidden role="dialog" aria-label="Victory"><div id="conf" aria-hidden="true"></div><div>
+  <header><h1 id="wt"></h1><p id="wp"></p></header>
+  <div id="wgrid"><section id="wstats"><h2>Stats</h2><dl class="sheet" id="ws"></dl></section><section><h2 id="wbt"></h2><div id="wb"></div></section></div>
+  <div class="row"><button id="wgo"></button><button id="wback" class="quiet">Back</button></div>
+</div></div>
 <div id="pause" hidden>
   <section id="pmain" role="dialog" aria-label="Paused"><h2>Paused</h2><button id="presume">Resume</button><button id="pbinds" class="quiet">Keybinds</button><button id="prestart" class="quiet">Restart the attempt</button></section>
   <section id="pkeys" role="dialog" aria-label="Keybinds" hidden><h2>Keybinds</h2><p id="bmsg" role="status"></p><div id="blist"></div><div class="row"><button id="bback">Done</button><button id="breset" class="quiet">Reset to defaults</button></div></section>
@@ -295,7 +340,7 @@ function reset(){
   P={x:0,z:-32,y:0,vy:0,yaw:0,hp:cfg.playerHealth,air:false,vx:0,vz:0,walk:0,shot:0,aim:0,aiming:false,stun:0,duck:false,free:false};
   B={x:0,z:0,y:0,yaw:Math.PI,hp:cfg.bossHealth,max:cfg.bossHealth,state:'idle',cast:0,castMax:1,slow:0,swing:.4,queue:[],energy:0,final:false,gap:0,dir:0,walk:0,atk:0};
   arrows.forEach(a=>scene.remove(a.m));arrows=[];
-  stats={t:0,slowT:0,chaseT:0,dodged:0,hit:0,ducked:0,over:0,kicked:0,charged:0,pillar:0,blows:0,blowHit:0};
+  stats={t:0,slowT:0,chaseT:0,dodged:0,hit:0,ducked:0,over:0,kicked:0,charged:0,pillar:0,blows:0,blowHit:0,taken:0,jumps:0,crouch:0,auto:0,aimed:0,slow:0,wasted:0,buffLeft:0,custom:FIELDS.some(([k])=>cfg[k]!==DEFAULTS[k])};
   pillars.forEach(resetPillar);buff=null;finalFx=0;
   target=auto=false;autoT=slowCd=kickCd=aimCd=shake=sweepFx=0;camOff=0;$('fct').textContent='';say('');
 }
@@ -321,14 +366,70 @@ function stepPillars(dt){
     }else if(p.state==='down'&&p.t>2.2)p.state='gone';
   }
 }
-function start(){reset();running=true;paused=false;$('pause').hidden=true;for(const k in keys)keys[k]=false;$('card').hidden=true;document.activeElement?.blur()}
+function start(){reset();running=true;paused=false;$('pause').hidden=$('win').hidden=true;$('conf').textContent='';for(const k in keys)keys[k]=false;$('card').hidden=true;document.activeElement?.blur()}
+/* ===== Stats and badges ===== */
+const clockText=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const missed=()=>stats.charged+stats.wasted, slowedPct=()=>stats.chaseT?stats.slowT/stats.chaseT*100:0;
+const BRONZE='#c9834a',SILVER='#cfd8e6',GOLD='#ffd24a',RED='#ff4f5e',TEAL='#5fd6c8';
+// 23 Aimed Shots kill him at the default numbers, so 20 is close to the most a run can hold
+const BADGES=[
+  ['first','Chaser Down','Beat the Chaser','b-crown',GOLD,'',()=>true],
+  ['nodmg','Untouchable','Take no damage','b-shield',GOLD,'',()=>stats.taken===0],
+  ['onehp','By a Thread','Win with 1 health left','b-heart',RED,'1',()=>P.hp===1],
+  ['nomiss','Not On My Watch','Miss no interrupts','i-kick',GOLD,'',()=>stats.kicked>0&&missed()===0],
+  ['buff','Empowered','Grab the gold buff','b-gem',GOLD,'',()=>P.free],
+  ['nobuff','Who Needs It','Win without the gold buff','b-gem',SILVER,'0',()=>!P.free],
+  ['buzzer','Buzzer Beater','Grab the buff with under 2 seconds left','b-gem',RED,'<2',()=>stats.buffLeft>0&&stats.buffLeft<2],
+  ['aim10','Marksman','10+ Aimed Shots','i-aimed',BRONZE,'10+',()=>stats.aimed>=10],
+  ['aim13','Sharpshooter','13+ Aimed Shots','i-aimed',SILVER,'13+',()=>stats.aimed>=13],
+  ['aim16','Sniper','16+ Aimed Shots','i-aimed',GOLD,'16+',()=>stats.aimed>=16],
+  ['aim20','One-Trick Hunter','20+ Aimed Shots','i-aimed',RED,'20+',()=>stats.aimed>=20],
+  ['aim0','Hip Fire','No Aimed Shots','i-auto',TEAL,'0',()=>stats.aimed===0],
+  ['jump50','Spring in Your Step','50+ jumps','i-jump',BRONZE,'50+',()=>stats.jumps>=50],
+  ['jump100','Bunny Hopper','100+ jumps','i-jump',SILVER,'100+',()=>stats.jumps>=100],
+  ['jump500','Why? How?!','500+ jumps. Why/how did you do this?!','i-jump',GOLD,'500+',()=>stats.jumps>=500],
+  ['crouch','Crab Walk','Spend 60+ seconds crouching','i-crouch',SILVER,'60s',()=>stats.crouch>=60],
+  ['slow','Ball and Chain','Keep him slowed for 95% of the chase','b-chain',SILVER,'95%',()=>slowedPct()>=95],
+  ['pillar','Timber!','Never get hit by a pillar','b-pillar',SILVER,'',()=>stats.pillar===0],
+  ['fast4','Quick Work','Win in under 4 minutes','b-clock',SILVER,'4:00',()=>stats.t<240],
+  ['fast330','Speed Runner','Win in under 3:30','b-clock',GOLD,'3:30',()=>stats.t<210],
+  ['long','The Long Way','Win a fight of 8+ minutes','b-clock',BRONZE,'8:00',()=>stats.t>=480],
+  ['charged','Walk It Off','Win after taking a Devastating Charge','i-kick',RED,'',()=>stats.charged>0]
+];
+let record={badges:[],best:0};
+try{const r=JSON.parse(localStorage.getItem('chaser-record')||'{}');if(Array.isArray(r.badges))record.badges=BADGES.map(b=>b[0]).filter(id=>r.badges.includes(id));if(r.best>0)record.best=+r.best}catch(e){}
+function drawBadges(now,fresh){
+  const rank=id=>now.includes(id)?0:1,list=[...BADGES].sort((a,b)=>rank(a[0])-rank(b[0]));
+  $('wb').innerHTML=list.map(([id,name,desc,icon,color,num],i)=>{const n=now.includes(id),h=n||record.badges.includes(id);
+    return `<div class="badge${h?' have':''}${n?' now':''}" style="--c:${color};animation-delay:${i*70}ms"><div class="hex"><span><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#${icon}"/></svg></span>${num?`<i>${esc(num)}</i>`:''}</div><div><b>${name}${fresh.includes(id)?'<em>New</em>':''}</b>${esc(desc)}${h?'':' (locked)'}</div></div>`}).join('');
+}
+const sheet=()=>[['Damage taken',stats.taken],['Interrupts',stats.kicked+missed()],['Hit',stats.kicked,1],['Missed',missed(),1],['Jumps',stats.jumps],['Time crouching',clockText(stats.crouch)],['Aimed Shots',stats.aimed],['Auto Shots',stats.auto],['Slow Shots',stats.slow],['Time slowed',Math.round(slowedPct())+'%'],['Sweeps dodged',stats.dodged+' of '+(stats.dodged+stats.hit)],['Overheads ducked',stats.ducked+' of '+stats.over],['Final Blows dodged',(stats.blows-stats.blowHit)+' of '+stats.blows]].map(([a,b,sub])=>`<dt${sub?' class="sub"':''}>${a}</dt><dd${sub?' class="sub"':''}>${b}</dd>`).join('');
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const c=['#ffd24a','#ff4f5e','#5fd6c8','#b77bf2','#fff4e2'];
+  $('conf').innerHTML=Array.from({length:90},(_,i)=>`<i style="left:${Math.random()*100}%;background:${c[i%5]};--x:${Math.random()*160-80}px;--r:${Math.random()*1400-700}deg;animation-duration:${2.4+Math.random()*2.4}s;animation-delay:${Math.random()*.9}s"></i>`).join('');
+}
+function showVictory(){
+  const now=stats.custom?[]:BADGES.filter(b=>b[6]()).map(b=>b[0]),fresh=now.filter(id=>!record.badges.includes(id)),best=!stats.custom&&(!record.best||stats.t<record.best);
+  if(!stats.custom){record.badges.push(...fresh);if(best)record.best=stats.t;try{localStorage.setItem('chaser-record',JSON.stringify(record))}catch(e){}}
+  $('wt').textContent='The Chaser is down';
+  $('wp').innerHTML=`Time <b>${clockText(stats.t)}</b>, health left <b>${P.hp} of ${cfg.playerHealth}</b>. `+(stats.custom?'Tuned numbers were used, so this run earns no badges.':best?'New best time!':`Best time <b>${clockText(record.best)}</b>.`);
+  $('wbt').textContent=stats.custom?'Badges':`Badges: ${now.length} this run, ${record.badges.length} of ${BADGES.length} collected`;
+  $('ws').innerHTML=sheet();$('wstats').hidden=false;$('wgrid').className='';$('wback').hidden=true;$('wgo').hidden=false;$('wgo').textContent=`Play again (${label('restart')})`;
+  drawBadges(now,fresh);$('win').hidden=false;$('win').scrollTop=0;confetti();
+}
+function showCollection(){
+  $('wt').textContent='Your badges';$('wp').innerHTML=`<b>${record.badges.length} of ${BADGES.length}</b> collected`+(record.best?`, best time <b>${clockText(record.best)}</b>`:'');
+  $('wbt').textContent='Beat the Chaser to earn these';$('wstats').hidden=true;$('wgrid').className='solo';$('wgo').hidden=true;$('wback').hidden=false;$('conf').textContent='';
+  drawBadges([],[]);$('win').hidden=false;$('win').scrollTop=0;$('wback').focus();
+}
 function finish(win){
   running=false;auto=false;
-  const pct=stats.chaseT?Math.round(stats.slowT/stats.chaseT*100):0,total=stats.dodged+stats.hit;
-  $('ct').textContent=win?'The Chaser is down':'You died';
-  $('cp').textContent=`${win?'':`He had ${Math.ceil(B.hp/B.max*100)}% health left. `}The fight lasted ${Math.round(stats.t)} seconds. You dodged ${stats.dodged} of ${total} sweeps, ducked ${stats.ducked} of ${stats.over} overhead strikes, got hit by falling pillars ${stats.pillar} time${stats.pillar===1?'':'s'}, interrupted ${stats.kicked} of ${stats.kicked+stats.charged} charges, ${stats.blows?`dodged ${stats.blows-stats.blowHit} of ${stats.blows} Final Blows, `:''}and kept him slowed for ${pct}% of the chase.`;
-  $('keys').hidden=true;$('keys').style.display='none';$('go').textContent=`Try again (${label('restart')})`;
-  setTimeout(()=>{if(!running){$('card').hidden=false}},win?1400:900);
+  if(!win){
+    $('ct').textContent='You died';$('cp').textContent=`He had ${Math.ceil(B.hp/B.max*100)}% health left after ${clockText(stats.t)}.`;
+    $('keys').style.display='none';$('cstats').innerHTML=sheet();$('cstats').hidden=false;$('go').textContent=`Try again (${label('restart')})`;
+  }
+  const run=stats;setTimeout(()=>{if(!running&&stats===run){if(win)showVictory();else $('card').hidden=false}},win?1400:900);
 }
 let msgT=0;function say(t){$('msg').textContent=t;msgT=1.6}
 const v3=new THREE.Vector3();
@@ -341,6 +442,7 @@ const dist=()=>Math.hypot(P.x-B.x,P.z-B.z);
 
 /* ===== Combat ===== */
 function shoot(kind){
+  stats[kind]++;
   const m=new THREE.Mesh(box(.1,.1,1.3),kind==='auto'?leather:new THREE.MeshBasicMaterial({color:kind==='slow'?'#5fd6c8':'#ffe08a'}));
   if(kind==='slow')m.scale.set(3,3,1.2);if(kind==='aimed')m.scale.set(3.5,3.5,2);
   m.position.set(P.x,P.y+1.5,P.z);scene.add(m);arrows.push({m,kind});P.shot=.3;
@@ -367,7 +469,7 @@ function kick(){
   if(kickCd>0)return say('Not ready yet');
   target=true;if(dist()>cfg.shotRange)return say('Out of range');
   kickCd=cfg.interruptCooldown;stopAim();P.shot=.3;
-  if(B.state==='devastating'){B.state='chase';stats.kicked++;fct('Interrupted',B.x,B.y+5,B.z,'#5fd6c8')}else say('Nothing to interrupt');
+  if(B.state==='devastating'){B.state='chase';stats.kicked++;fct('Interrupted',B.x,B.y+5,B.z,'#5fd6c8')}else{stats.wasted++;say('Nothing to interrupt')}
 }
 function duck(){if(running&&P.stun<=0&&(P.duck||!P.air))P.duck=!P.duck}
 function beginCast(state,s){B.state=state;B.cast=0;B.castMax=Math.max(.01,s)}
@@ -382,7 +484,7 @@ function land(a){
   if(100-after<=FINAL_AT&&!B.final){B.final=true;B.gap=cfg.finalGap/2}
   B.queue.push(...due.filter(([p])=>p>before&&p<=after).sort((a,b)=>a[0]-b[0]).map(d=>d[1]));
 }
-function hurt(n,why){P.hp=Math.max(0,P.hp-n);shake=.35;$('hurt').animate([{opacity:.9},{opacity:0}],450);fct('-'+n+' '+why,P.x,P.y+2.6,P.z,'#ff8b94');if(P.hp<=0&&running)finish(false)}
+function hurt(n,why){stats.taken+=Math.min(n,P.hp);P.hp=Math.max(0,P.hp-n);shake=.35;$('hurt').animate([{opacity:.9},{opacity:0}],450);fct('-'+n+' '+why,P.x,P.y+2.6,P.z,'#ff8b94');if(P.hp<=0&&running)finish(false)}
 function sweepLands(){
   sweepFx=.35;fxHigh=false;
   if(P.y>cfg.sweepHeight){stats.dodged++;fct('Dodged',P.x,P.y+2.6,P.z,'#5fd6c8')}
@@ -403,7 +505,7 @@ function finalLands(){
 }
 function stepBuff(dt){
   if(!buff)return;buff.t-=dt;
-  if(Math.hypot(P.x-buff.x,P.z-buff.z)<BUFF_REACH){buff=null;P.free=true;aimCd=0;say('Aimed Shot empowered');fct('Empowered!',P.x,P.y+2.8,P.z,'#ffd24a')}
+  if(Math.hypot(P.x-buff.x,P.z-buff.z)<BUFF_REACH){stats.buffLeft=stats.buffLeft||buff.t;buff=null;P.free=true;aimCd=0;say('Aimed Shot empowered');fct('Empowered!',P.x,P.y+2.8,P.z,'#ffd24a')}
   else if(buff.t<=0)buff=null;
 }
 // run to the middle, then Final Blow after Final Blow, each one aimed at the quarter you're standing in
@@ -443,11 +545,12 @@ function stepPlayer(dt){
   let f=(on('forward')||both?1:0)-on('back'),s=on('strafeR')-on('strafeL');
   const t=on('turnR')-on('turnL');if(canTurn)P.yaw-=t*TURN*dt;
   s=Math.sign(s);
+  if(P.duck)stats.crouch+=dt;
   P.stun=Math.max(0,P.stun-dt);if(P.stun>0)f=s=0;
   if(P.duck&&wantJump&&!P.air&&P.stun<=0)P.duck=false; // jumping stands you up
   const n=Math.hypot(f,s)||1,sp=(f<0?cfg.backSpeed:cfg.runSpeed)*(P.duck?cfg.crouchSpeed/100:1),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
   const ix=(sy*f-cy*s)/n*sp,iz=(cy*f+sy*s)/n*sp;
-  if(!P.air){P.vx=ix;P.vz=iz;if(wantJump&&P.stun<=0){P.vy=JUMP;P.air=true}}
+  if(!P.air){P.vx=ix;P.vz=iz;if(wantJump&&P.stun<=0){P.vy=JUMP;P.air=true;stats.jumps++}}
   else if(Math.hypot(P.vx,P.vz)<.1&&(f||s)){P.vx=ix*.5;P.vz=iz*.5}
   let x=P.x+P.vx*dt,z=P.z+P.vz*dt;
   for(const p of PLATFORMS){const d=Math.hypot(x-p.x,z-p.z);if(d<p.r&&P.y<p.h-.3){const k=(p.r+.001)/(d||1);x=p.x+(x-p.x)*k;z=p.z+(z-p.z)*k}}
@@ -478,7 +581,7 @@ addEventListener('keydown',e=>{
   if(capture)return captureKey(e);
   if(typing(e)){if(e.code==='Escape')e.target.blur();return}
   if(e.code==='Escape'){e.preventDefault();if(!e.repeat)escape();return}
-  if(!running){if(actionFor(e.code,e.shiftKey)==='restart'&&!$('card').hidden&&$('pause').hidden&&!e.ctrlKey&&!e.metaKey)start();return}
+  if(!running){if(actionFor(e.code,e.shiftKey)==='restart'&&(!$('card').hidden||!$('win').hidden&&!$('wgo').hidden)&&$('pause').hidden&&!e.ctrlKey&&!e.metaKey)start();return}
   if(paused||e.ctrlKey||e.metaKey||e.altKey)return;
   if(['Tab','Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)||actionFor(e.code,e.shiftKey))e.preventDefault();
   if(e.repeat)return;
@@ -502,7 +605,7 @@ function setPaused(v){
 }
 function openBinds(){capture=null;$('pause').hidden=false;$('pmain').hidden=true;$('pkeys').hidden=false;bindMsg();drawBinds();$('bback').focus()}
 function closeBinds(){capture=null;$('pkeys').hidden=true;if(paused){$('pmain').hidden=false;$('presume').focus()}else $('pause').hidden=true}
-function escape(){if(!$('pkeys').hidden)closeBinds();else if(running)setPaused(!paused)}
+function escape(){if(!$('pkeys').hidden)closeBinds();else if(!$('win').hidden){if(!$('wback').hidden)$('win').hidden=true}else if(running)setPaused(!paused)}
 const bindMsg=t=>$('bmsg').textContent=t||'Click a slot, then press a key or mouse button. Shift + a key works too.';
 function drawBinds(){
   $('blist').innerHTML=ACTIONS.map(([id,name])=>`<div><span>${name}</span>${[0,1].map(i=>{const c=capture&&capture.id===id&&capture.i===i,b=binds[id][i];return `<button data-id="${id}" data-i="${i}" class="${c?'cap':b?'':'none'}" aria-label="${name}, slot ${i+1}">${c?'Press a key':esc(keyName(b))||'Empty'}</button>`}).join('')}</div>`).join('');
@@ -524,7 +627,7 @@ function captureKey(e){
 addEventListener('keyup',e=>{if(capture&&e.code.startsWith('Shift'))setBind(e.code)});
 $('blist').onclick=e=>{const b=e.target.closest('button');if(!b)return;capture={id:b.dataset.id,i:+b.dataset.i};bindMsg('Press a key. Esc cancels, Backspace clears the slot.');drawBinds();document.activeElement?.blur()};
 $('presume').onclick=()=>setPaused(false);$('prestart').onclick=()=>start();
-$('pbinds').onclick=$('cbinds').onclick=openBinds;$('bback').onclick=closeBinds;
+$('pbinds').onclick=$('cbinds').onclick=openBinds;$('cbadges').onclick=showCollection;$('wback').onclick=()=>{$('win').hidden=true};$('wgo').onclick=()=>start();$('bback').onclick=closeBinds;
 $('breset').onclick=()=>{capture=null;defaultBinds();saveBinds();showBinds();drawBinds();bindMsg('Back to the default keys.')};
 addEventListener('keyup',e=>{keys[e.code]=false});
 let letGo=false;
@@ -555,7 +658,7 @@ $('a1').onclick=e=>{autoShot();e.currentTarget.blur()};$('a2').onclick=e=>{slowS
 const drawTune=()=>{$('tf2').innerHTML=FIELDS.map(([k,l,a,b])=>`<label for="t-${k}">${l}<input id="t-${k}" type="number" step="any" min="${a}" max="${b}" value="${cfg[k]}"></label>`).join('')};drawTune();
 const save=()=>{try{localStorage.setItem('chaser-cfg',JSON.stringify({...cfg,v:4}))}catch(e){}};
 $('tf2').onsubmit=e=>e.preventDefault();
-$('tf2').onchange=e=>{const k=e.target.id.slice(2),f=FIELDS.find(x=>x[0]===k),n=parseFloat(e.target.value);if(Number.isFinite(n))cfg[k]=Math.min(f[3],Math.max(f[2],n));e.target.value=cfg[k];save()};
+$('tf2').onchange=e=>{const k=e.target.id.slice(2),f=FIELDS.find(x=>x[0]===k),n=parseFloat(e.target.value);if(Number.isFinite(n))cfg[k]=Math.min(f[3],Math.max(f[2],n));e.target.value=cfg[k];if(stats)stats.custom=true;save()};
 // Keeps casual players out of Tuning. It runs in the browser, so it can't stop someone who reads the code.
 const TUNE_HASH='240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
 let unlocked=false;try{unlocked=sessionStorage.getItem('chaser-tune')===TUNE_HASH}catch(e){}
