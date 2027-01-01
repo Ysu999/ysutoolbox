@@ -250,7 +250,7 @@ const $=id=>document.getElementById(id);
 const DEFAULTS={
   playerHealth:100, runSpeed:7, backSpeed:4.5,
   autoDamage:100, autoInterval:2, shotRange:40,
-  slowPercent:50, slowDuration:10, slowCooldown:5,
+  slowPercent:50, slowDuration:7, slowCooldown:5,
   bossHealth:20000, bossSpeedBonus:30, openingCast:5,
   meleeDamage:35, meleeInterval:1.5, meleeRange:3.5,
   sweepCast:3, sweepDamage:33, sweepHeight:0.5,
@@ -262,7 +262,8 @@ const DEFAULTS={
   pillarDelay:5, pillarDamage:33, pillarBossDamage:500, pillarBossStun:1.5,
   autoArc:180, // he must be inside this many degrees in front of you for any shot to fire
  
-  finalCast:5, finalGap:2, finalGrab:2.5, finalDamage:99, finalRun:32, buffTime:7, buffCast:3, buffSpeed:10, buffHaste:50
+  finalCast:5, finalGap:2, finalGrab:2.5, finalDamage:99, finalRun:32, buffTime:7, buffCast:3, buffSpeed:10, buffHaste:50,
+  finalChargeCast:3, finalChargeChance:33, finalChargeBy:9
 };
 // percent health left when he does each strike
 const SWEEP_AT=[80,60,40], OVERHEAD_AT=[90,70,50];
@@ -271,12 +272,13 @@ const BUFF_REACH=2.5, LEAP_TIME=1.1, LEAP_HEIGHT=9, RISE_TIME=.9;
 const PILLAR_COUNT=36, PILLAR_WIDTH=3, LANE_WIDTH=4, STUMP=2, FALL_TIME=.7;
 const ARENA=48, GRAVITY=19, JUMP=7.9, TURN=3.1, ARROW=45;
 const PLATFORMS=[[24,0],[-24,0],[0,24],[0,-24]].map(([x,z])=>({x,z,r:4,h:1.2}));
-const FIELDS=[['slowPercent','Slow strength %',0,95],['slowDuration','Slow lasts (s)',1,60],['slowCooldown','Slow cooldown (s)',0,60],['bossSpeedBonus','Boss speed bonus %',0,300],['openingCast','Opening cast (s)',0,30],['bossHealth','Boss health',100,1e6],['autoDamage','Auto Shot damage',1,1e5],['autoInterval','Auto Shot every (s)',.2,20],['sweepCast','Sweep cast (s)',.5,20],['sweepDamage','Sweep damage',0,1000],['meleeDamage','Melee damage',0,1000],['aimedDamage','Aimed Shot damage',1,1e5],['aimedCast','Aimed Shot cast (s)',.1,30],['aimedCooldown','Aimed Shot cooldown (s)',0,120],['interruptCooldown','Counter Shot cooldown (s)',0,120],['energyTime','Energy fills in (s)',1,600],['chargeCast','Charge cast (s)',.5,30],['chargeDamage','Charge damage',0,1000],['stun','Charge stun (s)',0,10],['overheadCast','Overhead cast (s)',.5,20],['overheadDamage','Overhead damage',0,1000],['crouchSpeed','Crouch speed %',0,100],['pillarsFirst','Pillars, 1st of each strike',0,36],['pillarsSecond','Pillars, 2nd of each strike',0,36],['pillarsThird','Pillars, 3rd (36 = all left)',0,36],['pillarDelay','Pillars fall after (s)',.7,30],['pillarDamage','Pillar damage',0,1000],['pillarBossDamage','Pillar damage to him',0,1e5],['pillarBossStun','Pillar stuns him (s)',0,20],['autoArc','Facing arc for shots (degrees)',10,360],['finalCast','Final Blow cast (s)',.5,30],['finalGap','Pause between Final Blows (s)',.1,60],['finalGrab','Lock-on cast (s)',.1,30],['finalRun','Run to the middle (yards per s)',3,80],['finalDamage','Final Blow damage',0,1000],['buffTime','Buff lasts on the floor (s)',1,60],['buffCast','Powerful Shots: Aimed cast (s)',.1,30],['buffSpeed','Powerful Shots: speed bonus %',0,200],['buffHaste','Powerful Shots: his cast time %',10,200]];
+const FIELDS=[['slowPercent','Slow strength %',0,95],['slowDuration','Slow lasts (s)',1,60],['slowCooldown','Slow cooldown (s)',0,60],['bossSpeedBonus','Boss speed bonus %',0,300],['openingCast','Opening cast (s)',0,30],['bossHealth','Boss health',100,1e6],['autoDamage','Auto Shot damage',1,1e5],['autoInterval','Auto Shot every (s)',.2,20],['sweepCast','Sweep cast (s)',.5,20],['sweepDamage','Sweep damage',0,1000],['meleeDamage','Melee damage',0,1000],['aimedDamage','Aimed Shot damage',1,1e5],['aimedCast','Aimed Shot cast (s)',.1,30],['aimedCooldown','Aimed Shot cooldown (s)',0,120],['interruptCooldown','Counter Shot cooldown (s)',0,120],['energyTime','Energy fills in (s)',1,600],['chargeCast','Charge cast (s)',.5,30],['chargeDamage','Charge damage',0,1000],['stun','Charge stun (s)',0,10],['overheadCast','Overhead cast (s)',.5,20],['overheadDamage','Overhead damage',0,1000],['crouchSpeed','Crouch speed %',0,100],['pillarsFirst','Pillars, 1st of each strike',0,36],['pillarsSecond','Pillars, 2nd of each strike',0,36],['pillarsThird','Pillars, 3rd (36 = all left)',0,36],['pillarDelay','Pillars fall after (s)',.7,30],['pillarDamage','Pillar damage',0,1000],['pillarBossDamage','Pillar damage to him',0,1e5],['pillarBossStun','Pillar stuns him (s)',0,20],['autoArc','Facing arc for shots (degrees)',10,360],['finalCast','Final Blow cast (s)',.5,30],['finalGap','Pause between Final Blows (s)',.1,60],['finalGrab','Lock-on cast (s)',.1,30],['finalRun','Run to the middle (yards per s)',3,80],['finalDamage','Final Blow damage',0,1000],['buffTime','Buff lasts on the floor (s)',1,60],['buffCast','Powerful Shots: Aimed cast (s)',.1,30],['buffSpeed','Powerful Shots: speed bonus %',0,200],['buffHaste','Powerful Shots: his cast time %',10,200],['finalChargeCast','Final phase charge cast (s)',.5,30],['finalChargeChance','Final phase charge chance %',0,100],['finalChargeBy','Final phase charge by health %',0,35]];
 const cfg={...DEFAULTS};
 try{const s=JSON.parse(localStorage.getItem('chaser-cfg')||'{}');
   if(!s.v){if(s.bossHealth===6000)delete s.bossHealth;if(s.sweepDamage===50)delete s.sweepDamage} // old defaults
   if(!(s.v>=3)){if(s.pillarsFirst===3)delete s.pillarsFirst;if(s.pillarsSecond===5)delete s.pillarsSecond}
   if(!(s.v>=4)){if(s.bossHealth===12000)delete s.bossHealth;if(s.aimedDamage===500)delete s.aimedDamage}
+  if(!(s.v>=8)&&s.slowDuration===10)delete s.slowDuration;
   if(!(s.v>=7)&&s.finalGrab===2)delete s.finalGrab;
   if(!(s.v>=6)&&s.pillarsThird===24)delete s.pillarsThird;
   if(!(s.v>=5)){if(s.finalDamage===200)delete s.finalDamage;if(s.finalGap===6)delete s.finalGap;if(s.pillarsSecond===24)delete s.pillarsSecond}
@@ -354,7 +356,7 @@ const hl=[limb(-.2,.85,hero,leather,.26,.85),limb(.2,.85,hero,leather,.26,.85)];
 const ha=[limb(-.5,1.62,hero,skin,.2,.75),limb(.5,1.62,hero,skin,.2,.75)];
 const bow=mesh(new THREE.TorusGeometry(.65,.05,5,12,Math.PI),leather,0,-.75,.1,ha[1]);bow.rotation.set(0,-Math.PI/2,-Math.PI/2);
 // chaser
-const BOSS_SIZE=1.2; // looks only: his reach and speed are in the fight numbers
+const BOSS_SIZE=1.44; // looks only: his reach and speed are in the fight numbers
 const boss=new THREE.Group();boss.scale.setScalar(BOSS_SIZE);scene.add(boss);
 const body=new THREE.Group();boss.add(body);
 const hide=mat('#5b2348'),hide2=mat('#3d1633'),glow=mat('#ff4f5e',{emissive:'#ff2f45',emissiveIntensity:.9});
@@ -420,7 +422,7 @@ const keys={};let paused=false,tapJump=false;
 const held=id=>{const sh=keys.ShiftLeft||keys.ShiftRight;return binds[id].some(b=>b&&(b.startsWith('Shift+')?sh&&keys[b.slice(6)]:keys[b]&&(!sh||!owner('Shift+'+b))))};
 function reset(){
   P={x:0,z:-32,y:0,vy:0,yaw:0,hp:cfg.playerHealth,air:false,vx:0,vz:0,walk:0,shot:0,aim:0,aiming:false,stun:0,duck:false,free:false};
-  B={x:0,z:0,y:0,yaw:Math.PI,hp:cfg.bossHealth,max:cfg.bossHealth,state:'idle',cast:0,castMax:1,slow:0,swing:.4,sweeps:0,pace:1,queue:[],energy:0,final:false,stun:0,gap:0,grab:0,leap:0,dir:0,walk:0,atk:0};
+  B={x:0,z:0,y:0,yaw:Math.PI,hp:cfg.bossHealth,max:cfg.bossHealth,state:'idle',cast:0,castMax:1,slow:0,swing:.4,sweeps:0,pace:1,charged:false,chargeNext:false,queue:[],energy:0,final:false,stun:0,gap:0,grab:0,leap:0,dir:0,walk:0,atk:0};
   arrows.forEach(a=>scene.remove(a.m));arrows=[];
   stats={t:0,slowT:0,chaseT:0,dodged:0,hit:0,ducked:0,over:0,kicked:0,charged:0,pillar:0,crushed:0,blows:0,blowHit:0,taken:0,jumps:0,crouch:0,auto:0,aimed:0,slow:0,wasted:0,buffLeft:0,custom:FIELDS.some(([k])=>cfg[k]!==DEFAULTS[k])};
   parts.forEach(resetPillar);buff=null;finalFx=shockT=0;
@@ -474,7 +476,7 @@ function showCheat(){
     ['i-jump','#c93a45','Sweeping Strike',`At ${list(SWEEP_AT)}`,`The floor fills with red from the middle out over ${cfg.sweepCast} seconds, then hits for ${cfg.sweepDamage}. His red sword comes out, and it topples whole pillars.`,`Jump ${K('jump')} as the red reaches the edge, or stand on a platform.`],
     ['i-crouch','#7a35c9','Overhead Strike',`At ${list(OVERHEAD_AT)}`,`The floor and platforms fill with purple over ${cfg.overheadCast} seconds, then hit for ${cfg.overheadDamage}. Platforms don't help. His purple sword comes out, and it cuts the tops off pillars.`,`Crouch ${K('crouch')} before it lands.`],
     ['b-pillar','#2e3f8f','Falling pillars','After every strike',`Each kind of strike takes ${pil[0]} pillars, then ${pil[1]}, then all it can. Blue lanes show where they land ${cfg.pillarDelay} seconds later, for ${cfg.pillarDamage} damage. Cut tops land further in, and the bottoms stay up until a sweep.`,`One always aims at you, so leave the lane. Lure him into one for ${cfg.pillarBossDamage} damage and a ${cfg.pillarBossStun} second stun.`],
-    ['i-kick','#f0b92e','Devastating Charge','When his energy bar fills',`A ${cfg.chargeCast} second cast. If it finishes, he runs you down for ${cfg.chargeDamage}, stuns you, then leaps and brings every pillar back.`,`Counter Shot ${K('kick')} during the cast. Don't waste it early: the cooldown is ${cfg.interruptCooldown} seconds.`,'#2b1228'],
+    ['i-kick','#f0b92e','Devastating Charge','When his energy fills, and once near the end',`A ${cfg.chargeCast} second cast, or ${cfg.finalChargeCast} in the final phase, where it can follow any Final Blow. If it finishes, he runs you down for ${cfg.chargeDamage}, stuns you, then leaps and brings every pillar back.`,`Counter Shot ${K('kick')} during the cast. Don't waste it early: the cooldown is ${cfg.interruptCooldown} seconds.`,'#2b1228'],
     ['b-slice','#e85f00','Final Blow',`From ${FINAL_AT}% to the end`,`He holds the middle and stops hitting you up close. He draws both swords, locks onto you after ${cfg.finalGrab} seconds, and fills a quarter of the arena with orange over ${cfg.finalCast} seconds. It hits for ${cfg.finalDamage}.`,`Once he locks on, run sideways out of the slice.`],
     ['b-gem','#ffd24a','Powerful Shots','After every Final Blow',`A gold buff appears at the far end of the slice for ${cfg.buffTime} seconds. It lasts the rest of the fight: Aimed Shot casts in ${cfg.buffCast} seconds with no cooldown, and you run ${cfg.buffSpeed}% faster. But it enrages him: every lock-on and Final Blow after that casts in ${cfg.buffHaste}% of the time.`,`Go for it as soon as the blow lands. Once you have it, stay closer to him: out at the edge, the faster blow is too wide to outrun.`,'#2b1228']
   ].map(([i,c,name,when,what,todo,t])=>`<section style="--c:${c};${t?`--t:${t}`:''}"><header>${icon(i)}<div><h2>${name}</h2><small>${when}</small></div></header><div><p>${what}</p><p>${todo}</p></div></section>`).join('');
@@ -644,23 +646,23 @@ function kick(){
   if(kickCd>0)return say('Not ready yet');
   target=true;if(dist()>cfg.shotRange)return say('Out of range');if(!facing())return say('You need to face him');
   kickCd=cfg.interruptCooldown;stopAim();P.shot=.3;
-  if(B.state==='devastating'){B.state='chase';stats.kicked++;fct('Interrupted',B.x,B.y+6,B.z,'#5fd6c8')}else{stats.wasted++;say('Nothing to interrupt')}
+  if(B.state==='devastating'){B.state='chase';stats.kicked++;fct('Interrupted',B.x,B.y+5*BOSS_SIZE,B.z,'#5fd6c8')}else{stats.wasted++;say('Nothing to interrupt')}
 }
 function duck(){if(running&&P.stun<=0&&(P.duck||!P.air))P.duck=!P.duck}
 function beginCast(state,s){B.state=state;B.cast=0;B.castMax=Math.max(.01,s)}
 function land(a){
   if(B.state==='dead')return;
   if(B.state==='idle')beginCast('opening',cfg.openingCast);
-  if(a.kind==='slow'){B.slow=cfg.slowDuration;fct('Slowed',B.x,B.y+6,B.z,'#5fd6c8');return}
+  if(a.kind==='slow'){B.slow=cfg.slowDuration;fct('Slowed',B.x,B.y+5*BOSS_SIZE,B.z,'#5fd6c8');return}
   const dmg=a.kind==='aimed'?cfg.aimedDamage:cfg.autoDamage;
   damageBoss(dmg,a.kind==='aimed'?'#ffc53d':'#fff2b0');
 }
 function damageBoss(dmg,color){
   const before=(1-B.hp/B.max)*100+1e-6;
-  B.hp=Math.max(0,B.hp-dmg);fct(dmg,B.x,B.y+6,B.z,color);
+  B.hp=Math.max(0,B.hp-dmg);fct(dmg,B.x,B.y+5*BOSS_SIZE,B.z,color);
   if(B.hp<=0){stats.brave=B.state==='finalblow'&&inSlice();B.state='dead';finish(true);return}
   const after=(1-B.hp/B.max)*100+1e-6,due=[...SWEEP_AT.map(h=>[100-h,'sweep']),...OVERHEAD_AT.map(h=>[100-h,'overhead'])];
-  if(100-after<=FINAL_AT&&!B.final){B.final=true;B.gap=cfg.finalGap}
+  if(100-after<=FINAL_AT&&!B.final){B.final=true;B.gap=cfg.finalGap;kickCd=0}
   B.queue.push(...due.filter(([p])=>p>before&&p<=after).sort((a,b)=>a[0]-b[0]).map(d=>d[1]));
 }
 function hurt(n,why){stats.taken+=Math.min(n,P.hp);P.hp=Math.max(0,P.hp-n);shake=.35;$('hurt').animate([{opacity:.9},{opacity:0}],450);fct('-'+n+' '+why,P.x,P.y+2.6,P.z,'#ff8b94');if(P.hp<=0&&running)finish(false)}
@@ -672,7 +674,7 @@ function sweepLands(){
 // A pillar lands on him. The stun cancels Devastating Charge; his other casts only pause, so no mechanic gets skipped.
 function crushBoss(){
   stats.crushed++;B.stun=cfg.pillarBossStun;if(B.state==='devastating'||B.state==='charge')B.state='chase';
-  fct('Dizzy!',B.x,B.y+7.8,B.z,'#ffd24a');damageBoss(cfg.pillarBossDamage,'#ff9a4a');
+  fct('Dizzy!',B.x,B.y+6.5*BOSS_SIZE,B.z,'#ffd24a');damageBoss(cfg.pillarBossDamage,'#ff9a4a');
 }
 const pillarCount=i=>[cfg.pillarsFirst,cfg.pillarsSecond,cfg.pillarsThird][Math.min(2,i)];
 function overheadLands(){
@@ -685,6 +687,7 @@ function chargeLands(){
 const inSlice=()=>{const d=Math.atan2(P.x,P.z)-B.dir;return Math.cos(d)>=Math.SQRT1_2};
 function finalLands(){
   finalFx=.45;shake=Math.max(shake,.3);B.gap=cfg.finalGap;stats.blows++;
+  if(!B.charged&&Math.random()*100<cfg.finalChargeChance)B.chargeNext=true;
   if(inSlice()){stats.blowHit++;hurt(cfg.finalDamage,'Final Blow')}else fct('Dodged',P.x,P.y+2.6,P.z,'#5fd6c8');
   const r=ARENA-3;buff={x:Math.sin(B.dir)*r,z:Math.cos(B.dir)*r,t:cfg.buffTime};
 }
@@ -699,6 +702,8 @@ function stepFinal(dt){
   const r=Math.hypot(B.x,B.z);
   if(r>.01){B.state='run';const m=Math.min(cfg.finalRun*dt,r);B.x-=B.x/r*m;B.z-=B.z/r*m;B.walk+=dt*24;B.y+=(ground(B.x,B.z)-B.y)*Math.min(1,dt*20);B.gap=cfg.finalGap;B.grab=0;B.energy=0;return}
   B.y=0;
+  // one Devastating Charge per final phase: at random after a Final Blow, or once he is nearly dead
+  if(!B.charged&&(B.chargeNext||B.hp/B.max*100<=cfg.finalChargeBy)){B.charged=true;B.gap=cfg.finalGap;B.grab=0;return beginCast('devastating',cfg.finalChargeCast)}
   if(B.gap>0){B.state='hold';B.gap-=dt;B.grab=0}
   else{
     // the pace is set as each lock-on starts, so grabbing the buff halfway through one changes the next
@@ -857,7 +862,7 @@ $('a1').onclick=e=>{autoShot();e.currentTarget.blur()};$('a2').onclick=e=>{slowS
 
 /* ===== Tuning panel ===== */
 const drawTune=()=>{$('tf2').innerHTML=FIELDS.map(([k,l,a,b])=>`<label for="t-${k}">${l}<input id="t-${k}" type="number" step="any" min="${a}" max="${b}" value="${cfg[k]}"></label>`).join('')};drawTune();
-const save=()=>{try{localStorage.setItem('chaser-cfg',JSON.stringify({...cfg,v:7}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('chaser-cfg',JSON.stringify({...cfg,v:8}))}catch(e){}};
 $('tf2').onsubmit=e=>e.preventDefault();
 $('tf2').onchange=e=>{const k=e.target.id.slice(2),f=FIELDS.find(x=>x[0]===k),n=parseFloat(e.target.value);if(Number.isFinite(n))cfg[k]=Math.min(f[3],Math.max(f[2],n));e.target.value=cfg[k];if(stats)stats.custom=true;save();showBinds()};
 // Keeps casual players out of Tuning. It runs in the browser, so it can't stop someone who reads the code.
@@ -923,7 +928,7 @@ function draw(dt){
   const a=P.yaw+camOff,cp=Math.cos(pitch),tx=P.x,ty=P.y+1.9,tz=P.z,sh=shake>0?shake*.5:0;
   cam.position.set(tx-Math.sin(a)*cp*zoom+(Math.random()-.5)*sh,Math.max(.4,ty+Math.sin(pitch)*zoom+(Math.random()-.5)*sh),tz-Math.cos(a)*cp*zoom);cam.lookAt(tx,ty,tz);
   if(document.body.classList.contains('menu')){
-    const o=Math.sin(time*.12)*.55+Math.PI,wide=innerWidth>760;cam.position.set(Math.sin(o)*15,3.4,Math.cos(o)*16);cam.lookAt(0,4,0);hero.visible=false;
+    const o=Math.sin(time*.12)*.55+Math.PI,wide=innerWidth>760;cam.position.set(Math.sin(o)*15,3.4,Math.cos(o)*18);cam.lookAt(0,4.8,0);hero.visible=false;
     cam.setViewOffset(innerWidth,innerHeight,wide?-innerWidth*.27:0,0,innerWidth,innerHeight);
   }else hero.visible=true;
   for(const p of parts){
@@ -955,7 +960,7 @@ function draw(dt){
   }
   {
     // the ability's name lights up letter by letter as the energy reaches it, and stays lit through the cast
-    set('bename',B.final?'Final Blow':'Devastating Charge');
+    set('bename',B.final&&!['devastating','charge','leap'].includes(B.state)?'Final Blow':'Devastating Charge');
     const full=B.state==='devastating'||B.state==='charge'||B.state==='leap'||B.state==='finalblow',en=full?100:B.energy,c=`inset(0 ${100-en}% 0 0)`;
     $('ben').style.clipPath=$('bename').style.clipPath=c;$('bename').style.opacity=Math.min(1,.15+en/100);
     $('bes').style.left=en+'%';$('bes').style.opacity=en>1&&en<100?1:0;$('bep').classList.toggle('hot',en>=70&&!full);$('bep').classList.toggle('full',full||en>=100);
