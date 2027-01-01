@@ -754,7 +754,7 @@ const SOUNDS={
   lose:['You','Defeat','You die',.7,(c,o,t)=>[294,277,233,147].forEach((f,i)=>{tone(c,o,t+i*.24,f,f*.97,i===3?1.4:.4,.35,'triangle',.02);tone(c,o,t+i*.24,f/2,f/2*.97,i===3?1.4:.4,.3,'sine',.02)})]
 };
 let AC=null,bus=null,vol=70;try{const v=JSON.parse(localStorage.getItem('chaser-volume'));if(Number.isFinite(v))vol=Math.min(100,Math.max(0,v))}catch(e){}
-const mixer=c=>{const g=c.createGain(),k=c.createDynamicsCompressor();k.threshold.value=-14;k.ratio.value=6;k.attack.value=.003;k.release.value=.18;g.connect(k);k.connect(c.destination);return g};
+const mixer=c=>{const g=c.createGain(),k=c.createDynamicsCompressor();k.threshold.value=-18;k.knee.value=10;k.ratio.value=4;k.attack.value=.002;k.release.value=.2;const out=c.createGain();out.gain.value=.62;g.connect(k);k.connect(out);out.connect(c.destination);return g};
 // browsers only allow sound after a click or key press, so this runs from buttons
 function wakeAudio(){try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();bus=mixer(AC);bus.gain.value=(vol/100)**1.5}if(AC.state!=='running')AC.resume().catch(()=>{})}catch(e){AC=null}}
 const voice=(c,o,id,t)=>{const g=c.createGain();g.gain.value=SOUNDS[id][3];g.connect(o);return SOUNDS[id][4](c,g,t)};
