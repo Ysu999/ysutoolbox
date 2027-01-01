@@ -263,13 +263,13 @@ const DEFAULTS={
   finalCast:5, finalGap:2, finalGrab:2, finalDamage:99, finalRun:32, buffTime:7, buffCast:3, buffSpeed:10
 };
 // percent health left when he does each strike
-const SWEEP_AT=[90,70,50], OVERHEAD_AT=[80,60,40];
+const SWEEP_AT=[80,60,40], OVERHEAD_AT=[90,70,50];
 const FINAL_AT=35; // final phase: he holds the middle and only casts Final Blow
 const BUFF_REACH=2.5, LEAP_TIME=1.1, LEAP_HEIGHT=9, RISE_TIME=.9;
 const PILLAR_COUNT=36, PILLAR_WIDTH=3, LANE_WIDTH=4, STUMP=2, FALL_TIME=.7;
 const ARENA=48, GRAVITY=19, JUMP=7.9, TURN=3.1, ARROW=45;
 const PLATFORMS=[[24,0],[-24,0],[0,24],[0,-24]].map(([x,z])=>({x,z,r:4,h:1.2}));
-const FIELDS=[['slowPercent','Slow strength %',0,95],['slowDuration','Slow lasts (s)',1,60],['slowCooldown','Slow cooldown (s)',0,60],['bossSpeedBonus','Chaser speed bonus %',0,300],['openingCast','Opening cast (s)',0,30],['bossHealth','Chaser health',100,1e6],['autoDamage','Auto Shot damage',1,1e5],['autoInterval','Auto Shot every (s)',.2,20],['sweepCast','Sweep cast (s)',.5,20],['sweepDamage','Sweep damage',0,1000],['meleeDamage','Melee damage',0,1000],['aimedDamage','Aimed Shot damage',1,1e5],['aimedCast','Aimed Shot cast (s)',.1,30],['aimedCooldown','Aimed Shot cooldown (s)',0,120],['interruptCooldown','Counter Shot cooldown (s)',0,120],['energyTime','Energy fills in (s)',1,600],['chargeCast','Charge cast (s)',.5,30],['chargeDamage','Charge damage',0,1000],['stun','Charge stun (s)',0,10],['overheadCast','Overhead cast (s)',.5,20],['overheadDamage','Overhead damage',0,1000],['crouchSpeed','Crouch speed %',0,100],['pillarsFirst','Pillars at 80%',0,36],['pillarsSecond','Pillars at 60%',0,36],['pillarsThird','Pillars at 40% (36 = all)',0,36],['pillarDelay','Pillars fall after (s)',.7,30],['pillarDamage','Pillar damage',0,1000],['pillarBossDamage','Pillar damage to him',0,1e5],['pillarBossStun','Pillar stuns him (s)',0,20],['autoArc','Facing arc for shots (degrees)',10,360],['finalCast','Final Blow cast (s)',.5,30],['finalGap','Pause between Final Blows (s)',.1,60],['finalGrab','Sword grab (s)',.1,30],['finalRun','Run to the middle (yards per s)',3,80],['finalDamage','Final Blow damage',0,1000],['buffTime','Buff lasts on the floor (s)',1,60],['buffCast','Powerful Shots: Aimed cast (s)',.1,30],['buffSpeed','Powerful Shots: speed bonus %',0,200]];
+const FIELDS=[['slowPercent','Slow strength %',0,95],['slowDuration','Slow lasts (s)',1,60],['slowCooldown','Slow cooldown (s)',0,60],['bossSpeedBonus','Chaser speed bonus %',0,300],['openingCast','Opening cast (s)',0,30],['bossHealth','Chaser health',100,1e6],['autoDamage','Auto Shot damage',1,1e5],['autoInterval','Auto Shot every (s)',.2,20],['sweepCast','Sweep cast (s)',.5,20],['sweepDamage','Sweep damage',0,1000],['meleeDamage','Melee damage',0,1000],['aimedDamage','Aimed Shot damage',1,1e5],['aimedCast','Aimed Shot cast (s)',.1,30],['aimedCooldown','Aimed Shot cooldown (s)',0,120],['interruptCooldown','Counter Shot cooldown (s)',0,120],['energyTime','Energy fills in (s)',1,600],['chargeCast','Charge cast (s)',.5,30],['chargeDamage','Charge damage',0,1000],['stun','Charge stun (s)',0,10],['overheadCast','Overhead cast (s)',.5,20],['overheadDamage','Overhead damage',0,1000],['crouchSpeed','Crouch speed %',0,100],['pillarsFirst','Pillars, 1st of each strike',0,36],['pillarsSecond','Pillars, 2nd of each strike',0,36],['pillarsThird','Pillars, 3rd (36 = all left)',0,36],['pillarDelay','Pillars fall after (s)',.7,30],['pillarDamage','Pillar damage',0,1000],['pillarBossDamage','Pillar damage to him',0,1e5],['pillarBossStun','Pillar stuns him (s)',0,20],['autoArc','Facing arc for shots (degrees)',10,360],['finalCast','Final Blow cast (s)',.5,30],['finalGap','Pause between Final Blows (s)',.1,60],['finalGrab','Sword grab (s)',.1,30],['finalRun','Run to the middle (yards per s)',3,80],['finalDamage','Final Blow damage',0,1000],['buffTime','Buff lasts on the floor (s)',1,60],['buffCast','Powerful Shots: Aimed cast (s)',.1,30],['buffSpeed','Powerful Shots: speed bonus %',0,200]];
 const cfg={...DEFAULTS};
 try{const s=JSON.parse(localStorage.getItem('chaser-cfg')||'{}');
   if(!s.v){if(s.bossHealth===6000)delete s.bossHealth;if(s.sweepDamage===50)delete s.sweepDamage} // old defaults
@@ -323,14 +323,19 @@ const sand=mat('#dcae78'),stone=mat('#b97a55'),dark=mat('#8f5340'),sea=mat('#2f9
 mesh(cyl(ARENA+2,ARENA-4,12,48),sand,0,-6,0);
 mesh(new THREE.CircleGeometry(400,40),sea,0,-9,0).rotation.x=-Math.PI/2;
 for(const r of [11,23,36]){const o=mesh(new THREE.RingGeometry(r,r+.35,64),dark,0,.02,0);o.rotation.x=-Math.PI/2;o.castShadow=false}
-// border pillars: a stump, plus a top that the overhead strike can cut loose
-const pillars=[];
+// Border pillars: a stump that never falls, a low part and a high part. Overhead Strike cuts off high parts;
+// Sweeping Strike takes whole pillars. Each part falls as if the pillar had toppled in one piece, so a high part lands further in.
+const pillars=[],parts=[];
 for(let i=0;i<PILLAR_COUNT;i++){
   const a=i/PILLAR_COUNT*Math.PI*2,x=Math.sin(a)*(ARENA+1),z=Math.cos(a)*(ARENA+1),len=35+i*7%5*1.2,m=mat(i%3?'#b97a55':'#8f5340');
   mesh(box(PILLAR_WIDTH,STUMP,PILLAR_WIDTH),m,x,STUMP/2,z).rotation.y=a;
-  const top=new THREE.Group();top.rotation.order='YXZ';scene.add(top);
-  const shaft=mesh(box(PILLAR_WIDTH-.2,len,PILLAR_WIDTH-.2),m,0,len/2,0,top);mesh(box(PILLAR_WIDTH+.5,1,PILLAR_WIDTH+.5),m,0,len-.5,0,top);
-  pillars.push({a,x,z,len,m,top,shaft,state:'up'});
+  const p={a,x,z,len,m},half=len/2;
+  for(const [name,d0,d1] of [['low',0,half],['high',half,len]]){
+    const top=new THREE.Group();top.rotation.order='YXZ';scene.add(top);
+    mesh(box(PILLAR_WIDTH-.2,d1-d0,PILLAR_WIDTH-.2),m,0,(d0+d1)/2,0,top);if(name==='high')mesh(box(PILLAR_WIDTH+.5,1,PILLAR_WIDTH+.5),m,0,len-.5,0,top);
+    p[name]={a,x,z,m,top,name,pillar:p,d0,d1,f0:0,f1:1,state:'up'};parts.push(p[name]);
+  }
+  pillars.push(p);
 }
 for(let i=0;i<11;i++){const a=i*2.4+.5,d=95+i*37%60,h=18+i*13%30;mesh(cyl(4+i%4*2,9+i%3*4,h,6),i%2?stone:dark,Math.sin(a)*d,h/2-10,Math.cos(a)*d)}
 const teal=mat('#3fb5a8');
@@ -355,9 +360,12 @@ for(const s of [-1,1]){mesh(box(.24,.13,.1),glow,s*.26,4.7,1.14,body);const h=me
 mesh(new THREE.OctahedronGeometry(.45),glow,0,3.2,1.15,body);
 const bl=[limb(-.7,1.9,boss,hide2,.8,1.9),limb(.7,1.9,boss,hide2,.8,1.9)];
 const ba=[limb(-1.95,3.8,body,hide,.65,2.3),limb(1.95,3.8,body,hide,.65,2.3)];
-const blade=mesh(box(.3,4.2,.9),glow,0,-3.6,0,ba[1]);
-const backSword=new THREE.Group();body.add(backSword);backSword.position.set(.2,3.7,-1.45);backSword.rotation.z=.7;
-mesh(box(.3,4.2,.9),glow,0,-.9,0,backSword);mesh(box(.4,.3,1.7),sand,0,1.35,0,backSword);mesh(box(.3,1.1,.3),hide2,0,2,0,backSword);
+// red sword in one hand for Sweeping Strike, purple in the other for Overhead Strike; both wait crossed on his back
+const redSword=mat('#ff2436',{emissive:'#ff1028',emissiveIntensity:.8}),purpleSword=mat('#9a3dff',{emissive:'#7a18ff',emissiveIntensity:.9});
+const sword=(m,arm)=>{const g=new THREE.Group();g.position.y=-2.3;arm.add(g);mesh(box(.3,4.4,.9),m,0,-2.1,0,g);mesh(box(.45,.3,1.8),sand,0,.1,0,g);return g};
+const redBlade=sword(redSword,ba[1]),purpleBlade=sword(purpleSword,ba[0]);
+const sheath=(m,side)=>{const g=new THREE.Group();body.add(g);g.position.set(.3*side,3.7,-1.45-.2*(side+1));g.rotation.z=.7*side;mesh(box(.3,4.2,.9),m,0,-.9,0,g);mesh(box(.4,.3,1.7),sand,0,1.35,0,g);mesh(box(.3,1.1,.3),hide2,0,2,0,g);return g};
+const redBack=sheath(redSword,1),purpleBack=sheath(purpleSword,-1);
 const hit=new THREE.Mesh(cyl(2.4,2.4,6,8),new THREE.MeshBasicMaterial());hit.position.y=3;hit.visible=false;boss.add(hit);
 const flat=(g,c,o)=>{const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m);return m};
 const sel=flat(new THREE.RingGeometry(2.1,2.4,40),'#ff2f45',.9);
@@ -376,8 +384,8 @@ const ground=(x,z)=>{for(const p of PLATFORMS)if(Math.hypot(x-p.x,z-p.z)<p.r)ret
 // a strip on the floor that climbs over platforms; rows run from the pillar to the tip
 const laneMat=o=>new THREE.MeshBasicMaterial({color:'#1226c9',transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide});
 function makeLane(p,lift,o){
-  const rows=70,g=new THREE.PlaneGeometry(LANE_WIDTH,p.len,10,rows),v=g.attributes.position,s=Math.sin(p.dir),c=Math.cos(p.dir);
-  for(let i=0;i<v.count;i++){const u=v.getX(i),d=p.len/2-v.getY(i),x=p.x+s*d+c*u,z=p.z+c*d-s*u;v.setXYZ(i,x,ground(x,z)+lift,z)}
+  const L=p.d1-p.d0,rows=Math.ceil(L*1.4),g=new THREE.PlaneGeometry(LANE_WIDTH,L,6,rows),v=g.attributes.position,s=Math.sin(p.dir),c=Math.cos(p.dir);
+  for(let i=0;i<v.count;i++){const u=v.getX(i),d=p.d0+L/2-v.getY(i),x=p.x+s*d+c*u,z=p.z+c*d-s*u;v.setXYZ(i,x,ground(x,z)+lift,z)}
   const m=new THREE.Mesh(g,laneMat(o));m.frustumCulled=false;m.userData.rows=rows;scene.add(m);return m;
 }
 
@@ -408,19 +416,24 @@ const keys={};let paused=false,tapJump=false;
 const held=id=>{const sh=keys.ShiftLeft||keys.ShiftRight;return binds[id].some(b=>b&&(b.startsWith('Shift+')?sh&&keys[b.slice(6)]:keys[b]&&(!sh||!owner('Shift+'+b))))};
 function reset(){
   P={x:0,z:-32,y:0,vy:0,yaw:0,hp:cfg.playerHealth,air:false,vx:0,vz:0,walk:0,shot:0,aim:0,aiming:false,stun:0,duck:false,free:false};
-  B={x:0,z:0,y:0,yaw:Math.PI,hp:cfg.bossHealth,max:cfg.bossHealth,state:'idle',cast:0,castMax:1,slow:0,swing:.4,queue:[],energy:0,final:false,stun:0,gap:0,grab:0,leap:0,dir:0,walk:0,atk:0};
+  B={x:0,z:0,y:0,yaw:Math.PI,hp:cfg.bossHealth,max:cfg.bossHealth,state:'idle',cast:0,castMax:1,slow:0,swing:.4,sweeps:0,queue:[],energy:0,final:false,stun:0,gap:0,grab:0,leap:0,dir:0,walk:0,atk:0};
   arrows.forEach(a=>scene.remove(a.m));arrows=[];
   stats={t:0,slowT:0,chaseT:0,dodged:0,hit:0,ducked:0,over:0,kicked:0,charged:0,pillar:0,crushed:0,blows:0,blowHit:0,taken:0,jumps:0,crouch:0,auto:0,aimed:0,slow:0,wasted:0,buffLeft:0,custom:FIELDS.some(([k])=>cfg[k]!==DEFAULTS[k])};
-  pillars.forEach(resetPillar);buff=null;finalFx=shockT=0;
+  parts.forEach(resetPillar);buff=null;finalFx=shockT=0;
   target=auto=false;autoT=slowCd=kickCd=aimCd=shake=sweepFx=0;camOff=0;$('fct').textContent='';say('');
 }
 function dropLanes(p){for(const m of p.lanes||[]){scene.remove(m);m.geometry.dispose();m.material.dispose()}p.lanes=[]}
 function resetPillar(p){dropLanes(p);p.state='up';p.t=0;p.regrow=false;p.top.scale.y=1;p.top.visible=true;p.top.position.set(p.x,STUMP,p.z);p.top.rotation.set(0,p.a+Math.PI,0)}
-// One pillar always falls by the player: the closest, aimed at them. The rest are random but spread out:
-// each pick takes the best-spaced of a few random candidates. They fall in random directions, always into the arena.
-const LEAN=.9;
-function cutPillars(n){
-  const left=pillars.filter(p=>p.state==='up'||p.state==='rise').sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z));
+function raisePillar(p){resetPillar(p);p.state='rise';p.top.scale.y=.01}
+// every missing part rises; one that is still falling comes back once it has sunk
+function raisePillars(){for(const p of parts){if(p.state==='gone')raisePillar(p);else if(p.state==='cut'||p.state==='down')p.regrow=true}}
+// One pillar always falls by the player: the one that can best land on them, aimed at them. The rest are random but
+// spread out: each pick takes the best-spaced of a few random candidates, in a random direction into the arena.
+const LEAN=.9,standing=q=>q.state==='up'||q.state==='rise',turn=d=>Math.atan2(Math.sin(d),Math.cos(d));
+function cutPillars(n,tops){
+  const left=pillars.filter(p=>standing(tops?p.high:p.low)),aim=p=>turn(Math.atan2(P.x-p.x,P.z-p.z)-p.a-Math.PI);
+  const miss=p=>{const d=Math.hypot(p.x-P.x,p.z-P.z),from=tops?p.high.d0:0,to=tops||standing(p.high)?p.high.d1:p.low.d1;return d*.01+Math.max(0,from+2-d,d-to+2)+Math.max(0,Math.abs(aim(p))-LEAN)*60};
+  left.sort((a,b)=>miss(a)-miss(b));
   const near=left.splice(0,n>0?1:0),space=p=>Math.min(...near.map(q=>Math.hypot(p.x-q.x,p.z-q.z)));
   while(near.length<Math.round(n)&&left.length){
     let best=null;for(let i=0;i<4;i++){const p=left[Math.floor(Math.random()*left.length)];if(!best||space(p)>space(best))best=p}
@@ -428,19 +441,20 @@ function cutPillars(n){
   }
   const volley={hit:false};
   near.forEach((p,i)=>{
-    const inward=p.a+Math.PI;let d=i?(Math.random()*2-1)*LEAN:Math.atan2(P.x-p.x,P.z-p.z)-inward;d=Math.atan2(Math.sin(d),Math.cos(d));
-    p.dir=inward+Math.max(-LEAN,Math.min(LEAN,d));p.state='cut';p.t=0;p.volley=volley;p.top.scale.y=1;p.top.rotation.y=p.dir;p.lanes=[makeLane(p,.1,.4),makeLane(p,.14,.5)];
+    const dir=p.a+Math.PI+(i?(Math.random()*2-1)*LEAN:Math.max(-LEAN,Math.min(LEAN,aim(p)))),fall={boss:false};
+    const falling=tops?[p.high]:[p.low,...(standing(p.high)?[p.high]:[])],end=falling[falling.length-1].d1,from=falling[0].d0;
+    for(const q of falling){Object.assign(q,{dir,state:'cut',t:0,volley,fall,f0:(q.d0-from)/(end-from),f1:(q.d1-from)/(end-from)});q.top.scale.y=1;q.top.rotation.y=dir;q.lanes=[makeLane(q,.1,.4),makeLane(q,.14,.5)]}
   });
 }
-const inLane=(p,q=P,extra=0)=>{const x=q.x-p.x,z=q.z-p.z,s=Math.sin(p.dir),c=Math.cos(p.dir),along=x*s+z*c,across=x*c-z*s;return along>0&&along<p.len+extra&&Math.abs(across)<LANE_WIDTH/2+extra};
+const inLane=(p,q=P,extra=0)=>{const x=q.x-p.x,z=q.z-p.z,s=Math.sin(p.dir),c=Math.cos(p.dir),along=x*s+z*c,across=x*c-z*s;return along>p.d0-(p.d0?extra:0)&&along<p.d1+extra&&Math.abs(across)<LANE_WIDTH/2+extra};
 function stepPillars(dt){
-  for(const p of pillars){
+  for(const p of parts){
     if(p.state==='up'||p.state==='gone')continue;
     p.t+=dt;
     if(p.state==='cut'&&p.t>=cfg.pillarDelay){
       p.state='down';p.t=0;dropLanes(p);shake=Math.max(shake,.3);
       if(running&&!p.volley.hit&&inLane(p)){p.volley.hit=true;stats.pillar++;hurt(cfg.pillarDamage,'Pillar')}
-      if(running&&B.state!=='leap'&&B.state!=='dead'&&inLane(p,B,1))crushBoss();
+      if(running&&B.state!=='leap'&&B.state!=='dead'&&!p.fall.boss&&inLane(p,B,1)){p.fall.boss=true;crushBoss()}
     }else if(p.state==='down'&&p.t>2.2){if(p.regrow)raisePillar(p);else p.state='gone'}
     else if(p.state==='rise'&&p.t>=RISE_TIME){p.state='up';p.top.scale.y=1}
   }
@@ -453,11 +467,11 @@ function showCheat(){
   $('tl').innerHTML=[...SWEEP_AT.map(h=>[h,'i-jump']),...OVERHEAD_AT.map(h=>[h,'i-crouch']),[FINAL_AT,'b-slice']].map(([h,i])=>`<span style="left:${100-h}%">${icon(i)}<b>${h}%</b></span>`).join('')+'<em>Final phase</em>';
   $('cards').innerHTML=[
     ['i-slow','#1c7396','The chase',`Until ${FINAL_AT}%`,`He runs ${cfg.bossSpeedBonus}% faster than you and hits for ${cfg.meleeDamage} up close. Shooting him wakes him up, and you get ${cfg.openingCast} seconds before he comes.`,`Keep Slow Shot ${K('slow')} on him the whole time. Your shots only work while you face him, so strafe, or jump and spin to shoot.`],
-    ['i-jump','#c93a45','Sweeping Strike',`At ${list(SWEEP_AT)}`,`The floor fills with red from the middle out over ${cfg.sweepCast} seconds, then hits for ${cfg.sweepDamage}.`,`Jump ${K('jump')} as the red reaches the edge, or stand on a platform.`],
-    ['i-crouch','#7a35c9','Overhead Strike',`At ${list(OVERHEAD_AT)}`,`The floor and platforms fill with purple over ${cfg.overheadCast} seconds, then hit for ${cfg.overheadDamage}. Platforms don't help.`,`Crouch ${K('crouch')} before it lands.`],
-    ['b-pillar','#2e3f8f','Falling pillars','After every Overhead Strike',`He cuts down ${pil[0]} pillars, then ${pil[1]}, then all the rest. Blue lanes show where they fall ${cfg.pillarDelay} seconds later, for ${cfg.pillarDamage} damage. One always aims at you.`,`Leave the lane. Lure him into one for ${cfg.pillarBossDamage} damage and a ${cfg.pillarBossStun} second stun.`],
+    ['i-jump','#c93a45','Sweeping Strike',`At ${list(SWEEP_AT)}`,`The floor fills with red from the middle out over ${cfg.sweepCast} seconds, then hits for ${cfg.sweepDamage}. His red sword comes out, and it topples whole pillars.`,`Jump ${K('jump')} as the red reaches the edge, or stand on a platform.`],
+    ['i-crouch','#7a35c9','Overhead Strike',`At ${list(OVERHEAD_AT)}`,`The floor and platforms fill with purple over ${cfg.overheadCast} seconds, then hit for ${cfg.overheadDamage}. Platforms don't help. His purple sword comes out, and it cuts the tops off pillars.`,`Crouch ${K('crouch')} before it lands.`],
+    ['b-pillar','#2e3f8f','Falling pillars','After every strike',`Each kind of strike takes ${pil[0]} pillars, then ${pil[1]}, then all it can. Blue lanes show where they land ${cfg.pillarDelay} seconds later, for ${cfg.pillarDamage} damage. Cut tops land further in, and the bottoms stay up until a sweep.`,`One always aims at you, so leave the lane. Lure him into one for ${cfg.pillarBossDamage} damage and a ${cfg.pillarBossStun} second stun.`],
     ['i-kick','#f0b92e','Devastating Charge','When his energy bar fills',`A ${cfg.chargeCast} second cast. If it finishes, he runs you down for ${cfg.chargeDamage}, stuns you, then leaps and brings every pillar back.`,`Counter Shot ${K('kick')} during the cast. Don't waste it early: the cooldown is ${cfg.interruptCooldown} seconds.`,'#2b1228'],
-    ['b-slice','#e85f00','Final Blow',`From ${FINAL_AT}% to the end`,`He holds the middle and stops hitting you up close. He draws his sword, locks onto you, and fills a quarter of the arena with orange over ${cfg.finalCast} seconds. It hits for ${cfg.finalDamage}.`,`Once he locks on, run sideways out of the slice.`],
+    ['b-slice','#e85f00','Final Blow',`From ${FINAL_AT}% to the end`,`He holds the middle and stops hitting you up close. He draws both swords, locks onto you, and fills a quarter of the arena with orange over ${cfg.finalCast} seconds. It hits for ${cfg.finalDamage}.`,`Once he locks on, run sideways out of the slice.`],
     ['b-gem','#ffd24a','Powerful Shots','After every Final Blow',`A gold buff appears at the far end of the slice for ${cfg.buffTime} seconds. It lasts the rest of the fight: Aimed Shot casts in ${cfg.buffCast} seconds with no cooldown, and you run ${cfg.buffSpeed}% faster.`,`Go for it as soon as the blow lands, then get clear of the next one.`,'#2b1228']
   ].map(([i,c,name,when,what,todo,t])=>`<section style="--c:${c};${t?`--t:${t}`:''}"><header>${icon(i)}<div><h2>${name}</h2><small>${when}</small></div></header><div><p>${what}</p><p>${todo}</p></div></section>`).join('');
   $('chgo').hidden=paused;$('cheat').hidden=false;$('cheat').scrollTop=0;$('chback').focus();
@@ -646,7 +660,7 @@ function damageBoss(dmg,color){
 }
 function hurt(n,why){stats.taken+=Math.min(n,P.hp);P.hp=Math.max(0,P.hp-n);shake=.35;$('hurt').animate([{opacity:.9},{opacity:0}],450);fct('-'+n+' '+why,P.x,P.y+2.6,P.z,'#ff8b94');if(P.hp<=0&&running)finish(false)}
 function sweepLands(){
-  sweepFx=.35;fxHigh=false;
+  sweepFx=.35;fxHigh=false;cutPillars(pillarCount(B.sweeps++),false);
   if(P.y>cfg.sweepHeight){stats.dodged++;fct('Dodged',P.x,P.y+2.6,P.z,'#5fd6c8')}
   else{stats.hit++;hurt(cfg.sweepDamage,'Sweep')}
 }
@@ -655,8 +669,9 @@ function crushBoss(){
   stats.crushed++;B.stun=cfg.pillarBossStun;if(B.state==='devastating'||B.state==='charge')B.state='chase';
   fct('Dizzy!',B.x,B.y+6.5,B.z,'#ffd24a');damageBoss(cfg.pillarBossDamage,'#ff9a4a');
 }
+const pillarCount=i=>[cfg.pillarsFirst,cfg.pillarsSecond,cfg.pillarsThird][Math.min(2,i)];
 function overheadLands(){
-  sweepFx=.35;fxHigh=true;cutPillars([cfg.pillarsFirst,cfg.pillarsSecond,cfg.pillarsThird][Math.min(2,stats.over)]);stats.over++;
+  sweepFx=.35;fxHigh=true;cutPillars(pillarCount(stats.over),true);stats.over++;
   if(P.duck&&!P.air){stats.ducked++;fct('Ducked',P.x,P.y+2.6,P.z,'#5fd6c8')}else hurt(cfg.overheadDamage,'Overhead');
 }
 function chargeLands(){
@@ -869,19 +884,21 @@ function draw(dt){
   body.rotation.set(charging?.6:B.state==='devastating'?.18+k*.35:B.state==='chase'?.18:0,0,0);body.position.y=B.state==='idle'?Math.sin(time*1.6)*.06-.15:0;
   if(B.state==='opening'){ba[0].rotation.z=-k*2.4;ba[1].rotation.z=k*2.4;body.position.x=Math.sin(time*40)*.05*k}else{ba[0].rotation.z=0;body.position.x=0}
   if(B.state==='sweep'){ba[1].rotation.z=1.2;body.rotation.y=-k*1.4}
-  if(sweepFx>0){ba[1].rotation.z=1.2;body.rotation.y=(1-sweepFx/.35)*Math.PI*2}
+  if(sweepFx>0&&!fxHigh){ba[1].rotation.z=1.2;body.rotation.y=(1-sweepFx/.35)*Math.PI*2}
   const gr=B.state==='grab'?Math.min(1,B.grab/cfg.finalGrab):0;
   // reach over the shoulder, then bring the sword up in front
-  if(B.state==='grab'){ba[1].rotation.x=gr<.5?-3.7*Math.sin(gr*Math.PI):-3.7+(gr-.5)*2*1.5;ba[1].rotation.z=gr<.5?-.5*gr*2:-.5*(1-gr)*2;ba[0].rotation.x=-.5*gr;body.rotation.x=-.12*Math.sin(gr*Math.PI)}
-  if(B.state==='finalblow'){ba[1].rotation.x=-2.2-k*1.1;ba[0].rotation.x=-.5-k*2.5;body.rotation.x=-k*.25}
+  if(B.state==='grab'){ba[1].rotation.x=gr<.5?-3.7*Math.sin(gr*Math.PI):-3.7+(gr-.5)*2*1.5;ba[1].rotation.z=gr<.5?-.5*gr*2:-.5*(1-gr)*2;ba[0].rotation.x=ba[1].rotation.x;ba[0].rotation.z=-ba[1].rotation.z;body.rotation.x=-.12*Math.sin(gr*Math.PI)}
+  if(B.state==='finalblow'){ba[0].rotation.x=ba[1].rotation.x=-2.2-k*1.1;body.rotation.x=-k*.25}
   if(B.state==='leap'){const q=B.leap/LEAP_TIME;ba[0].rotation.x=ba[1].rotation.x=-2.8*Math.sin(Math.min(1,q*1.4)*Math.PI/2);bl[0].rotation.x=bl[1].rotation.x=-.9*Math.sin(Math.min(1,q)*Math.PI)}
   if(finalFx>0){ba[0].rotation.x=ba[1].rotation.x=-1.1;body.rotation.x=.5}
-  if(B.state==='overhead'){ba[1].rotation.z=2.5;body.rotation.y=-k*1.2}
-  if(sweepFx>0&&fxHigh)ba[1].rotation.z=1.75;
+  if(B.state==='overhead'){ba[0].rotation.z=-2.5;body.rotation.y=k*1.2}
+  if(sweepFx>0&&fxHigh){ba[0].rotation.z=-1.75;body.rotation.y=-(1-sweepFx/.35)*Math.PI*2}
   const dizzy=B.stun>0&&B.state!=='dead';stars.visible=dizzy;
   if(dizzy){stars.rotation.y=time*5;stars.position.y=6.4+Math.sin(time*6)*.15;body.rotation.z=Math.sin(time*7)*.22;body.rotation.x=.16+Math.cos(time*7)*.14;ba[0].rotation.x=Math.sin(time*7+1)*.35;ba[1].rotation.x=Math.sin(time*7+2.4)*.35;ba[0].rotation.z=-.25;ba[1].rotation.z=.25;bl[0].rotation.x=.1;bl[1].rotation.x=-.1}
   if(B.state==='dead'){boss.rotation.x=-Math.PI/2;boss.position.y=1.2}else boss.rotation.x=0;
-  blade.visible=B.state==='sweep'||B.state==='overhead'||B.state==='finalblow'||gr>=.5||sweepFx>0||finalFx>0;backSword.visible=!blade.visible;
+  const both=B.state==='finalblow'||gr>=.5||finalFx>0;
+  redBlade.visible=both||B.state==='sweep'||sweepFx>0&&!fxHigh;purpleBlade.visible=both||B.state==='overhead'||sweepFx>0&&fxHigh;
+  redBack.visible=!redBlade.visible;purpleBack.visible=!purpleBlade.visible;
   lock.visible=gr>0&&running;if(gr>0){lock.position.set(P.x,P.y+.14,P.z);lock.scale.setScalar(2.4-1.4*gr);lock.rotation.z=(1-gr)*3}
   shock.visible=shockT>0;if(shockT>0){shock.position.set(B.x,B.y+.3,B.z);shock.scale.setScalar(2+(1-shockT/.6)*ARENA);shock.material.opacity=shockT/.6}
   glow.emissiveIntensity=casting?.9+k*1.2:B.state==='idle'?.25:.9;
@@ -889,7 +906,7 @@ function draw(dt){
   slowRing.visible=B.slow>0&&B.state!=='dead';slowRing.position.set(B.x,B.y+.14,B.z);slowRing.rotation.z=time;
   const high=B.state==='overhead';zone.visible=fill.visible=(B.state==='sweep'||high)&&running;
   zone.material.color.set(high?'#8a2be2':'#ff1f3a');fill.material.color.copy(zone.material.color);tops.forEach(t=>t.visible=high&&running);fill.scale.setScalar(Math.max(.001,k));
-  arc.visible=sweepFx>0;arc.position.y=fxHigh?2.1:.45;arc.position.x=B.x;arc.position.z=B.z;arc.rotation.z=-(1-sweepFx/.35)*Math.PI*2;
+  arc.visible=sweepFx>0;arc.material.color.set(fxHigh?'#dcb8ff':'#ffb9b0');arc.position.y=fxHigh?2.1:.45;arc.position.x=B.x;arc.position.z=B.z;arc.rotation.z=-(1-sweepFx/.35)*Math.PI*2;
   const blow=B.state==='finalblow'&&running;
   slice.visible=blow;edges.forEach(e=>e.visible=blow);sliceFill.visible=blow||finalFx>0;
   sliceFill.geometry.setDrawRange(0,finalFx>0?Infinity:Math.ceil(k*SLICE_ROWS)*240);sliceFill.material.color.set(finalFx>0?'#fff0c0':'#ff6a00');sliceFill.material.opacity=finalFx>0?finalFx*2:.75;
@@ -901,15 +918,17 @@ function draw(dt){
     const o=Math.sin(time*.12)*.55+Math.PI,wide=innerWidth>760;cam.position.set(Math.sin(o)*15,3.4,Math.cos(o)*15);cam.lookAt(0,3.6,0);hero.visible=false;
     cam.setViewOffset(innerWidth,innerHeight,wide?-innerWidth*.27:0,0,innerWidth,innerHeight);
   }else hero.visible=true;
-  for(const p of pillars){
+  for(const p of parts){
     const t=p.top;
     if(p.state==='cut'){
       const f=Math.max(0,(p.t-(cfg.pillarDelay-FALL_TIME))/FALL_TIME),q=Math.min(1,p.t/cfg.pillarDelay);
       t.rotation.x=f>0?f*f*Math.PI/2:Math.sin(time*25)*.006+q*.05;t.position.y=STUMP-f*f*(STUMP-PILLAR_WIDTH/2);
-      const r=p.lanes[1];r.geometry.setDrawRange(0,Math.ceil(q*r.userData.rows)*60);
+      const r=p.lanes[1];r.geometry.setDrawRange(0,Math.ceil(Math.min(1,Math.max(0,(q-p.f0)/(p.f1-p.f0)))*r.userData.rows)*36);
     }else if(p.state==='down'){t.rotation.x=Math.PI/2;t.position.y=PILLAR_WIDTH/2-Math.max(0,p.t-.8)*2.6}
     else if(p.state==='rise')t.scale.y=Math.max(.01,1-(1-Math.min(1,p.t/RISE_TIME))**3);
     t.visible=p.state!=='gone';
+  }
+  for(const p of pillars){
     // fade a pillar that stands between the camera and the hunter
     const cx=cam.position.x,cz=cam.position.z,ex=P.x-cx,ez=P.z-cz,u=Math.min(1,Math.max(0,((p.x-cx)*ex+(p.z-cz)*ez)/(ex*ex+ez*ez||1)));
     const block=Math.hypot(cx+ex*u-p.x,cz+ez*u-p.z)<2.6;p.m.transparent=block;p.m.opacity=block?.18:1;
@@ -947,7 +966,7 @@ function frame(now){
   draw(dt);requestAnimationFrame(frame);
 }
 reset();
-window.trial={cfg,keys,step,start,get P(){return P},get B(){return B},get stats(){return stats},get running(){return running},slowShot,autoShot,aimedShot,kick,duck,inSlice,get buff(){return buff},binds,get paused(){return paused},pillars,inLane,get aimCd(){return aimCd}}; // handy from the console
+window.trial={cfg,keys,step,start,get P(){return P},get B(){return B},get stats(){return stats},get running(){return running},slowShot,autoShot,aimedShot,kick,duck,inSlice,get buff(){return buff},binds,get paused(){return paused},pillars:parts,inLane,get aimCd(){return aimCd}}; // handy from the console
 requestAnimationFrame(frame);
 }
 </script>
