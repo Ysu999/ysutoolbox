@@ -24,6 +24,11 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .frames{position:fixed;left:50%;bottom:172px;translate:-50%;display:grid;grid-template-columns:250px 250px;column-gap:320px;align-items:start;pointer-events:none}
 .frame{background:var(--panel);border-radius:8px;padding:8px 10px 10px}
 .frame p{margin:0 0 4px;display:flex;justify-content:space-between;font-weight:700}
+#pbuff{display:flex;align-items:center;gap:7px;margin-top:6px;font-weight:700;font-size:15px;color:#ffe08a}#pbuff[hidden]{display:none}#pbuff svg{width:26px;height:26px;border-radius:4px;box-shadow:0 0 0 2px #ffd24a}
+.act.free .ic{animation:power .7s ease-in-out infinite alternate}.act.free{color:#ffe08a}
+.act.free .ic::after{content:"";position:absolute;inset:-60%;background:conic-gradient(#fff0 0 60deg,#fff6c8d9 85deg,#fff0 110deg 240deg,#fff6c8d9 265deg,#fff0 290deg);animation:spin 1.8s linear infinite;-webkit-mask:none;mix-blend-mode:screen;opacity:.55}
+.act.free .ic{background:#96331f;box-shadow:0 0 0 3px #ffd24a,0 0 18px 6px #ffb300}
+@keyframes power{from{box-shadow:0 0 0 3px #ffd24a,0 0 12px 3px #ff9d00}to{box-shadow:0 0 0 4px #fff2b0,0 0 30px 12px #ffc22e}}@keyframes spin{to{transform:rotate(1turn)}}
 #tf .rows{display:grid;grid-template-columns:minmax(0,1fr) 50px;gap:8px}
 #debuff{position:relative;width:50px;height:50px;border-radius:5px;overflow:hidden;border:2px solid #84506f}
 #debuff.on{border-color:var(--teal)}#debuff svg{width:100%;height:100%;display:block;opacity:.13;filter:grayscale(1)}#debuff.on svg{opacity:1;filter:none}
@@ -43,7 +48,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 #bep b{line-height:22px;font-size:14px;white-space:nowrap;text-shadow:0 0 3px #3a0d00,0 1px 2px #000}
 #bep.hot{box-shadow:0 0 10px 2px #ff9a2e99}#bep.full{animation:throb .5s ease-in-out infinite alternate}
 @keyframes flow{to{background-position:-200% 0}}@keyframes throb{from{box-shadow:0 0 6px 2px #ff9a2e}to{box-shadow:0 0 18px 6px #ff4f2e}}
-#cast.plain strong{display:none}#cast.high i{background:#8a2be2}
+#cast.plain strong{display:none}#cast.high i{background:#8a2be2}#cast.blow i{background:#e85f00}
 #cast.kick i{background:#2fa89b}
 #msg{position:fixed;left:50%;bottom:184px;translate:-50%;font-weight:700;font-size:18px;color:#ffd9d9;text-shadow:0 2px 3px #000;pointer-events:none}
 .hud{position:fixed;left:50%;bottom:16px;translate:-50%;display:flex;align-items:center;gap:30px}
@@ -60,7 +65,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 @media(max-width:600px){.hud{gap:10px}.acts{gap:5px;padding:6px}.act{width:62px;white-space:normal}.act .ic{width:58px;height:58px}.move{width:52px}.move .ic{width:46px;height:46px}}
 </style>
 <div class="frames">
-  <div class="frame"><p><span>Hunter</span></p><div class="bar"><i id="php" style="background:#4fae5b"></i><b id="phpt"></b></div></div>
+  <div class="frame"><p><span>Hunter</span></p><div class="bar"><i id="php" style="background:#4fae5b"></i><b id="phpt"></b></div><div id="pbuff" hidden><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-aimed"/></svg>Aimed Shot empowered</div></div>
   <div class="frame" id="tf" hidden><p><span>The Chaser</span><span id="dist"></span></p><div class="rows"><div><div class="bar"><i id="bhp"></i><b id="bhpt"></b></div><div class="bar" id="bep" role="img" aria-label="Energy for Devastating Charge"><i id="ben"></i><s id="bes"></s><b id="bename">Devastating Charge</b></div></div><div id="debuff" role="img" aria-label="Slow Shot debuff"><svg viewBox="0 0 64 64"><use href="#i-slow"/></svg><i id="dbi"></i><em id="dbt"></em></div></div></div>
 </div>
 <div id="cast" hidden><strong id="castn"></strong><div class="bar"><i id="castb"></i><b id="castt"></b></div></div>
@@ -87,6 +92,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 
 <style>
 #tune{position:fixed;top:14px;right:14px;text-align:right;max-height:calc(100dvh - 28px);overflow:auto}
+#tlock{margin-top:8px;text-align:left;width:250px;background:#2b1228f5;border-radius:8px;padding:14px}#tlock[hidden]{display:none}#tlock p{margin:6px 0;min-height:22px;color:#ffb3b9}
+#tlock input{width:100%;min-height:44px;margin-top:4px;font:700 16px "Alegreya Sans",sans-serif;color:var(--ink);background:#180a17;border:1px solid #84506f;border-radius:5px;padding:0 10px}
 #tbox{margin-top:8px;text-align:left;width:290px;background:#2b1228f5;border-radius:8px;padding:14px}
 #tbox label{display:grid;grid-template-columns:1fr 84px;align-items:center;gap:8px;margin-bottom:6px}
 #tbox input{width:100%;min-height:36px;font:700 16px "Alegreya Sans",sans-serif;color:var(--ink);background:#180a17;border:1px solid #84506f;border-radius:5px;padding:0 8px}
@@ -100,10 +107,11 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 dt{font-weight:800;color:var(--teal)}dd{margin:0}
 </style>
 <div id="tune"><button id="tbtn" aria-expanded="false">Tuning</button>
+  <form id="tlock" hidden><label for="tpw">Tuning password</label><input id="tpw" type="password" autocomplete="off"><p id="terr" role="alert"></p><button>Unlock</button></form>
   <div id="tbox" hidden><form id="tf2"></form><p>Changes apply right away, except health, which applies on the next attempt.</p><div><button id="tcopy" type="button">Copy values</button><button id="treset" type="button">Defaults</button></div></div></div>
 <div id="card"><section>
   <h1 id="ct">Chaser trial</h1>
-  <p id="cp">He stands idle until you attack. Then he casts for 5 seconds and comes for you, faster than you can run. Keep him slowed. Jump his sweep as the cast ends, or stand on a platform. Crouch under his overhead strike, which reaches the platforms too and cuts down pillars. Get out of the blue lanes before they land. When his energy fills, interrupt Devastating Charge or he runs you down.</p>
+  <p id="cp">He stands idle until you attack. Then he casts for 5 seconds and comes for you, faster than you can run. Keep him slowed. Jump his sweep as the cast ends, or stand on a platform. Crouch under his overhead strike, which reaches the platforms too and cuts down pillars. Get out of the blue lanes before they land. At 25% he holds the middle: get out of the orange slice, then grab the gold buff it leaves at the far end. When his energy fills, interrupt Devastating Charge or he runs you down.</p>
   <dl id="keys"></dl>
   <button id="go">Enter the arena</button> <button id="cbinds" class="quiet">Keybinds</button>
 </section></div>
@@ -156,14 +164,17 @@ const DEFAULTS={
   energyTime:30, chargeCast:5, chargeDamage:50, chargeSpeed:45, stun:1,
   overheadCast:3, overheadDamage:33, crouchSpeed:50,
   pillarsFirst:5, pillarsSecond:24, // 24 is every pillar, so the second strike takes all that are left
-  pillarDelay:5, pillarDamage:33
+  pillarDelay:5, pillarDamage:33,
+  finalCast:5, finalGap:6, finalDamage:200, buffTime:7, buffCast:3
 };
 // percent health left when he does each strike
-const SWEEP_AT=[90,80,70,50,40,20,10], OVERHEAD_AT=[60,30];
+const SWEEP_AT=[90,80,70,50,40], OVERHEAD_AT=[60,30];
+const FINAL_AT=25; // final phase: he holds the middle and only casts Final Blow
+const BUFF_REACH=2.5;
 const PILLAR_WIDTH=3, LANE_WIDTH=4, STUMP=2, FALL_TIME=.7;
 const ARENA=48, GRAVITY=19, JUMP=7.9, TURN=3.1, ARROW=45;
 const PLATFORMS=[[24,0],[-24,0],[0,24],[0,-24]].map(([x,z])=>({x,z,r:4,h:1.2}));
-const FIELDS=[['slowPercent','Slow strength %',0,95],['slowDuration','Slow lasts (s)',1,60],['slowCooldown','Slow cooldown (s)',0,60],['bossSpeedBonus','Chaser speed bonus %',0,300],['openingCast','Opening cast (s)',0,30],['bossHealth','Chaser health',100,1e6],['autoDamage','Auto Shot damage',1,1e5],['autoInterval','Auto Shot every (s)',.2,20],['sweepCast','Sweep cast (s)',.5,20],['sweepDamage','Sweep damage',0,1000],['meleeDamage','Melee damage',0,1000],['aimedDamage','Aimed Shot damage',1,1e5],['aimedCast','Aimed Shot cast (s)',.1,30],['aimedCooldown','Aimed Shot cooldown (s)',0,120],['interruptCooldown','Counter Shot cooldown (s)',0,120],['energyTime','Energy fills in (s)',1,600],['chargeCast','Charge cast (s)',.5,30],['chargeDamage','Charge damage',0,1000],['stun','Charge stun (s)',0,10],['overheadCast','Overhead cast (s)',.5,20],['overheadDamage','Overhead damage',0,1000],['crouchSpeed','Crouch speed %',0,100],['pillarsFirst','Pillars at 60%',0,24],['pillarsSecond','Pillars at 30% (24 = all left)',0,24],['pillarDelay','Pillars fall after (s)',.7,30],['pillarDamage','Pillar damage',0,1000]];
+const FIELDS=[['slowPercent','Slow strength %',0,95],['slowDuration','Slow lasts (s)',1,60],['slowCooldown','Slow cooldown (s)',0,60],['bossSpeedBonus','Chaser speed bonus %',0,300],['openingCast','Opening cast (s)',0,30],['bossHealth','Chaser health',100,1e6],['autoDamage','Auto Shot damage',1,1e5],['autoInterval','Auto Shot every (s)',.2,20],['sweepCast','Sweep cast (s)',.5,20],['sweepDamage','Sweep damage',0,1000],['meleeDamage','Melee damage',0,1000],['aimedDamage','Aimed Shot damage',1,1e5],['aimedCast','Aimed Shot cast (s)',.1,30],['aimedCooldown','Aimed Shot cooldown (s)',0,120],['interruptCooldown','Counter Shot cooldown (s)',0,120],['energyTime','Energy fills in (s)',1,600],['chargeCast','Charge cast (s)',.5,30],['chargeDamage','Charge damage',0,1000],['stun','Charge stun (s)',0,10],['overheadCast','Overhead cast (s)',.5,20],['overheadDamage','Overhead damage',0,1000],['crouchSpeed','Crouch speed %',0,100],['pillarsFirst','Pillars at 60%',0,24],['pillarsSecond','Pillars at 30% (24 = all left)',0,24],['pillarDelay','Pillars fall after (s)',.7,30],['pillarDamage','Pillar damage',0,1000],['finalCast','Final Blow cast (s)',.5,30],['finalGap','Time between Final Blows (s)',.5,60],['finalDamage','Final Blow damage',0,1000],['buffTime','Buff lasts on the floor (s)',1,60],['buffCast','Buffed Aimed Shot cast (s)',.1,30]];
 const cfg={...DEFAULTS};
 try{const s=JSON.parse(localStorage.getItem('chaser-cfg')||'{}');
   if(!s.v){if(s.bossHealth===6000)delete s.bossHealth;if(s.sweepDamage===50)delete s.sweepDamage} // old defaults
@@ -249,6 +260,7 @@ const arc=flat(new THREE.CircleGeometry(ARENA*1.6,24,0,1.1),'#fff0e0',.75);arc.p
 const tops=PLATFORMS.map(p=>{const m=flat(new THREE.CircleGeometry(p.r,24),'#8a2be2',.6);m.position.set(p.x,p.h+.08,p.z);return m});
 const slowRing=flat(new THREE.RingGeometry(1.3,2,6),'#5fd6c8',.8);
 
+const ground=(x,z)=>{for(const p of PLATFORMS)if(Math.hypot(x-p.x,z-p.z)<p.r)return p.h;return 0};
 // a strip on the floor that climbs over platforms; rows run from the pillar to the tip
 const laneMat=o=>new THREE.MeshBasicMaterial({color:'#1226c9',transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide});
 function makeLane(p,lift,o){
@@ -257,18 +269,34 @@ function makeLane(p,lift,o){
   const m=new THREE.Mesh(g,laneMat(o));m.frustumCulled=false;m.userData.rows=rows;scene.add(m);return m;
 }
 
+// Final Blow: a quarter of the arena that climbs over platforms; rows run from the middle outward
+const SLICE_ROWS=47;
+function makeSlice(lift,o){
+  const g=new THREE.RingGeometry(.01,ARENA,40,SLICE_ROWS,-Math.PI/4,Math.PI/2),v=g.attributes.position;
+  for(let i=0;i<v.count;i++){const r=Math.hypot(v.getX(i),v.getY(i)),a=Math.atan2(v.getY(i),v.getX(i)),x=Math.sin(a)*r,z=Math.cos(a)*r;v.setXYZ(i,x,ground(x,z)+lift,z)}
+  const m=new THREE.Mesh(g,laneMat(o));m.material.color.set('#ff6a00');m.frustumCulled=false;m.visible=false;scene.add(m);return m;
+}
+const slice=makeSlice(.16,.5),sliceFill=makeSlice(.2,.6);
+// the pickup it leaves behind
+const gold=new THREE.MeshStandardMaterial({color:'#ffd24a',emissive:'#ffae00',emissiveIntensity:.8,flatShading:true});
+const pickup=new THREE.Group();pickup.visible=false;scene.add(pickup);
+const gem=mesh(new THREE.OctahedronGeometry(1),gold,0,2,0,pickup);
+const beam=new THREE.Mesh(cyl(.7,.7,26,12),new THREE.MeshBasicMaterial({color:'#ffe27a',transparent:true,opacity:.4,depthWrite:false}));beam.position.y=13;pickup.add(beam);
+const timerRing=new THREE.Mesh(new THREE.RingGeometry(BUFF_REACH-.5,BUFF_REACH,48),new THREE.MeshBasicMaterial({color:'#fff3b0',side:THREE.DoubleSide}));timerRing.rotation.x=-Math.PI/2;timerRing.position.y=.25;pickup.add(timerRing);
+
 /* ===== State ===== */
 let P,B,arrows=[],time=0,running=false,stats,target=false,auto=false,autoT=0,slowCd=0,kickCd=0,aimCd=0,shake=0,sweepFx=0,fxHigh=false;
+let buff=null,finalFx=0;
 let camOff=0,pitch=.38,zoom=13;
 const keys={};let paused=false,tapJump=false;
 // a plain key still counts while Shift is down, unless Shift + that key is its own bind
 const held=id=>{const sh=keys.ShiftLeft||keys.ShiftRight;return binds[id].some(b=>b&&(b.startsWith('Shift+')?sh&&keys[b.slice(6)]:keys[b]&&(!sh||!owner('Shift+'+b))))};
 function reset(){
-  P={x:0,z:-32,y:0,vy:0,yaw:0,hp:cfg.playerHealth,air:false,vx:0,vz:0,walk:0,shot:0,aim:0,aiming:false,stun:0,duck:false};
-  B={x:0,z:0,y:0,yaw:Math.PI,hp:cfg.bossHealth,max:cfg.bossHealth,state:'idle',cast:0,castMax:1,slow:0,swing:.4,queue:[],energy:0,walk:0,atk:0};
+  P={x:0,z:-32,y:0,vy:0,yaw:0,hp:cfg.playerHealth,air:false,vx:0,vz:0,walk:0,shot:0,aim:0,aiming:false,stun:0,duck:false,free:false};
+  B={x:0,z:0,y:0,yaw:Math.PI,hp:cfg.bossHealth,max:cfg.bossHealth,state:'idle',cast:0,castMax:1,slow:0,swing:.4,queue:[],energy:0,final:false,gap:0,dir:0,walk:0,atk:0};
   arrows.forEach(a=>scene.remove(a.m));arrows=[];
-  stats={t:0,slowT:0,chaseT:0,dodged:0,hit:0,ducked:0,over:0,kicked:0,charged:0,pillar:0};
-  pillars.forEach(resetPillar);
+  stats={t:0,slowT:0,chaseT:0,dodged:0,hit:0,ducked:0,over:0,kicked:0,charged:0,pillar:0,blows:0,blowHit:0};
+  pillars.forEach(resetPillar);buff=null;finalFx=0;
   target=auto=false;autoT=slowCd=kickCd=aimCd=shake=sweepFx=0;camOff=0;$('fct').textContent='';say('');
 }
 function dropLanes(p){for(const m of p.lanes||[]){scene.remove(m);m.geometry.dispose();m.material.dispose()}p.lanes=[]}
@@ -298,7 +326,7 @@ function finish(win){
   running=false;auto=false;
   const pct=stats.chaseT?Math.round(stats.slowT/stats.chaseT*100):0,total=stats.dodged+stats.hit;
   $('ct').textContent=win?'The Chaser is down':'You died';
-  $('cp').textContent=`${win?'':`He had ${Math.ceil(B.hp/B.max*100)}% health left. `}The fight lasted ${Math.round(stats.t)} seconds. You dodged ${stats.dodged} of ${total} sweeps, ducked ${stats.ducked} of ${stats.over} overhead strikes, got hit by falling pillars ${stats.pillar} time${stats.pillar===1?'':'s'}, interrupted ${stats.kicked} of ${stats.kicked+stats.charged} charges, and kept him slowed for ${pct}% of the chase.`;
+  $('cp').textContent=`${win?'':`He had ${Math.ceil(B.hp/B.max*100)}% health left. `}The fight lasted ${Math.round(stats.t)} seconds. You dodged ${stats.dodged} of ${total} sweeps, ducked ${stats.ducked} of ${stats.over} overhead strikes, got hit by falling pillars ${stats.pillar} time${stats.pillar===1?'':'s'}, interrupted ${stats.kicked} of ${stats.kicked+stats.charged} charges, ${stats.blows?`dodged ${stats.blows-stats.blowHit} of ${stats.blows} Final Blows, `:''}and kept him slowed for ${pct}% of the chase.`;
   $('keys').hidden=true;$('keys').style.display='none';$('go').textContent=`Try again (${label('restart')})`;
   setTimeout(()=>{if(!running){$('card').hidden=false}},win?1400:900);
 }
@@ -310,7 +338,6 @@ function fct(text,x,y,z,color){
   $('fct').append(s);const a=s.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-70px)',opacity:0}],{duration:1100,easing:'ease-out'});a.onfinish=()=>s.remove();
 }
 const dist=()=>Math.hypot(P.x-B.x,P.z-B.z);
-const ground=(x,z)=>{for(const p of PLATFORMS)if(Math.hypot(x-p.x,z-p.z)<p.r)return p.h;return 0};
 
 /* ===== Combat ===== */
 function shoot(kind){
@@ -326,6 +353,7 @@ function slowShot(){
   slowCd=cfg.slowCooldown;stopAim();shoot('slow');auto=true;
 }
 function stopAim(why){if(P.aiming){P.aiming=false;if(why)say(why)}}
+const aimCast=()=>P.free?cfg.buffCast:cfg.aimedCast;
 function aimedShot(){
   if(!running||B.state==='dead'||P.stun>0||P.aiming)return;
   if(aimCd>0)return say('Not ready yet');
@@ -351,6 +379,7 @@ function land(a){
   B.hp=Math.max(0,B.hp-dmg);fct(dmg,B.x,B.y+5,B.z,a.kind==='aimed'?'#ffc53d':'#fff2b0');
   if(B.hp<=0){B.state='dead';finish(true);return}
   const after=(1-B.hp/B.max)*100+1e-6,due=[...SWEEP_AT.map(h=>[100-h,'sweep']),...OVERHEAD_AT.map(h=>[100-h,'overhead'])];
+  if(100-after<=FINAL_AT&&!B.final){B.final=true;B.gap=cfg.finalGap/2}
   B.queue.push(...due.filter(([p])=>p>before&&p<=after).sort((a,b)=>a[0]-b[0]).map(d=>d[1]));
 }
 function hurt(n,why){P.hp=Math.max(0,P.hp-n);shake=.35;$('hurt').animate([{opacity:.9},{opacity:0}],450);fct('-'+n+' '+why,P.x,P.y+2.6,P.z,'#ff8b94');if(P.hp<=0&&running)finish(false)}
@@ -366,14 +395,32 @@ function overheadLands(){
 function chargeLands(){
   B.state='chase';B.swing=cfg.meleeInterval;stats.charged++;P.stun=cfg.stun;stopAim();say('Stunned');hurt(cfg.chargeDamage,'Charge');
 }
-const isCast=()=>['opening','sweep','overhead','devastating'].includes(B.state);
+const inSlice=()=>{const d=Math.atan2(P.x,P.z)-B.dir;return Math.cos(d)>=Math.SQRT1_2};
+function finalLands(){
+  finalFx=.45;shake=Math.max(shake,.3);B.gap=cfg.finalGap;stats.blows++;
+  if(inSlice()){stats.blowHit++;hurt(cfg.finalDamage,'Final Blow')}else fct('Dodged',P.x,P.y+2.6,P.z,'#5fd6c8');
+  const r=ARENA-3;buff={x:Math.sin(B.dir)*r,z:Math.cos(B.dir)*r,t:cfg.buffTime};
+}
+function stepBuff(dt){
+  if(!buff)return;buff.t-=dt;
+  if(Math.hypot(P.x-buff.x,P.z-buff.z)<BUFF_REACH){buff=null;P.free=true;aimCd=0;say('Aimed Shot empowered');fct('Empowered!',P.x,P.y+2.8,P.z,'#ffd24a')}
+  else if(buff.t<=0)buff=null;
+}
+// run to the middle, then Final Blow after Final Blow, each one aimed at the quarter you're standing in
+function stepFinal(dt){
+  const r=Math.hypot(B.x,B.z);
+  if(r>.01){B.state='run';const m=Math.min(cfg.runSpeed*(1+cfg.bossSpeedBonus/100)*dt,r);B.x-=B.x/r*m;B.z-=B.z/r*m;B.walk+=dt*9;B.y+=(ground(B.x,B.z)-B.y)*Math.min(1,dt*10);B.gap=cfg.finalGap/2;B.energy=0;return}
+  B.state='hold';B.y=0;B.gap-=dt;B.energy=Math.min(100,Math.max(0,(1-B.gap/cfg.finalGap)*100));
+  if(B.gap<=0){B.dir=Math.round(Math.atan2(P.x,P.z)/(Math.PI/2))*Math.PI/2;beginCast('finalblow',cfg.finalCast)}
+}
+const isCast=()=>['opening','sweep','overhead','devastating','finalblow'].includes(B.state);
 function stepBoss(dt){
   if(B.state==='idle'||B.state==='dead')return;
   stats.t+=dt;B.slow=Math.max(0,B.slow-dt);B.atk=Math.max(0,B.atk-dt);
-  const want=Math.atan2(P.x-B.x,P.z-B.z);let d=want-B.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));B.yaw+=d*Math.min(1,dt*8);
-  if(B.state!=='opening'&&B.state!=='devastating'&&B.state!=='charge')B.energy=Math.min(100,B.energy+dt*100/cfg.energyTime);
+  const want=B.state==='finalblow'?B.dir:B.state==='run'?Math.atan2(-B.x,-B.z):Math.atan2(P.x-B.x,P.z-B.z);let d=want-B.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));B.yaw+=d*Math.min(1,dt*8);
+  if(!B.final&&B.state!=='opening'&&B.state!=='devastating'&&B.state!=='charge')B.energy=Math.min(100,B.energy+dt*100/cfg.energyTime);
   if(isCast()){
-    B.cast+=dt;if(B.cast>=B.castMax){const s=B.state;B.state=s==='devastating'?'charge':'chase';if(s==='sweep')sweepLands();if(s==='overhead')overheadLands()}
+    B.cast+=dt;if(B.cast>=B.castMax){const s=B.state;B.state=s==='devastating'?'charge':'chase';if(s==='sweep')sweepLands();if(s==='overhead')overheadLands();if(s==='finalblow')finalLands()}
     return;
   }
   if(B.state==='charge'){
@@ -382,6 +429,7 @@ function stepBoss(dt){
     return;
   }
   if(B.queue.length){const q=B.queue.shift();beginCast(q,q==='sweep'?cfg.sweepCast:cfg.overheadCast);return}
+  if(B.final)return stepFinal(dt);
   if(B.energy>=100){B.energy=0;beginCast('devastating',cfg.chargeCast);return}
   stats.chaseT+=dt;if(B.slow>0)stats.slowT+=dt;
   const r=dist();
@@ -412,7 +460,7 @@ function stepPlayer(dt){
   kickCd=Math.max(0,kickCd-dt);aimCd=Math.max(0,aimCd-dt);
   if(P.aiming){
     if(P.moving||P.air)stopAim('Aimed Shot cancelled');
-    else if((P.aim+=dt)>=cfg.aimedCast){P.aiming=false;aimCd=cfg.aimedCooldown;shoot('aimed');auto=true;autoT=Math.max(autoT,.5)}
+    else if((P.aim+=dt)>=aimCast()){P.aiming=false;aimCd=P.free?0:cfg.aimedCooldown;shoot('aimed');auto=true;autoT=Math.max(autoT,.5)}
   }
   if(auto&&target&&autoT<=0&&!P.aiming&&P.stun<=0){if(dist()<=cfg.shotRange){autoT=cfg.autoInterval;shoot('auto')}else if(msgT<=0)say('Out of range')}
 }
@@ -508,7 +556,19 @@ const drawTune=()=>{$('tf2').innerHTML=FIELDS.map(([k,l,a,b])=>`<label for="t-${
 const save=()=>{try{localStorage.setItem('chaser-cfg',JSON.stringify({...cfg,v:4}))}catch(e){}};
 $('tf2').onsubmit=e=>e.preventDefault();
 $('tf2').onchange=e=>{const k=e.target.id.slice(2),f=FIELDS.find(x=>x[0]===k),n=parseFloat(e.target.value);if(Number.isFinite(n))cfg[k]=Math.min(f[3],Math.max(f[2],n));e.target.value=cfg[k];save()};
-$('tbtn').onclick=e=>{const b=$('tbox');b.hidden=!b.hidden;e.currentTarget.setAttribute('aria-expanded',!b.hidden);e.currentTarget.blur()};
+// Keeps casual players out of Tuning. It runs in the browser, so it can't stop someone who reads the code.
+const TUNE_HASH='240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
+let unlocked=false;try{unlocked=sessionStorage.getItem('chaser-tune')===TUNE_HASH}catch(e){}
+$('tbtn').onclick=e=>{
+  const b=unlocked?$('tbox'):$('tlock');b.hidden=!b.hidden;e.currentTarget.setAttribute('aria-expanded',!b.hidden);e.currentTarget.blur();
+  if(!unlocked&&!b.hidden){$('terr').textContent='';$('tpw').focus()}
+};
+$('tlock').onsubmit=async e=>{
+  e.preventDefault();const box=$('tpw'),h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(box.value)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  box.value='';if(h!==TUNE_HASH){$('terr').textContent='Wrong password';return box.focus()}
+  unlocked=true;try{sessionStorage.setItem('chaser-tune',h)}catch(e){}
+  $('tlock').hidden=true;$('tbox').hidden=false;box.blur();
+};
 $('treset').onclick=()=>{Object.assign(cfg,DEFAULTS);save();drawTune()};
 $('tcopy').onclick=async()=>{let t='Copied';try{await navigator.clipboard.writeText(JSON.stringify(cfg,null,2))}catch(e){t='Copy was blocked'}$('tcopy').textContent=t;setTimeout(()=>$('tcopy').textContent='Copy values',1500)};
 
@@ -523,12 +583,14 @@ function draw(dt){
   const w=P.air?.9:P.moving?Math.sin(P.walk)*.8:0;hl[0].rotation.x=w;hl[1].rotation.x=-w;ha[0].rotation.x=P.shot>0||P.aiming?-1.5:-w*.7;ha[1].rotation.x=P.shot>0||P.aiming?-1.5:w*.5;
   cape.rotation.x=.15+(P.moving?.45:0);
   boss.position.set(B.x,B.y,B.z);boss.rotation.y=B.yaw;
-  const casting=isCast(),charging=B.state==='charge',k=casting?Math.min(1,B.cast/B.castMax):0,bw=B.state==='chase'||charging?Math.sin(B.walk)*.6:0;
+  const casting=isCast(),charging=B.state==='charge',k=casting?Math.min(1,B.cast/B.castMax):0,bw=B.state==='chase'||B.state==='run'||charging?Math.sin(B.walk)*.6:0;
   bl[0].rotation.x=bw;bl[1].rotation.x=-bw;ba[0].rotation.x=-bw*.7;ba[1].rotation.set(B.atk>0?-2:bw*.7,0,0);
   body.rotation.set(charging?.6:B.state==='devastating'?.18+k*.35:B.state==='chase'?.18:0,0,0);body.position.y=B.state==='idle'?Math.sin(time*1.6)*.06-.15:0;
   if(B.state==='opening'){ba[0].rotation.z=-k*2.4;ba[1].rotation.z=k*2.4;body.position.x=Math.sin(time*40)*.05*k}else{ba[0].rotation.z=0;body.position.x=0}
   if(B.state==='sweep'){ba[1].rotation.z=1.2;body.rotation.y=-k*1.4}
   if(sweepFx>0){ba[1].rotation.z=1.2;body.rotation.y=(1-sweepFx/.35)*Math.PI*2}
+  if(B.state==='finalblow'){ba[0].rotation.x=ba[1].rotation.x=-k*3;body.rotation.x=-k*.2}
+  if(finalFx>0){ba[0].rotation.x=ba[1].rotation.x=-1.1;body.rotation.x=.5}
   if(B.state==='overhead'){ba[1].rotation.z=2.5;body.rotation.y=-k*1.2}
   if(sweepFx>0&&fxHigh)ba[1].rotation.z=1.75;
   if(B.state==='dead'){boss.rotation.x=-Math.PI/2;boss.position.y=1.2}else boss.rotation.x=0;
@@ -539,6 +601,11 @@ function draw(dt){
   const high=B.state==='overhead';zone.visible=fill.visible=(B.state==='sweep'||high)&&running;
   zone.material.color.set(high?'#8a2be2':'#ff1f3a');fill.material.color.copy(zone.material.color);tops.forEach(t=>t.visible=high&&running);fill.scale.setScalar(Math.max(.001,k));
   arc.visible=sweepFx>0;arc.position.y=fxHigh?2.1:.45;arc.position.x=B.x;arc.position.z=B.z;arc.rotation.z=-(1-sweepFx/.35)*Math.PI*2;
+  const blow=B.state==='finalblow'&&running;
+  slice.visible=blow;sliceFill.visible=blow||finalFx>0;slice.rotation.y=sliceFill.rotation.y=B.dir;
+  sliceFill.geometry.setDrawRange(0,finalFx>0?Infinity:Math.ceil(k*SLICE_ROWS)*240);sliceFill.material.color.set(finalFx>0?'#fff0c0':'#ff6a00');sliceFill.material.opacity=finalFx>0?finalFx*2:.6;
+  pickup.visible=!!buff&&(buff.t>2||Math.sin(time*22)>-.3);
+  if(buff){pickup.position.set(buff.x,0,buff.z);gem.rotation.y=time*2.5;gem.position.y=2+Math.sin(time*4)*.3;timerRing.scale.setScalar(Math.max(.05,buff.t/cfg.buffTime))}
   const a=P.yaw+camOff,cp=Math.cos(pitch),tx=P.x,ty=P.y+1.9,tz=P.z,sh=shake>0?shake*.5:0;
   cam.position.set(tx-Math.sin(a)*cp*zoom+(Math.random()-.5)*sh,Math.max(.4,ty+Math.sin(pitch)*zoom+(Math.random()-.5)*sh),tz-Math.cos(a)*cp*zoom);cam.lookAt(tx,ty,tz);
   for(const p of pillars){
@@ -560,32 +627,33 @@ function draw(dt){
   set('dist',Math.round(dist())+' yd');$('debuff').classList.toggle('on',B.slow>0);clock('dbi',B.slow/cfg.slowDuration,true);set('dbt',B.slow>0?String(Math.ceil(B.slow)):'');
   $('cast').hidden=!casting||!running;if(casting){
     // the two strikes show only a name: the floor tells you when and how to dodge
-    const strike={sweep:'Sweeping Strike',overhead:'Overhead Strike'}[B.state],c=$('cast').classList;
-    c.toggle('plain',!!strike);c.toggle('high',B.state==='overhead');c.toggle('kick',B.state==='devastating');
+    const strike={sweep:'Sweeping Strike',overhead:'Overhead Strike',finalblow:'Final Blow'}[B.state],c=$('cast').classList;
+    c.toggle('plain',!!strike);c.toggle('high',B.state==='overhead');c.toggle('blow',B.state==='finalblow');c.toggle('kick',B.state==='devastating');
     set('castn',B.state==='devastating'?`Devastating Charge: interrupt (${label('kick')})`:'Waking up');
     $('castb').style.transform=`scaleX(${strike?1:k})`;set('castt',strike||Math.max(0,B.castMax-B.cast).toFixed(1)+'s');
   }
   {
     // the ability's name lights up letter by letter as the energy reaches it, and stays lit through the cast
-    const full=B.state==='devastating'||B.state==='charge',en=full?100:B.energy,c=`inset(0 ${100-en}% 0 0)`;
+    set('bename',B.final?'Final Blow':'Devastating Charge');
+    const full=B.state==='devastating'||B.state==='charge'||B.state==='finalblow',en=full?100:B.energy,c=`inset(0 ${100-en}% 0 0)`;
     $('ben').style.clipPath=$('bename').style.clipPath=c;$('bename').style.opacity=Math.min(1,.15+en/100);
     $('bes').style.left=en+'%';$('bes').style.opacity=en>1&&en<100?1:0;$('bep').classList.toggle('hot',en>=70&&!full);$('bep').classList.toggle('full',full||en>=100);
   }
   $('mj').classList.toggle('on',P.air);$('mc').classList.toggle('on',P.duck);
-  $('pcast').hidden=!P.aiming||!running;if(P.aiming){$('pcb').style.transform=`scaleX(${Math.min(1,P.aim/cfg.aimedCast)})`;set('pct','Aimed Shot '+Math.max(0,cfg.aimedCast-P.aim).toFixed(1)+'s')}
-  $('a3').classList.toggle('on',P.aiming);clock('adi',cfg.aimedCooldown?aimCd/cfg.aimedCooldown:0);set('adt',aimCd>0?String(Math.ceil(aimCd)):'');clock('kdi',cfg.interruptCooldown?kickCd/cfg.interruptCooldown:0);set('kdt',kickCd>0?String(Math.ceil(kickCd)):'');
+  $('pcast').hidden=!P.aiming||!running;if(P.aiming){$('pcb').style.transform=`scaleX(${Math.min(1,P.aim/aimCast())})`;set('pct','Aimed Shot '+Math.max(0,aimCast()-P.aim).toFixed(1)+'s')}
+  $('a3').classList.toggle('on',P.aiming);$('a3').classList.toggle('free',P.free);$('pbuff').hidden=!P.free;clock('adi',cfg.aimedCooldown?aimCd/cfg.aimedCooldown:0);set('adt',aimCd>0?String(Math.ceil(aimCd)):'');clock('kdi',cfg.interruptCooldown?kickCd/cfg.interruptCooldown:0);set('kdt',kickCd>0?String(Math.ceil(kickCd)):'');
   $('a1').classList.toggle('on',auto);clock('cdi',cfg.slowCooldown?slowCd/cfg.slowCooldown:0);set('cdt',slowCd>0?String(Math.ceil(slowCd)):'');
 }
-function step(dt){stepPlayer(dt);if(running)stepArrows(dt);if(running)stepBoss(dt);if(running)stepPillars(dt)}
+function step(dt){stepPlayer(dt);if(running)stepArrows(dt);if(running)stepBoss(dt);if(running)stepPillars(dt);if(running)stepBuff(dt)}
 let last=performance.now();
 function frame(now){
   const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;if(!paused)time+=dt;
   if(running&&!paused)for(let r=dt;r>1e-6;r-=1/60)step(Math.min(r,1/60));
-  if(!paused){sweepFx=Math.max(0,sweepFx-dt);shake=Math.max(0,shake-dt);msgT-=dt}if(msgT<=0&&$('msg').textContent)$('msg').textContent='';
+  if(!paused){sweepFx=Math.max(0,sweepFx-dt);shake=Math.max(0,shake-dt);finalFx=Math.max(0,finalFx-dt);msgT-=dt}if(msgT<=0&&$('msg').textContent)$('msg').textContent='';
   draw(dt);requestAnimationFrame(frame);
 }
 reset();
-window.trial={cfg,keys,step,start,get P(){return P},get B(){return B},get stats(){return stats},get running(){return running},slowShot,autoShot,aimedShot,kick,duck,binds,get paused(){return paused},pillars,inLane,get aimCd(){return aimCd}}; // handy from the console
+window.trial={cfg,keys,step,start,get P(){return P},get B(){return B},get stats(){return stats},get running(){return running},slowShot,autoShot,aimedShot,kick,duck,inSlice,get buff(){return buff},binds,get paused(){return paused},pillars,inLane,get aimCd(){return aimCd}}; // handy from the console
 requestAnimationFrame(frame);
 }
 </script>
