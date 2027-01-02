@@ -753,7 +753,8 @@ const SOUNDS={
   win:['You','Victory','He falls',.7,(c,o,t)=>{tone(c,o,t+.1,90,32,1,.8);[294,370,440,587,740].forEach((f,i)=>chime(c,o,t+.5+i*.11,[f],0,1.6-i*.1,.24))}],
   lose:['You','Defeat','You die',.7,(c,o,t)=>[294,277,233,147].forEach((f,i)=>{tone(c,o,t+i*.24,f,f*.97,i===3?1.4:.4,.35,'triangle',.02);tone(c,o,t+i*.24,f/2,f/2*.97,i===3?1.4:.4,.3,'sine',.02)})]
 };
-let AC=null,bus=null,vol=70;try{const v=JSON.parse(localStorage.getItem('chaser-volume'));if(Number.isFinite(v))vol=Math.min(100,Math.max(0,v))}catch(e){}
+let AC=null,bus=null,vol=30;// the first sound version saved its old default of 70 just from opening the Sounds screen, so a 70 there isn't a choice
+try{const n=localStorage.getItem('chaser-vol'),old=JSON.parse(localStorage.getItem('chaser-volume')),v=n!==null?JSON.parse(n):old===70?null:old;if(Number.isFinite(v))vol=Math.min(100,Math.max(0,v))}catch(e){}
 const mixer=c=>{const g=c.createGain(),k=c.createDynamicsCompressor();k.threshold.value=-18;k.knee.value=10;k.ratio.value=4;k.attack.value=.002;k.release.value=.2;const out=c.createGain();out.gain.value=.62;g.connect(k);k.connect(out);out.connect(c.destination);return g};
 // browsers only allow sound after a click or key press, so this runs from buttons
 function wakeAudio(){try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();bus=mixer(AC);bus.gain.value=(vol/100)**1.5}if(AC.state!=='running')AC.resume().catch(()=>{})}catch(e){AC=null}}
@@ -777,16 +778,16 @@ let preview=null;
 function stopPreview(){if(!preview)return;clearInterval(preview.timer);clearTimeout(preview.end);preview.v?.stop?.(AC.currentTime);preview.b.classList.remove('on');preview=null}
 function playPreview(b){
   const id=b.dataset.id,again=preview?.b===b;stopPreview();if(again)return;
-  wakeAudio();if(!AC)return;if(!vol)setVolume(70);
+  wakeAudio();if(!AC)return;if(!vol)setVolume(30);
   const len=SOUNDS[id][5],go=()=>{if(preview!==me)return;me.v=voice(AC,bus,id,AC.currentTime+.01);const t0=AC.currentTime;
     if(len)me.timer=setInterval(()=>{const k=(AC.currentTime-t0)/len;if(k>=1)stopPreview();else me.v.set(k,AC.currentTime)},30);else me.end=setTimeout(()=>{if(preview===me)stopPreview()},900)};
   const me=preview={b};b.classList.add('on');AC.resume().then(go,stopPreview);
 }
-function setVolume(v){vol=v;$('svr').value=v;$('svt').textContent=v?v+'%':'Off';if(bus)bus.gain.value=(v/100)**1.5;try{localStorage.setItem('chaser-volume',JSON.stringify(v))}catch(e){}}
+function setVolume(v,keep=true){vol=v;$('svr').value=v;$('svt').textContent=v?v+'%':'Off';if(bus)bus.gain.value=(v/100)**1.5;if(keep)try{localStorage.setItem('chaser-vol',JSON.stringify(v))}catch(e){}}
 function showSounds(){
   const ids=Object.keys(SOUNDS),groups=[...new Set(ids.map(i=>SOUNDS[i][0]))];
   $('slist').innerHTML=groups.map(g=>`<h2>${g}</h2><div class="sgrid">${ids.map((id,n)=>SOUNDS[id][0]===g?`<button data-id="${id}"><i>${n+1}</i><span><b>${SOUNDS[id][1]}</b>${SOUNDS[id][2].replace('39%',FINAL_AT+'%')}</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 1L17 9L3 17Z"/></svg></button>`:'').join('')}</div>`).join('');
-  setVolume(vol);$('snd').hidden=false;$('snd').scrollTop=0;$('sback').focus();
+  setVolume(vol,false);$('snd').hidden=false;$('snd').scrollTop=0;$('sback').focus();
 }
 function hideSounds(){stopPreview();$('snd').hidden=true;if(paused)AC?.suspend()}
 
